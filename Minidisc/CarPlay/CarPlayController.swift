@@ -12,13 +12,14 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
     private let browse = CPListTemplate(title: String(localized: "Library"), sections: [])
     private let playlists = CPListTemplate(title: String(localized: "Playlists"), sections: [])
     private let queue = CPListTemplate(title: String(localized: "Queue"), sections: [])
+    private let listenTogether = CPListTemplate(title: String(localized: "Listen Together"), sections: [])
     private var queueDetail: CPListTemplate?
     private var tasks: [UUID: Task<Void, Never>] = [:]
     private var loads: [ObjectIdentifier: Task<Void, Never>] = [:]
     private var loadIDs: [ObjectIdentifier: UUID] = [:]
     private var connected = false
     private var displayedContext: CarPlayContext?
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Minidisc", category: "CarPlay")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "SoulStream", category: "CarPlay")
 
     init(container: AppContainer, interface: CPInterfaceController) {
         self.container = container; self.interface = interface
@@ -119,9 +120,14 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
             _ = container.playerState.repeatMode
             _ = container.playerState.isShuffled
             _ = container.playerState.playbackState
+            _ = container.collaborativeSession.role
+            _ = container.collaborativeSession.pairingPIN
+            _ = container.collaborativeSession.pendingGuests
+            _ = container.collaborativeSession.connectedGuests
             updateNowPlaying()
             renderQueue(queue)
             if let queueDetail { renderQueue(queueDetail) }
+            renderListenTogether()
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in self?.observePlayback() }
         }
@@ -251,7 +257,7 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
         }
         if count == 0 {
             let text = content.context.serverID == nil
-                ? String(localized: "Add music or connect a server in Minidisc on your iPhone.", table: "CarPlay")
+                ? String(localized: "Add music or connect a server in SoulStream on your iPhone.", table: "CarPlay")
                 : String(localized: "No music available here.", table: "CarPlay")
             rows.append(message(text))
         }
@@ -335,7 +341,54 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
         repeatButton.isEnabled = now.isUpNextButtonEnabled
         shuffle.isSelected = state.isShuffled
         repeatButton.isSelected = state.repeatMode != .off
-        now.updateNowPlayingButtons([shuffle, repeatButton])
+        let sessionActive = container.collaborativeSession.role == .host
+        let listen = CPNowPlayingImageButton(image: UIImage(systemName: sessionActive ? "person.2.fill" : "person.2")!) { [weak self] _ in
+            self?.showListenTogether()
+        }
+        listen.isSelected = sessionActive
+        now.updateNowPlayingButtons([shuffle, repeatButton, listen])
+    }
+
+    private func showListenTogether() {
+        renderListenTogether()
+        push(listenTogether)
+    }
+
+    private func renderListenTogether() {
+        let session = container.collaborativeSession
+        var rows: [CPListItem] = []
+        if session.role == .host {
+            rows.append(message(session.statusMessage ?? String(localized: "Passenger session active")))
+            if !session.pairingPIN.isEmpty {
+                rows.append(message(String(localized: "PIN \(session.pairingPIN)")))
+            }
+            if let image = session.qrImage {
+                let qr = CPListItem(text: String(localized: "Scan to join"), detailText: String(localized: "Passengers can scan this code"), image: image)
+                qr.isEnabled = false
+                rows.append(qr)
+            }
+            for guest in session.pendingGuests {
+                rows.append(item(String(localized: "Approve \(guest.displayName)"), symbol: "checkmark.circle") { [weak self] in
+                    self?.container.collaborativeSession.approveGuest(guest)
+                    self?.renderListenTogether()
+                })
+            }
+            rows.append(item(String(localized: "End Session"), symbol: "xmark.circle") { [weak self] in
+                self?.container.collaborativeSession.stopSession()
+                self?.renderListenTogether()
+            })
+        } else {
+            rows.append(item(String(localized: "Start Passenger Session"), symbol: "qrcode") { [weak self] in
+                self?.container.collaborativeSession.startLocalHostSession()
+                self?.renderListenTogether()
+            })
+            rows.append(item(String(localized: "Start SharePlay"), symbol: "person.2.wave.2") { [weak self] in
+                await self?.container.collaborativeSession.startSharePlaySession()
+                self?.renderListenTogether()
+            })
+            rows.append(message(String(localized: "Passengers scan the QR code on this screen or on the iPhone.")))
+        }
+        fill(listenTogether, rows)
     }
 
     func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {

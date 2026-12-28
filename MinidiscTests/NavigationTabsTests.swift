@@ -4,16 +4,18 @@ import Testing
 @MainActor struct NavigationTabsTests {
     @Test func bothIntegrationsFitOnTheDefaultBar() {
         let tabs = NavigationTabs(preference: "", lidarr: true, aurral: true)
-        #expect(tabs.visible == [.home, .library, .lidarr, .aurral, .search])
+        #expect(tabs.visible == [.home, .library, .requests, .aurral, .search])
         #expect(NavigationTabs(preference: "", lidarr: true, aurral: true, compact: false).visible == MainTab.allCases)
         #expect(NavigationTabs(preference: "", lidarr: false, aurral: false).visible == [.home, .discover, .library, .search])
+        #expect(NavigationTabs(preference: "", lidarr: false, aurral: false, soulSync: true).visible == [.home, .library, .requests, .search])
+        #expect(NavigationTabs(preference: "lidarr,search", lidarr: true, aurral: false).visible == [.requests, .search])
     }
 
     @Test func choicesSurviveRelaunchAndTemporarilyUnavailableServices() {
         let tabs = NavigationTabs(preference: "lidarr,aurral,search", lidarr: true, aurral: false)
-        #expect(tabs.visible == [.lidarr, .search])
+        #expect(tabs.visible == [.requests, .search])
         let updated = tabs.setting(.library, visible: true)
-        #expect(NavigationTabs(preference: updated, lidarr: true, aurral: true).visible == [.library, .lidarr, .aurral, .search])
+        #expect(NavigationTabs(preference: updated, lidarr: true, aurral: true).visible == [.library, .requests, .aurral, .search])
     }
 
     @Test func lastTabAndUnavailableSelectionAlwaysLeaveAReachableRoot() {

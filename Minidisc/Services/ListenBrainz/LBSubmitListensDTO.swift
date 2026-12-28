@@ -56,8 +56,8 @@ nonisolated struct LBAdditionalInfo: Encodable {
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         if let d = durationMs { try container.encode(d, forKey: .durationMs) }
-        try container.encode("Minidisc", forKey: .submissionClient)
-        try container.encode("Minidisc", forKey: .mediaPlayer)
+        try container.encode("SoulStream", forKey: .submissionClient)
+        try container.encode("SoulStream", forKey: .mediaPlayer)
     }
 }
 

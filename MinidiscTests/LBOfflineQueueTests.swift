@@ -208,8 +208,8 @@ struct QueueFlushTests {
         #expect((payload?[1])?["listened_at"] as? Int == Int(t2.timeIntervalSince1970))
         let metadata = try #require(payload?.first?["track_metadata"] as? [String: Any])
         let info = try #require(metadata["additional_info"] as? [String: Any])
-        #expect(info["submission_client"] as? String == "Minidisc")
-        #expect(info["media_player"] as? String == "Minidisc")
+        #expect(info["submission_client"] as? String == "SoulStream")
+        #expect(info["media_player"] as? String == "SoulStream")
         #expect(info["duration_ms"] as? Int == 300_000)
     }
 

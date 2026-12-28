@@ -14,7 +14,7 @@ struct LastFMSettingsView: View {
         Form {
             IntegrationAboutSection(
                 title: Text("About Last.fm", tableName: "LastFM"),
-                summary: Text("Last.fm keeps a history of the music you listen to. Minidisc can scrobble your plays and show the current track on your Last.fm profile.", tableName: "LastFM"),
+                summary: Text("Last.fm keeps a history of the music you listen to. SoulStream can scrobble your plays and show the current track on your Last.fm profile.", tableName: "LastFM"),
                 linkLabel: Text("Visit Last.fm →", tableName: "LastFM"),
                 url: MinidiscURLs.lastFM
             )
@@ -99,7 +99,7 @@ struct LastFMSettingsView: View {
             .disabled(keys.apiKey.isEmpty || keys.secret.isEmpty)
             .accessibilityIdentifier("lastfm.connect")
         } footer: {
-            Text("Use your own API key and shared secret. Authorize Minidisc on Last.fm, then return here. Your credentials are saved in Keychain.", tableName: "LastFM")
+            Text("Use your own API key and shared secret. Authorize SoulStream on Last.fm, then return here. Your credentials are saved in Keychain.", tableName: "LastFM")
         }
     }
 
@@ -151,7 +151,7 @@ struct LastFMSettingsView: View {
                 }
             }
         } footer: {
-            Text("Minidisc retries when you’re online. Turning off scrobbling clears pending plays.", tableName: "LastFM")
+            Text("SoulStream retries when you’re online. Turning off scrobbling clears pending plays.", tableName: "LastFM")
         }
     }
 

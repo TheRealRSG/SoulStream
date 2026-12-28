@@ -171,22 +171,22 @@
         }
       }
     },
-    "Last.fm keeps a history of the music you listen to. Minidisc can scrobble your plays and show the current track on your Last.fm profile.": {
+    "Last.fm keeps a history of the music you listen to. SoulStream can scrobble your plays and show the current track on your Last.fm profile.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm conserve votre historique d’écoute. Minidisc peut y enregistrer vos écoutes et afficher le morceau en cours sur votre profil Last.fm."
+            "value": "Last.fm conserve votre historique d’écoute. SoulStream peut y enregistrer vos écoutes et afficher le morceau en cours sur votre profil Last.fm."
           }
         }
       }
     },
-    "Minidisc retries when you’re online. Turning off scrobbling clears pending plays.": {
+    "SoulStream retries when you’re online. Turning off scrobbling clears pending plays.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc réessaie dès que vous êtes en ligne. Désactiver le scrobbling efface les écoutes en attente."
+            "value": "SoulStream réessaie dès que vous êtes en ligne. Désactiver le scrobbling efface les écoutes en attente."
           }
         }
       }
@@ -291,12 +291,12 @@
         }
       }
     },
-    "Use your own API key and shared secret. Authorize Minidisc on Last.fm, then return here. Your credentials are saved in Keychain.": {
+    "Use your own API key and shared secret. Authorize SoulStream on Last.fm, then return here. Your credentials are saved in Keychain.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez votre clé API et votre secret partagé. Autorisez Minidisc sur Last.fm, puis revenez ici. Vos identifiants sont enregistrés dans le trousseau."
+            "value": "Utilisez votre clé API et votre secret partagé. Autorisez SoulStream sur Last.fm, puis revenez ici. Vos identifiants sont enregistrés dans le trousseau."
           }
         }
       }

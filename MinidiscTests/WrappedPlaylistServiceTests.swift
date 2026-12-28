@@ -120,7 +120,7 @@ struct WrappedPlaylistServiceTests {
         let creates = await mock.createPlaylistCalls
         // 2 calls: first creates the empty playlist, second replaces it
         #expect(creates.count == 2)
-        #expect(creates[0].name == "Minidisc Wrapped 2026")
+        #expect(creates[0].name == "SoulStream Wrapped 2026")
         #expect(creates[0].playlistId == nil)
         #expect(creates[0].songIds.isEmpty)
         #expect(creates[1].name == nil)
@@ -312,7 +312,7 @@ struct WrappedPlaylistServiceTests {
 
     @Test func cachedId_stillOnServer_isReused() async throws {
         let mock = MockPlaylistSyncClient()
-        await mock.seedPlaylists([Playlist(id: "pl-live", name: "Minidisc Wrapped 2026", songCount: 0, duration: 0)])
+        await mock.seedPlaylists([Playlist(id: "pl-live", name: "SoulStream Wrapped 2026", songCount: 0, duration: 0)])
         let stats = try makeStats()
         let prefs = makePrefs()
         let service = makeService(mock: mock, stats: stats, prefs: prefs)
@@ -345,7 +345,7 @@ struct WrappedPlaylistServiceTests {
 
     @Test func fetchYearlyPlaylists_currentYearPlaylistPresent_leavesMarkersIntact() async throws {
         let mock = MockPlaylistSyncClient()
-        await mock.seedPlaylists([Playlist(id: "pl-live", name: "Minidisc Wrapped 2026", songCount: 0, duration: 0)])
+        await mock.seedPlaylists([Playlist(id: "pl-live", name: "SoulStream Wrapped 2026", songCount: 0, duration: 0)])
         let stats = try makeStats()
         let prefs = makePrefs()
         let service = makeService(mock: mock, stats: stats, prefs: prefs)

@@ -13,7 +13,7 @@ struct ListenBrainzSettingsView: View {
                 Form {
                     IntegrationAboutSection(
                         title: Text("About ListenBrainz"),
-                        summary: Text("ListenBrainz is an open-source music scrobbling and recommendation service by the MetaBrainz Foundation. Minidisc can submit your listening history and surface personalized fresh releases and similar artists."),
+                        summary: Text("ListenBrainz is an open-source music scrobbling and recommendation service by the MetaBrainz Foundation. SoulStream can submit your listening history and surface personalized fresh releases and similar artists."),
                         linkLabel: Text("Visit ListenBrainz →"),
                         url: MinidiscURLs.listenBrainz
                     )

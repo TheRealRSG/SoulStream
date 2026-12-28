@@ -17,7 +17,7 @@ nonisolated struct LastFMClientTests {
             #expect(url.scheme == "https")
             #expect(url.host == "ws.audioscrobbler.com")
             #expect(url.path == "/2.0" || url.path == "/2.0/")
-            #expect(request.value(forHTTPHeaderField: "User-Agent")?.contains("Minidisc") == true)
+            #expect(request.value(forHTTPHeaderField: "User-Agent")?.contains("SoulStream") == true)
             #expect(!url.absoluteString.contains("test-secret"))
             #expect(!url.absoluteString.contains("session-key"))
             try check(request)

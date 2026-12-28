@@ -111,7 +111,7 @@ nonisolated struct LastFMClient: LastFMServing {
         let endpoint = "https://ws.audioscrobbler.com/2.0/"
         guard let url = URL(string: post ? endpoint : endpoint + "?" + encoded) else { throw LastFMError.invalidResponse }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.setValue("Minidisc/1.0 (https://github.com/Loriage/Minidisc)", forHTTPHeaderField: "User-Agent")
+        request.setValue("SoulStream/1.0 (https://github.com/TheRealRSG/SoulStream)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if post {
             request.httpMethod = "POST"

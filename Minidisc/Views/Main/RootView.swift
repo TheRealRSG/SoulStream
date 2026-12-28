@@ -9,6 +9,17 @@ struct RootView: View {
 
     var body: some View {
         content
+            .onOpenURL { url in
+                container?.collaborativeSession.handleOpenURL(url)
+            }
+            .sheet(isPresented: Binding(
+                get: { container?.collaborativeSession.isPresentingGuestExperience == true },
+                set: { presented in
+                    if !presented { container?.collaborativeSession.dismissGuestExperience() }
+                }
+            )) {
+                GuestSessionView()
+            }
             .task(id: scenePhase) {
                 guard scenePhase == .active, let library = container?.localMusic else { return }
                 while !Task.isCancelled {

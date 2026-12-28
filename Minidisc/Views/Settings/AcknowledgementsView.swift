@@ -4,7 +4,7 @@ struct AcknowledgementsView: View {
     var body: some View {
         Form {
             Section("License") {
-                LabeledContent("Minidisc") {
+                LabeledContent("SoulStream") {
                     Text("Mozilla Public License 2.0")
                 }
             }
@@ -36,6 +36,12 @@ struct AcknowledgementsView: View {
 
             Section {
                 Button {
+                    ExternalLinkOpener.open(MinidiscURLs.minidisc)
+                } label: {
+                    Text("Minidisc")
+                }
+                .foregroundStyle(.primary)
+                Button {
                     ExternalLinkOpener.open(MinidiscURLs.cassette)
                 } label: {
                     Text("Cassette")
@@ -56,7 +62,7 @@ struct AcknowledgementsView: View {
             } header: {
                 Text("Thanks")
             } footer: {
-                Text("This app is a fork of Cassette, originally built by Mathieu Dubart. Thanks to the Navidrome team for an excellent self-hosted music server, and to the OpenSubsonic community for modernizing the Subsonic API.")
+                Text("SoulStream is a fork of Minidisc, which is a fork of Cassette originally built by Mathieu Dubart. Thanks to the Navidrome team for an excellent self-hosted music server, and to the OpenSubsonic community for modernizing the Subsonic API.")
             }
         }
         .formStyle(.grouped)

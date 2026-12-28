@@ -26,12 +26,19 @@ struct MainTabView: View {
     private typealias AppTab = PlayerAlbumNavigation.Tab
 
     private var lidarrConnected: Bool { container?.lidarrSettings.isConnected == true }
+    private var soulSyncConnected: Bool { container?.soulSyncSettings.isConnected == true }
     private var aurral: AurralClient? {
         container?.aurralSettings.client(for: container?.serverState.activeConnectionVersion)
     }
 
     private var visibleTabs: [MainTab] {
-        NavigationTabs(preference: preference, lidarr: lidarrConnected, aurral: aurral != nil, compact: horizontalSizeClass != .regular).visible
+        NavigationTabs(
+            preference: preference,
+            lidarr: lidarrConnected,
+            aurral: aurral != nil,
+            compact: horizontalSizeClass != .regular,
+            soulSync: soulSyncConnected
+        ).visible
     }
 
     private var hasTrack: Bool {
@@ -100,10 +107,10 @@ struct MainTabView: View {
                 }
             }
 
-            if visibleTabs.contains(.lidarr) {
-                Tab("Lidarr", systemImage: AppTab.lidarr.symbol, value: AppTab.lidarr) {
+            if visibleTabs.contains(.requests) {
+                Tab("Requests", systemImage: AppTab.requests.symbol, value: AppTab.requests) {
                     NavigationStack {
-                        LidarrLibraryView().toolbar { settingsButton(for: .lidarr) }
+                        RequestsTabView().toolbar { settingsButton(for: .requests) }
                     }
                 }
             }
@@ -199,7 +206,7 @@ struct MainTabView: View {
                 case .discover: discoverPath.append(album)
                 case .library: libraryPath.append(album)
                 case .search: searchPath.append(album)
-                case .lidarr, .aurral: break
+                case .requests, .aurral: break
                 }
             }
         }

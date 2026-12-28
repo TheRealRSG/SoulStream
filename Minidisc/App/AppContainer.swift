@@ -57,7 +57,9 @@ final class AppContainer {
     let crossfadeSettings: CrossfadeSettings
     let streamSettings: StreamSettings
     let lidarrSettings: LidarrSettings
+    let soulSyncSettings: SoulSyncSettings
     let aurralSettings: AurralSettings
+    let collaborativeSession: CollaborativeSessionService
     private var lifecycleTasks: [Task<Void, Never>] = []
 
     init(
@@ -90,7 +92,9 @@ final class AppContainer {
         let keychain = KeychainService()
         keychainService = keychain
         lidarrSettings = LidarrSettings(keychain: keychain, defaults: userDefaults)
+        soulSyncSettings = SoulSyncSettings(keychain: keychain, defaults: userDefaults)
         aurralSettings = AurralSettings(keychain: keychain)
+        collaborativeSession = CollaborativeSessionService(defaults: userDefaults)
 
         let favoritesStore = OfflineFavoritesStore(directory: inMemory
             ? URL.temporaryDirectory.appendingPathComponent("minidisc-favorites-\(UUID())")
@@ -286,6 +290,10 @@ final class AppContainer {
                 guard !Task.isCancelled else { return }
                 await lidarrSettings.loadPersistedState()
             },
+            Task { [soulSyncSettings] in
+                guard !Task.isCancelled else { return }
+                await soulSyncSettings.loadPersistedState()
+            },
             Task { [aurralSettings] in await aurralSettings.loadPersistedState() },
             Task { [lastFM] in await lastFM.loadPersistedState() },
             Task { [externalArtworkCache] in
@@ -307,6 +315,7 @@ final class AppContainer {
         if let server = serverService as? ServerService {
             await server.setLibraryChangeHandler { [weak player = _player] in await player?.stop() }
         }
+        collaborativeSession.attach(container: self)
         await _player.setNowPlayingService(nowPlayingService)
         await nowPlayingService.setFavoritesService(favoritesService)
         await _player.crossfadeSettingsDidChange()
@@ -359,7 +368,7 @@ final class AppContainer {
 // MARK: - ModelContainer factory
 
 extension ModelContainer {
-    /// Creates the Minidisc ModelContainer.
+    /// Creates the SoulStream ModelContainer.
     /// - Parameter inMemory: Pass `true` in tests — Swift Testing parallelises tests,
     ///   so each test must create its own in-memory container (never shared).
     static func minidisc(inMemory: Bool = false) throws -> ModelContainer {

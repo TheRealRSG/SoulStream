@@ -315,8 +315,8 @@ struct MoodPlaylistServiceTests {
             Playlist(id: "night", name: Mood.night.playlistName, songCount: 4, duration: 100, owner: "me"),
             Playlist(id: "duplicate-night", name: Mood.night.playlistName, songCount: 4, duration: 100, owner: "me"),
             Playlist(id: "shared-night", name: Mood.night.playlistName, songCount: 4, duration: 100, owner: "someone-else"),
-            Playlist(id: "wrapped", name: "Minidisc Wrapped 2025", songCount: 4, duration: 100, owner: "me"),
-            Playlist(id: "custom", name: "Minidisc · My favourites", songCount: 4, duration: 100, owner: "me")
+            Playlist(id: "wrapped", name: "SoulStream Wrapped 2025", songCount: 4, duration: 100, owner: "me"),
+            Playlist(id: "custom", name: "SoulStream · My favourites", songCount: 4, duration: 100, owner: "me")
         ]
         h.preferences.setPlaylistId("custom", mood: .night, serverId: h.serverId)
         #expect(await service.deletePlaylists(serverId: h.serverId) == .finished(deleted: 2, failed: 0))

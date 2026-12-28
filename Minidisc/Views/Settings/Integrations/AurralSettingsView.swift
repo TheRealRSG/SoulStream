@@ -50,7 +50,7 @@ struct AurralSettingsView: View {
         .alert(Text("Disconnect Aurral?", tableName: "Aurral"), isPresented: $confirmDisconnect) {
             Button("Disconnect", role: .destructive) { Task { await disconnect() } }
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Minidisc will forget this instance and its API key.", tableName: "Aurral") }
+        } message: { Text("SoulStream will forget this instance and its API key.", tableName: "Aurral") }
     }
 
     private var instanceSection: some View {

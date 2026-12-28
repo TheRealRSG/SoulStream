@@ -27,7 +27,7 @@ struct AudioMuseSettingsView: View {
         Form {
             IntegrationAboutSection(
                 title: Text("About AudioMuse"),
-                summary: Text("AudioMuse-AI analyzes the sound of your music to help Minidisc build mood playlists. Without it, Minidisc uses your library’s genre, tempo and mood tags."),
+                summary: Text("AudioMuse-AI analyzes the sound of your music to help SoulStream build mood playlists. Without it, SoulStream uses your library’s genre, tempo and mood tags."),
                 linkLabel: Text("Learn about AudioMuse-AI →"),
                 url: MinidiscURLs.audioMuse
             )

@@ -600,7 +600,7 @@ nonisolated final class PlaybackDiagnostics: Sendable {
         default: "unknown"
         }
         var lines = [
-            "Minidisc Playback Diagnostics — report v3",
+            "SoulStream Playback Diagnostics — report v3",
             "Generated: \(Date().formatted(.iso8601))",
             "Session: \(sessionID.uuidString) started=\(startedAt.formatted(.iso8601)); engine=\(value.engineName)",
             "Autonomous HTTP probes enabled=\(networkProbesEnabled)",

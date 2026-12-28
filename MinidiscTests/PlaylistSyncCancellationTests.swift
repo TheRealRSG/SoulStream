@@ -7,7 +7,7 @@ import Testing
 private actor CancellationBlockingPlaylistClient: PlaylistSyncClient {
     private let livePlaylist = Playlist(
         id: "pl-existing",
-        name: "Minidisc Wrapped 2026",
+        name: "SoulStream Wrapped 2026",
         songCount: 0,
         duration: 0
     )
@@ -34,7 +34,7 @@ private actor CancellationBlockingPlaylistClient: PlaylistSyncClient {
         try await Task.sleep(for: .seconds(60))
         return PlaylistWithSongs(
             id: "pl-existing",
-            name: "Minidisc Wrapped 2026",
+            name: "SoulStream Wrapped 2026",
             songCount: songIds.count,
             duration: 0
         )

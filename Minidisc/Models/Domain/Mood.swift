@@ -44,7 +44,7 @@ nonisolated enum Mood: String, CaseIterable, Sendable, Identifiable {
     /// among the user's own playlists, and so `fetchMoodPlaylists` can find them again by name.
     var playlistName: String { "\(Self.playlistPrefix)\(rawValue.capitalized)" }
 
-    static let playlistPrefix = "Minidisc · "
+    static let playlistPrefix = "SoulStream · "
 
     static let trackCount = 75
 }

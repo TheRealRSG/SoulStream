@@ -1,61 +1,61 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Open Minidisc on your iPhone to finish setup.": {
+    "Open SoulStream on your iPhone to finish setup.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Minidisc on your iPhone to finish setup."
+            "value": "Open SoulStream on your iPhone to finish setup."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Minidisc sur votre iPhone pour terminer la configuration."
+            "value": "Ouvrez SoulStream sur votre iPhone pour terminer la configuration."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Minidisc auf deinem iPhone, um die Einrichtung abzuschließen."
+            "value": "Öffne SoulStream auf deinem iPhone, um die Einrichtung abzuschließen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ανοίξτε το Minidisc στο iPhone για να ολοκληρώσετε τη ρύθμιση."
+            "value": "Ανοίξτε το SoulStream στο iPhone για να ολοκληρώσετε τη ρύθμιση."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Minidisc en tu iPhone para terminar la configuración."
+            "value": "Abre SoulStream en tu iPhone para terminar la configuración."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Minidisc sul tuo iPhone per completare la configurazione."
+            "value": "Apri SoulStream sul tuo iPhone per completare la configurazione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhoneでMinidiscを開いて設定を完了してください。"
+            "value": "iPhoneでSoulStreamを開いて設定を完了してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上打开 Minidisc 以完成设置。"
+            "value": "在 iPhone 上打开 SoulStream 以完成设置。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上開啟 Minidisc 以完成設定。"
+            "value": "在 iPhone 上開啟 SoulStream 以完成設定。"
           }
         }
       }
@@ -237,61 +237,61 @@
         }
       }
     },
-    "Add music or connect a server in Minidisc on your iPhone.": {
+    "Add music or connect a server in SoulStream on your iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add music or connect a server in Minidisc on your iPhone."
+            "value": "Add music or connect a server in SoulStream on your iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez de la musique ou connectez un serveur dans Minidisc sur votre iPhone."
+            "value": "Ajoutez de la musique ou connectez un serveur dans SoulStream sur votre iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge Musik hinzu oder verbinde einen Server in Minidisc auf deinem iPhone."
+            "value": "Füge Musik hinzu oder verbinde einen Server in SoulStream auf deinem iPhone."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Προσθέστε μουσική ή συνδέστε έναν διακομιστή στο Minidisc στο iPhone."
+            "value": "Προσθέστε μουσική ή συνδέστε έναν διακομιστή στο SoulStream στο iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade música o conecta un servidor en Minidisc en tu iPhone."
+            "value": "Añade música o conecta un servidor en SoulStream en tu iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi musica o collega un server in Minidisc sul tuo iPhone."
+            "value": "Aggiungi musica o collega un server in SoulStream sul tuo iPhone."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhoneのMinidiscで音楽を追加するか、サーバーに接続してください。"
+            "value": "iPhoneのSoulStreamで音楽を追加するか、サーバーに接続してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上的 Minidisc 中添加音乐或连接服务器。"
+            "value": "在 iPhone 上的 SoulStream 中添加音乐或连接服务器。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上的 Minidisc 中加入音樂或連接伺服器。"
+            "value": "在 iPhone 上的 SoulStream 中加入音樂或連接伺服器。"
           }
         }
       }
