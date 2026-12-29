@@ -217,8 +217,10 @@ struct SoulSyncSettingsView: View {
             return String(localized: "The request was cancelled.")
         case .badURL:
             return String(localized: "That does not look like a valid address.")
-        case .api(_, let message), .transport(let message), .decoding(let message):
+        case .api(_, let message):
             return message
+        case .transport, .decoding:
+            return error.userMessage
         }
     }
 }

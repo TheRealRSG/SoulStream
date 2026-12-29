@@ -9,11 +9,78 @@ nonisolated enum SoulSyncError: Error, Equatable, Sendable {
     case api(code: String, message: String)
     case transport(String)
     case decoding(String)
+
+    /// User-facing text. Search currently showed `localizedDescription`, which
+    /// for this enum is the opaque NSError form ("SoulSyncError error 7").
+    var userMessage: String {
+        switch self {
+        case .badURL:
+            String(localized: "That does not look like a valid address.")
+        case .unauthorized:
+            String(localized: "The API key was rejected.")
+        case .htmlResponse:
+            String(localized: "The server returned a web page, not SoulSync data.")
+        case .cancelled:
+            String(localized: "The request was cancelled.")
+        case .offline:
+            UserFacingError.noNetwork.displayMessage
+        case .api(_, let message):
+            message
+        case .transport:
+            String(localized: "Couldn't reach SoulSync.")
+        case .decoding:
+            String(localized: "Couldn't read SoulSync's response.")
+        }
+    }
+
+    var isAlreadyOnWishlist: Bool {
+        switch self {
+        case .api(let code, let message):
+            let normalizedCode = code.uppercased()
+            if normalizedCode == "CONFLICT" || normalizedCode == "HTTP_409" { return true }
+            let text = message.lowercased()
+            return text.contains("already") && (text.contains("wishlist") || text.contains("wish list"))
+        case .transport(let message):
+            return message.contains("HTTP 409")
+        default:
+            return false
+        }
+    }
+
+    static func userMessage(for error: Error) -> String {
+        if let error = error as? SoulSyncError { return error.userMessage }
+        return error.localizedDescription
+    }
+}
+
+extension SoulSyncError: LocalizedError {
+    var errorDescription: String? { userMessage }
 }
 
 nonisolated struct SoulSyncAPIErrorBody: Decodable, Sendable, Equatable {
     let code: String?
     let message: String?
+
+    enum CodingKeys: String, CodingKey {
+        case code, message
+    }
+
+    init(code: String?, message: String?) {
+        self.code = code
+        self.message = message
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let string = try? container.decodeIfPresent(String.self, forKey: .code) {
+            code = string
+        } else if let number = try? container.decodeIfPresent(Int.self, forKey: .code) {
+            code = String(number)
+        } else {
+            code = nil
+        }
+        message = try container.decodeIfPresent(String.self, forKey: .message)
+    }
 }
 
 nonisolated struct SoulSyncPagination: Decodable, Sendable, Equatable {
@@ -243,6 +310,55 @@ nonisolated struct SoulSyncWishlistTrackData: Encodable, Sendable {
     let name: String
     let artists: [SoulSyncWishlistArtistCredit]
     let album: SoulSyncWishlistAlbumCredit?
+    let durationMs: Int?
+    let popularity: Int?
+    let previewURL: String?
+    let imageURL: String?
+    let releaseDate: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, artists, album, popularity
+        case durationMs = "duration_ms"
+        case previewURL = "preview_url"
+        case imageURL = "image_url"
+        case releaseDate = "release_date"
+    }
+
+    init(
+        id: String,
+        name: String,
+        artists: [SoulSyncWishlistArtistCredit],
+        album: SoulSyncWishlistAlbumCredit?,
+        durationMs: Int? = nil,
+        popularity: Int? = nil,
+        previewURL: String? = nil,
+        imageURL: String? = nil,
+        releaseDate: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.artists = artists
+        self.album = album
+        self.durationMs = durationMs
+        self.popularity = popularity
+        self.previewURL = previewURL
+        self.imageURL = imageURL
+        self.releaseDate = releaseDate
+    }
+
+    init(track: SoulSyncSearchTrack) {
+        self.init(
+            id: track.id,
+            name: track.name,
+            artists: track.artists.map { SoulSyncWishlistArtistCredit(name: $0) },
+            album: track.album.map { SoulSyncWishlistAlbumCredit(name: $0, albumType: "album") },
+            durationMs: track.durationMs,
+            popularity: track.popularity,
+            previewURL: track.previewURL,
+            imageURL: track.imageURL,
+            releaseDate: track.releaseDate
+        )
+    }
 }
 
 nonisolated struct SoulSyncWishlistAddRequest: Encodable, Sendable {

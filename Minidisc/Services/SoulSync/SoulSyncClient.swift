@@ -46,21 +46,23 @@ actor SoulSyncClient {
     }
 
     func addToWishlist(_ track: SoulSyncSearchTrack) async throws {
-        let payload = SoulSyncWishlistTrackData(
-            id: track.id,
-            name: track.name,
-            artists: track.artists.map { SoulSyncWishlistArtistCredit(name: $0) },
-            album: track.album.map { SoulSyncWishlistAlbumCredit(name: $0, albumType: "album") }
-        )
-        try await postIgnoringData(
-            path: "/api/v1/wishlist",
-            body: SoulSyncWishlistAddRequest(
-                trackData: payload,
-                spotifyTrackData: payload,
-                failureReason: "Requested from SoulStream",
-                sourceType: "api"
+        let payload = SoulSyncWishlistTrackData(track: track)
+        do {
+            try await postIgnoringData(
+                path: "/api/v1/wishlist",
+                body: SoulSyncWishlistAddRequest(
+                    trackData: payload,
+                    spotifyTrackData: payload,
+                    failureReason: "Requested from SoulStream",
+                    sourceType: "api"
+                )
             )
-        )
+        } catch let error as SoulSyncError where error.isAlreadyOnWishlist {
+            // SoulSync used to answer 409 when the track was already queued.
+            // Current servers refresh the existing row and return 200. Either
+            // way the request is already on the wishlist.
+            return
+        }
     }
 
     func removeFromWishlist(id: String) async throws {
@@ -227,7 +229,7 @@ actor SoulSyncClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await sessionData(for: request)
         } catch let urlError as URLError where urlError.code == .cancelled {
             throw SoulSyncError.cancelled
         } catch let error as URLError where error.code == .notConnectedToInternet || error.code == .networkConnectionLost {
@@ -247,11 +249,38 @@ actor SoulSyncClient {
             }
             throw SoulSyncError.unauthorized
         default:
-            if let message = Self.serverErrorMessage(from: data) {
-                throw SoulSyncError.api(code: "HTTP_\(http.statusCode)", message: message)
-            }
-            throw SoulSyncError.transport("HTTP \(http.statusCode)")
+            throw apiError(from: data, statusCode: http.statusCode)
         }
+    }
+
+    /// gunicorn closes the connection after every response. A reused socket can
+    /// surface as `networkConnectionLost` even though Wi-Fi is up; retry once.
+    private func sessionData(for request: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await session.data(for: request)
+        } catch let error as URLError where error.code == .networkConnectionLost {
+            return try await session.data(for: request)
+        }
+    }
+
+    private func apiError(from data: Data, statusCode: Int) -> SoulSyncError {
+        if let envelope = try? JSONDecoder().decode(SoulSyncEnvelope<SoulSyncEmptyData>.self, from: data) {
+            let code = envelope.error?.code ?? "HTTP_\(statusCode)"
+            if let message = envelope.error?.message, !message.isEmpty {
+                return .api(code: code, message: message)
+            }
+            if envelope.success == false {
+                return .api(code: code, message: "SoulSync request failed.")
+            }
+        }
+        if let message = Self.serverErrorMessage(from: data) {
+            return .api(code: "HTTP_\(statusCode)", message: message)
+        }
+        if let body = try? JSONDecoder().decode(SoulSyncAPIErrorBody.self, from: data),
+           let message = body.message, !message.isEmpty {
+            return .api(code: body.code ?? "HTTP_\(statusCode)", message: message)
+        }
+        return .transport("HTTP \(statusCode)")
     }
 
     static func serverErrorMessage(from data: Data) -> String? {

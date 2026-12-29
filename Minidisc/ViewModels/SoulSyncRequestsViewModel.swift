@@ -223,16 +223,6 @@ final class SoulSyncRequestsViewModel {
     }
 
     static func message(for error: Error) -> String {
-        if let error = error as? SoulSyncError {
-            switch error {
-            case .unauthorized: return String(localized: "The API key was rejected.")
-            case .offline: return UserFacingError.noNetwork.displayMessage
-            case .api(_, let message), .transport(let message), .decoding(let message): return message
-            case .htmlResponse: return String(localized: "The server returned a web page, not SoulSync data.")
-            case .cancelled: return String(localized: "The request was cancelled.")
-            case .badURL: return String(localized: "That does not look like a valid address.")
-            }
-        }
-        return error.localizedDescription
+        SoulSyncError.userMessage(for: error)
     }
 }

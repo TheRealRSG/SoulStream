@@ -96,4 +96,68 @@ struct SoulSyncEnvelopeTests {
         #expect(wishlist.data?.tracks.first?.spotifyTrackId == "6LgJvl0Xdtc73RJ1mN1a7Z")
         #expect(wishlist.data?.tracks.first?.removalID == "6LgJvl0Xdtc73RJ1mN1a7Z")
     }
+
+    @Test func decodesNumericErrorCodesAndSurfacesTheServerMessage() throws {
+        let json = """
+        { "success": false, "data": null, "error": { "code": 7, "message": "Track rejected." }, "pagination": null }
+        """.data(using: .utf8)!
+        let envelope = try JSONDecoder().decode(SoulSyncEnvelope<SoulSyncSystemStatus>.self, from: json)
+        #expect(envelope.success == false)
+        #expect(envelope.error?.code == "7")
+        #expect(envelope.error?.message == "Track rejected.")
+        #expect(SoulSyncError.api(code: envelope.error?.code ?? "", message: envelope.error?.message ?? "").userMessage == "Track rejected.")
+    }
+
+    @Test func opaqueNSErrorDescriptionsAreNotShownToUsers() {
+        let offline = SoulSyncError.offline
+        #expect(offline.localizedDescription.contains("error 7") == false)
+        #expect(offline.userMessage == UserFacingError.noNetwork.displayMessage)
+        #expect(SoulSyncError.api(code: "BAD_REQUEST", message: "Missing 'track_data' in body.").localizedDescription == "Missing 'track_data' in body.")
+        #expect(SoulSyncError.decoding("keyNotFound").localizedDescription.contains("keyNotFound") == false)
+    }
+
+    @Test func alreadyOnWishlistConflictsAreRecognized() {
+        #expect(SoulSyncError.api(code: "CONFLICT", message: "Track may already be in wishlist.").isAlreadyOnWishlist)
+        #expect(SoulSyncError.api(code: "HTTP_409", message: "duplicate").isAlreadyOnWishlist)
+        #expect(SoulSyncError.transport("HTTP 409").isAlreadyOnWishlist)
+        #expect(SoulSyncError.api(code: "BAD_REQUEST", message: "Missing 'track_data' in body.").isAlreadyOnWishlist == false)
+    }
+
+    @Test func wishlistAddPayloadUsesSoulSyncFieldNames() throws {
+        let track = try JSONDecoder().decode(SoulSyncSearchTrack.self, from: Data("""
+        {
+          "id": "62743725",
+          "name": "Take Time",
+          "artists": ["The Books"],
+          "album": "The Lemon of Pink",
+          "duration_ms": 216000,
+          "popularity": 12,
+          "preview_url": "https://example.test/preview",
+          "image_url": "https://example.test/image",
+          "release_date": "2003-01-01"
+        }
+        """.utf8))
+        let payload = SoulSyncWishlistTrackData(track: track)
+        let body = SoulSyncWishlistAddRequest(
+            trackData: payload,
+            spotifyTrackData: payload,
+            failureReason: "Requested from SoulStream",
+            sourceType: "api"
+        )
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as? [String: Any]
+        let object = try #require(encoded)
+        #expect(object["source_type"] as? String == "api")
+        #expect(object["failure_reason"] as? String == "Requested from SoulStream")
+        #expect(object["track_data"] != nil)
+        #expect(object["spotify_track_data"] != nil)
+        let trackData = try #require(object["track_data"] as? [String: Any])
+        #expect(trackData["id"] as? String == "62743725")
+        #expect(trackData["name"] as? String == "Take Time")
+        #expect(trackData["duration_ms"] as? Int == 216000)
+        let artists = try #require(trackData["artists"] as? [[String: Any]])
+        #expect(artists.first?["name"] as? String == "The Books")
+        let album = try #require(trackData["album"] as? [String: Any])
+        #expect(album["name"] as? String == "The Lemon of Pink")
+        #expect(album["album_type"] as? String == "album")
+    }
 }

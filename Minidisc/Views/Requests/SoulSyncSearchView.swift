@@ -123,7 +123,7 @@ struct SoulSyncSearchView: View {
             }
             errorMessage = nil
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = SoulSyncError.userMessage(for: error)
         }
     }
 
@@ -133,7 +133,7 @@ struct SoulSyncSearchView: View {
             try await client.addToWishlist(track)
             requestedIDs.insert(track.id)
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = SoulSyncError.userMessage(for: error)
         }
     }
 
@@ -143,7 +143,7 @@ struct SoulSyncSearchView: View {
             try await client.addToWatchlist(artistID: artist.id, artistName: artist.name)
             requestedIDs.insert(artist.id)
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = SoulSyncError.userMessage(for: error)
         }
     }
 }
