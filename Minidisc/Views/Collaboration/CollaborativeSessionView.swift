@@ -21,24 +21,83 @@ struct CollaborativeSessionView: View {
                         }
                     }
 
-                    if session.role == .host, let image = session.qrImage {
+                    if session.role == .host, session.transport == .multipeer {
                         Section("Passenger QR Code") {
-                            Image(uiImage: image)
-                                .interpolation(.none)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: 240, maxHeight: 240)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                            if let url = session.joinURL {
+                            if let image = session.qrImage {
+                                Image(uiImage: image)
+                                    .interpolation(.none)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxWidth: 240, maxHeight: 240)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                            }
+                            if session.showsAppPairingQR, let url = session.joinURL {
+                                Text(url.absoluteString)
+                                    .font(.minidiscCaption2)
+                                    .foregroundStyle(.secondary)
+                                    .textSelection(.enabled)
+                            } else if let url = session.browserJoinURL {
                                 Text(url.absoluteString)
                                     .font(.minidiscCaption2)
                                     .foregroundStyle(.secondary)
                                     .textSelection(.enabled)
                             }
-                            Text("A passenger can scan this code with the Camera app or SoulStream. The phones pair over peer-to-peer Wi-Fi and Bluetooth, even in a car with no router.")
+                            Text("The QR code opens a passenger web page in any phone’s browser, including Android. SoulStream guests can scan the same code with the in-app scanner.")
                                 .font(.minidiscCaption)
                                 .foregroundStyle(.secondary)
+                            Text("Passengers must be on the same Wi-Fi or your Personal Hotspot.")
+                                .font(.minidiscCaption)
+                                .foregroundStyle(.secondary)
+                            Toggle("Show SoulStream app pairing code", isOn: Binding(
+                                get: { session.showsAppPairingQR },
+                                set: { session.showsAppPairingQR = $0 }
+                            ))
+                        }
+
+                        Section("Guest Page") {
+                            LabeledContent("Server") {
+                                Text(session.browserServerStatus ?? "Starting…")
+                            }
+                            if let address = session.lanAddress, let port = session.httpPort {
+                                LabeledContent("Address") {
+                                    Text("\(address):\(port)")
+                                        .monospacedDigit()
+                                }
+                            }
+                            if let label = session.lanInterfaceLabel {
+                                LabeledContent("Network") { Text(label) }
+                            }
+                            if session.availableLANEndpoints.contains(where: { $0.kind == .wifi })
+                                && session.availableLANEndpoints.contains(where: { $0.kind == .hotspot }) {
+                                Toggle("Use Personal Hotspot address", isOn: Binding(
+                                    get: { session.prefersHotspotAddress },
+                                    set: { session.prefersHotspotAddress = $0 }
+                                ))
+                            }
+                        }
+
+                        Section("Optional Hotspot Wi-Fi Code") {
+                            Text("iOS does not let apps read the Personal Hotspot password. If you want a second QR that joins the hotspot, type the network name and password yourself.")
+                                .font(.minidiscCaption)
+                                .foregroundStyle(.secondary)
+                            TextField("Hotspot name", text: Binding(
+                                get: { session.hotspotSSID },
+                                set: { session.hotspotSSID = $0 }
+                            ))
+                            .textInputAutocapitalization(.never)
+                            SecureField("Hotspot password", text: Binding(
+                                get: { session.hotspotPassword },
+                                set: { session.hotspotPassword = $0 }
+                            ))
+                            if let image = session.wifiQRImage {
+                                Image(uiImage: image)
+                                    .interpolation(.none)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxWidth: 180, maxHeight: 180)
+                                    .frame(maxWidth: .infinity)
+                            }
                         }
                     }
 
@@ -47,6 +106,11 @@ struct CollaborativeSessionView: View {
                             ForEach(session.pendingGuests) { guest in
                                 HStack {
                                     Text(guest.displayName)
+                                    if guest.isBrowserGuest {
+                                        Text("Browser")
+                                            .font(.minidiscCaption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Spacer()
                                     Button("Approve") { session.approveGuest(guest) }
                                     Button("Decline", role: .destructive) { session.rejectGuest(guest) }
@@ -58,7 +122,18 @@ struct CollaborativeSessionView: View {
                     if session.role == .host, !session.connectedGuests.isEmpty {
                         Section("Connected") {
                             ForEach(session.connectedGuests) { guest in
-                                Text(guest.displayName)
+                                HStack {
+                                    Text(guest.displayName)
+                                    if guest.isBrowserGuest {
+                                        Text("Browser")
+                                            .font(.minidiscCaption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Button("Remove", role: .destructive) {
+                                        session.removeGuest(guest)
+                                    }
+                                }
                             }
                         }
                     }

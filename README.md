@@ -28,7 +28,7 @@ SoulStream keeps Minidisc's Subsonic and OpenSubsonic playback, local files, Car
 
 - A **Requests** tab for [SoulSync](https://github.com/Nezreka/SoulSync) and Lidarr.
 - Native SoulSync `/api/v1` search, wishlist, and download status.
-- Collaborative listening over Apple SharePlay and a CarPlay QR-code passenger queue that uses peer-to-peer Wi-Fi and Bluetooth, with no extra server or Docker container.
+- Collaborative listening over Apple SharePlay and a CarPlay QR-code passenger queue. Passengers with SoulStream pair over peer-to-peer Wi-Fi and Bluetooth; passengers without the app can use a browser page served by the host iPhone.
 
 SoulStream supports the Subsonic and OpenSubsonic APIs and works with [Navidrome](https://www.navidrome.org) and other compatible servers. Local music folders can be used on their own or alongside a server library.
 
@@ -59,7 +59,8 @@ SoulStream supports the Subsonic and OpenSubsonic APIs and works with [Navidrome
 
 - Start a SharePlay session from FaceTime, Messages, or the player.
 - Host a local passenger session from the iPhone or CarPlay.
-- Passengers scan a `soulstream://join` QR code and send tracks to the host queue.
+- Passengers can scan a QR code with any phone camera, including the code shown on the CarPlay radio, and queue songs from a browser page served by the host iPhone. SoulStream guests can still pair with the in-app scanner.
+- The guest page works on the same Wi-Fi network or the host’s Personal Hotspot. No Docker container or extra server is required.
 
 **Privacy**
 

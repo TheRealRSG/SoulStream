@@ -102,7 +102,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SoulStream needs access to your local network to connect to your Navidrome or Subsonic server."
+            "value" : "SoulStream needs local network access to reach your music server, pair nearby phones, and let passengers open the in-car guest page on this iPhone."
           }
         },
         "es" : {

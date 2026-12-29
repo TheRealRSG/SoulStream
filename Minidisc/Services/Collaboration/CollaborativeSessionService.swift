@@ -20,6 +20,25 @@ final class CollaborativeSessionService {
     private(set) var guestSearchResults: [CollaborativeTrack] = []
     private(set) var statusMessage: String?
     private(set) var isPresentingGuestExperience = false
+    private(set) var browserJoinURL: URL?
+    private(set) var browserServerStatus: String?
+    private(set) var lanAddress: String?
+    private(set) var lanInterfaceLabel: String?
+    private(set) var httpPort: UInt16?
+    private(set) var availableLANEndpoints: [CollaborativeLANEndpoint] = []
+    private(set) var wifiQRImage: UIImage?
+    var prefersHotspotAddress = false {
+        didSet { browserGuests.setPreferHotspot(prefersHotspotAddress) }
+    }
+    var showsAppPairingQR = false {
+        didSet { refreshQRCode() }
+    }
+    var hotspotSSID = "" {
+        didSet { refreshWifiQRCode() }
+    }
+    var hotspotPassword = "" {
+        didSet { refreshWifiQRCode() }
+    }
     var autoApproveGuests: Bool {
         didSet { defaults.set(autoApproveGuests, forKey: Self.autoApproveKey) }
     }
@@ -34,7 +53,13 @@ final class CollaborativeSessionService {
     @ObservationIgnored private weak var container: AppContainer?
     @ObservationIgnored private let multipeer: MultipeerTransport
     @ObservationIgnored private let sharePlay = SharePlayTransport()
+    @ObservationIgnored private lazy var browserGuests = CollaborativeBrowserGuestHub(session: self)
     @ObservationIgnored private var approvedTokens: Set<String> = []
+    @ObservationIgnored private var multipeerPendingGuests: [CollaborativePeer] = []
+    @ObservationIgnored private var multipeerConnectedGuests: [CollaborativePeer] = []
+    @ObservationIgnored private var browserPendingGuests: [CollaborativePeer] = []
+    @ObservationIgnored private var browserConnectedGuests: [CollaborativePeer] = []
+    @ObservationIgnored private var lifecycleObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var pendingInvitations: [String: (Bool) -> Void] = [:]
     @ObservationIgnored private var searchWaiters: [String: CheckedContinuation<[CollaborativeTrack], Never>] = [:]
     @ObservationIgnored private var snapshotTask: Task<Void, Never>?
@@ -50,6 +75,29 @@ final class CollaborativeSessionService {
         multipeer = MultipeerTransport(displayName: UIDevice.current.name)
         bindTransports()
         sharePlay.startListening()
+        observeAppLifecycle()
+    }
+
+    var hostDisplayName: String { multipeer.localDisplayName }
+
+    /// Compact URL printed on CarPlay as a typing fallback.
+    var shortBrowserURL: String? {
+        guard let lanAddress, let httpPort, !pairingToken.isEmpty else { return nil }
+        return "http://\(lanAddress):\(httpPort)/?t=\(pairingToken)"
+    }
+
+    /// CarPlay always prefers the browser URL so a passenger can scan the radio
+    /// with any phone camera. The iPhone toggle can still show the app scheme.
+    var carPlayQRPayload: String? {
+        if role == .host, transport == .multipeer {
+            return browserJoinURL?.absoluteString ?? shortBrowserURL ?? joinURL?.absoluteString
+        }
+        return joinURL?.absoluteString
+    }
+
+    func carPlayQRImage(fitting size: CGSize) -> UIImage? {
+        guard let payload = carPlayQRPayload else { return nil }
+        return QRCodeGenerator.image(from: payload, scale: 10, fitting: size)
     }
 
     func attach(container: AppContainer) {
@@ -73,11 +121,16 @@ final class CollaborativeSessionService {
             pin: pairingPIN
         )
         joinURL = link.url
-        qrImage = QRCodeGenerator.image(from: link.url.absoluteString)
+        showsAppPairingQR = false
+        prefersHotspotAddress = false
+        refreshQRCode()
         multipeer.startHosting(sessionID: sessionID, token: pairingToken)
         statusMessage = String(localized: "Waiting for passengers to scan the QR code.")
         startSnapshotLoop()
-        Task { await broadcastSnapshot() }
+        Task {
+            await broadcastSnapshot()
+            await browserGuests.start()
+        }
     }
 
     func startSharePlaySession() async {
@@ -102,6 +155,7 @@ final class CollaborativeSessionService {
     func stopSession() {
         snapshotTask?.cancel()
         snapshotTask = nil
+        browserGuests.stop()
         multipeer.disconnect()
         sharePlay.leave()
         role = .idle
@@ -114,14 +168,26 @@ final class CollaborativeSessionService {
         snapshot = nil
         pendingGuests = []
         connectedGuests = []
+        multipeerPendingGuests = []
+        multipeerConnectedGuests = []
+        browserPendingGuests = []
+        browserConnectedGuests = []
         guestSearchResults = []
         pendingInvitations.removeAll()
         isPresentingGuestExperience = false
         statusMessage = nil
+        browserJoinURL = nil
+        browserServerStatus = nil
+        lanAddress = nil
+        lanInterfaceLabel = nil
+        httpPort = nil
+        availableLANEndpoints = []
+        wifiQRImage = nil
+        showsAppPairingQR = false
     }
 
     func handleOpenURL(_ url: URL) {
-        guard let link = CollaborativeJoinLink.parse(url) else { return }
+        guard let link = CollaborativeJoinLink.parseAny(url) else { return }
         Task { await join(link) }
     }
 
@@ -142,6 +208,10 @@ final class CollaborativeSessionService {
 
     func approveGuest(_ peer: CollaborativePeer) {
         pendingGuests.removeAll { $0.id == peer.id }
+        if peer.isBrowserGuest {
+            browserGuests.approve(guestID: browserGuestID(from: peer.id))
+            return
+        }
         pendingInvitations[peer.id]?(true)
         pendingInvitations[peer.id] = nil
         send(.approval(accepted: true, reason: nil), to: peer.displayName)
@@ -149,9 +219,22 @@ final class CollaborativeSessionService {
 
     func rejectGuest(_ peer: CollaborativePeer) {
         pendingGuests.removeAll { $0.id == peer.id }
+        if peer.isBrowserGuest {
+            browserGuests.reject(guestID: browserGuestID(from: peer.id))
+            return
+        }
         pendingInvitations[peer.id]?(false)
         pendingInvitations[peer.id] = nil
         send(.approval(accepted: false, reason: "The host declined this request."), to: peer.displayName)
+    }
+
+    func removeGuest(_ peer: CollaborativePeer) {
+        if peer.isBrowserGuest {
+            browserGuests.remove(guestID: browserGuestID(from: peer.id))
+            return
+        }
+        connectedGuests.removeAll { $0.id == peer.id }
+        multipeerConnectedGuests.removeAll { $0.id == peer.id }
     }
 
     func searchHostLibrary(_ query: String) async {
@@ -195,8 +278,9 @@ final class CollaborativeSessionService {
                 respond(true)
             } else {
                 self.pendingInvitations[name] = respond
-                if !self.pendingGuests.contains(where: { $0.id == name }) {
-                    self.pendingGuests.append(CollaborativePeer(id: name, displayName: name))
+                if !self.multipeerPendingGuests.contains(where: { $0.id == name }) {
+                    self.multipeerPendingGuests.append(CollaborativePeer(id: name, displayName: name))
+                    self.publishGuestLists()
                 }
             }
         }
@@ -207,9 +291,11 @@ final class CollaborativeSessionService {
         multipeer.onPeerConnected = { [weak self] name in
             guard let self else { return }
             if self.role == .host {
-                if !self.connectedGuests.contains(where: { $0.id == name }) {
-                    self.connectedGuests.append(CollaborativePeer(id: name, displayName: name))
+                if !self.multipeerConnectedGuests.contains(where: { $0.id == name }) {
+                    self.multipeerConnectedGuests.append(CollaborativePeer(id: name, displayName: name))
                 }
+                self.multipeerPendingGuests.removeAll { $0.id == name }
+                self.publishGuestLists()
                 self.statusMessage = String(localized: "\(self.connectedGuests.count) passenger(s) connected.")
                 Task { await self.broadcastSnapshot() }
             } else if self.role == .guest {
@@ -218,7 +304,8 @@ final class CollaborativeSessionService {
             }
         }
         multipeer.onPeerDisconnected = { [weak self] name in
-            self?.connectedGuests.removeAll { $0.id == name }
+            self?.multipeerConnectedGuests.removeAll { $0.id == name }
+            self?.publishGuestLists()
         }
         multipeer.onReceive = { [weak self] data, peer in
             self?.handleIncoming(data, from: peer)
@@ -257,9 +344,11 @@ final class CollaborativeSessionService {
                 send(.approval(accepted: false, reason: "The pairing code did not match."), to: peer)
                 return
             }
-            if !connectedGuests.contains(where: { $0.id == peer }) {
-                connectedGuests.append(CollaborativePeer(id: peer, displayName: name))
+            if !multipeerConnectedGuests.contains(where: { $0.id == peer }) {
+                multipeerConnectedGuests.append(CollaborativePeer(id: peer, displayName: name))
             }
+            multipeerPendingGuests.removeAll { $0.id == peer }
+            publishGuestLists()
             send(.approval(accepted: true, reason: nil), to: peer)
             Task { await broadcastSnapshot() }
         case .approval(let accepted, let reason):
@@ -292,6 +381,51 @@ final class CollaborativeSessionService {
     private func replyToSearch(query: String, requestID: String, peer: String) async {
         let tracks = await searchLocalLibrary(query)
         send(.searchResults(requestID: requestID, tracks: tracks), to: peer)
+    }
+
+    func searchHostLibraryForGuests(_ query: String) async -> [CollaborativeTrack] {
+        await searchLocalLibrary(query)
+    }
+
+    func enqueueFromBrowserGuest(_ track: CollaborativeTrack, playNext: Bool) async {
+        await enqueueOnHost(track, playNext: playNext)
+    }
+
+    func performPlaybackFromBrowserGuest(_ command: CollaborativePlaybackCommand) async {
+        await performPlayback(command)
+    }
+
+    func refreshHostSnapshot() async {
+        await broadcastSnapshot()
+    }
+
+    func artworkJPEG(for track: CollaborativeTrack) async -> Data? {
+        guard let container else { return nil }
+        if let coverArtId = track.coverArtId,
+           let image = await container.artworkImageCache.load(coverArtId: coverArtId, tier: .thumb) {
+            return image.jpgData(quality: 0.82)
+        }
+        return nil
+    }
+
+    func replaceBrowserGuests(pending: [CollaborativePeer], connected: [CollaborativePeer]) {
+        browserPendingGuests = pending
+        browserConnectedGuests = connected
+        publishGuestLists()
+        if role == .host {
+            statusMessage = String(localized: "\(connectedGuests.count) passenger(s) connected.")
+            Task { await broadcastSnapshot() }
+        }
+    }
+
+    func browserGuestStateDidChange() {
+        browserJoinURL = browserGuests.browserJoinURL
+        browserServerStatus = browserGuests.statusMessage
+        lanAddress = browserGuests.endpoint?.ipv4
+        lanInterfaceLabel = browserGuests.endpoint?.displayLabel
+        httpPort = browserGuests.port
+        availableLANEndpoints = browserGuests.availableEndpoints
+        refreshQRCode()
     }
 
     private func searchLocalLibrary(_ query: String) async -> [CollaborativeTrack] {
@@ -396,8 +530,73 @@ final class CollaborativeSessionService {
         }
     }
 
+    private func publishGuestLists() {
+        pendingGuests = multipeerPendingGuests + browserPendingGuests
+        connectedGuests = multipeerConnectedGuests + browserConnectedGuests
+    }
+
+    private func refreshQRCode() {
+        if showsAppPairingQR, let joinURL {
+            qrImage = QRCodeGenerator.image(from: joinURL.absoluteString)
+            return
+        }
+        if let browserJoinURL {
+            qrImage = QRCodeGenerator.image(from: browserJoinURL.absoluteString, scale: 12)
+            return
+        }
+        if let joinURL {
+            qrImage = QRCodeGenerator.image(from: joinURL.absoluteString, scale: 12)
+        }
+    }
+
+    private func refreshWifiQRCode() {
+        guard let payload = CollaborativeBrowserJoinLink.wifiQRPayload(ssid: hotspotSSID, password: hotspotPassword) else {
+            wifiQRImage = nil
+            return
+        }
+        wifiQRImage = QRCodeGenerator.image(from: payload)
+    }
+
+    private func browserGuestID(from peerID: String) -> String {
+        if peerID.hasPrefix("browser:") {
+            return String(peerID.dropFirst("browser:".count))
+        }
+        return peerID
+    }
+
+    private func observeAppLifecycle() {
+        let center = NotificationCenter.default
+        lifecycleObservers.append(center.addObserver(
+            forName: UIApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.stopSession()
+            }
+        })
+        lifecycleObservers.append(center.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                await self?.browserGuests.ensureRunning()
+            }
+        })
+        lifecycleObservers.append(center.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                await self?.browserGuests.ensureRunning()
+            }
+        })
+    }
+
     private static func randomToken() -> String {
-        UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12).lowercased()
+        String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12)).lowercased()
     }
 
     private static func randomPIN() -> String {
