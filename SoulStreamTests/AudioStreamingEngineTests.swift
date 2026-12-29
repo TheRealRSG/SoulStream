@@ -2,7 +2,7 @@ import AudioStreaming
 import Foundation
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 nonisolated final class StreamingDriverStub: StreamingAudioDriver, @unchecked Sendable {
     private struct Storage {

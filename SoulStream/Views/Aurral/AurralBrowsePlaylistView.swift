@@ -16,45 +16,45 @@ struct AurralBrowsePlaylistView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: MinidiscSpacing.l) {
-                HStack(alignment: .top, spacing: MinidiscSpacing.m) {
+            LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
+                HStack(alignment: .top, spacing: SoulStreamSpacing.m) {
                     AurralCatalogArtwork(source: playlist.artworkUrl, symbol: "music.note.list", client: client)
                         .frame(width: 120, height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                        Text(verbatim: playlist.name).font(.minidiscDetailTitle)
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                        Text(verbatim: playlist.name).font(.soulStreamDetailTitle)
                         if let subtitle = playlist.subtitle(loadedCount: detail?.tracks.count) {
-                            Text(verbatim: subtitle).font(.minidiscCaption).foregroundStyle(.secondary)
+                            Text(verbatim: subtitle).font(.soulStreamCaption).foregroundStyle(.secondary)
                         }
                         if let description = detail?.description?.trimmingCharacters(in: .whitespacesAndNewlines),
                            !description.isEmpty {
                             Text(verbatim: description)
-                                .font(.minidiscCaption).foregroundStyle(.secondary)
+                                .font(.soulStreamCaption).foregroundStyle(.secondary)
                                 .lineLimit(2).truncationMode(.tail)
                         }
                         if libraryID != nil {
                             Label { Text("Already in library", tableName: "Aurral") } icon: { Image(systemName: "checkmark.circle") }
-                                .font(.minidiscCaption).foregroundStyle(.secondary)
+                                .font(.soulStreamCaption).foregroundStyle(.secondary)
                         }
                     }
                 }
                 if let detail {
                     if canAccessPlaylists { playlistAction }
-                    Text("Tracks").font(.minidiscShelfTitle)
+                    Text("Tracks").font(.soulStreamShelfTitle)
                     if detail.tracks.isEmpty {
                         Text("No tracks.").foregroundStyle(.secondary)
                     }
                     ForEach(Array(detail.tracks.enumerated()), id: \.offset) { index, track in
-                        HStack(spacing: MinidiscSpacing.m) {
+                        HStack(spacing: SoulStreamSpacing.m) {
                             Text(verbatim: "\(index + 1)").monospacedDigit().foregroundStyle(.secondary)
-                            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                                Text(verbatim: track.trackName).font(.minidiscCellTitle)
-                                Text(verbatim: track.artistName).font(.minidiscCaption).foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                                Text(verbatim: track.trackName).font(.soulStreamCellTitle)
+                                Text(verbatim: track.artistName).font(.soulStreamCaption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                             if let duration = track.durationMs, duration > 0 {
                                 Text(Duration.milliseconds(duration).formatted(.time(pattern: .minuteSecond)))
-                                    .font(.minidiscCaption).monospacedDigit().foregroundStyle(.secondary)
+                                    .font(.soulStreamCaption).monospacedDigit().foregroundStyle(.secondary)
                             }
                         }
                         if index < detail.tracks.count - 1 { Divider() }
@@ -66,7 +66,7 @@ struct AurralBrowsePlaylistView: View {
                     ProgressView().frame(maxWidth: .infinity)
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
         .navigationTitle(Text(verbatim: playlist.name))
         .navigationBarTitleDisplayModeInline()
@@ -84,9 +84,9 @@ struct AurralBrowsePlaylistView: View {
                 if busy { ProgressView() } else { Image(systemName: libraryID == nil ? "plus" : "play.fill") }
                 if libraryID == nil { Text("Add to Aurral library", tableName: "Aurral") } else { Text("Play") }
             }
-            .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+            .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
         }
-        .buttonStyle(.bordered).tint(.minidiscAccent).disabled(busy)
+        .buttonStyle(.bordered).tint(.soulStreamAccent).disabled(busy)
     }
 
     private func load() async {

@@ -3,18 +3,18 @@ import SwiftUI
 struct ReorderIndicator: View {
     var isActive: Bool = false
 
-    @Environment(\.minidiscPlayingAccent) private var playingAccent
+    @Environment(\.soulStreamPlayingAccent) private var playingAccent
 
     var body: some View {
         Image(systemName: "line.3.horizontal")
-            .font(.minidiscCaption)
+            .font(.soulStreamCaption)
             .foregroundStyle(isActive ? playingAccent : Color.secondary)
             .accessibilityLabel("Reorder")
     }
 }
 
 #Preview("Light") {
-    HStack(spacing: MinidiscSpacing.l) {
+    HStack(spacing: SoulStreamSpacing.l) {
         ReorderIndicator()
         ReorderIndicator(isActive: true)
     }
@@ -22,7 +22,7 @@ struct ReorderIndicator: View {
 }
 
 #Preview("Dark") {
-    HStack(spacing: MinidiscSpacing.l) {
+    HStack(spacing: SoulStreamSpacing.l) {
         ReorderIndicator()
         ReorderIndicator(isActive: true)
     }

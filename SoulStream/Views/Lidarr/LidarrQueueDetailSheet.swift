@@ -43,7 +43,7 @@ struct LidarrQueueDetailSheet: View {
 
     private var detailStep: some View {
         ActivityDetailSheetContent(title: item.displayTitle) {
-            HStack(spacing: MinidiscSpacing.xs) {
+            HStack(spacing: SoulStreamSpacing.xs) {
                 if let quality = item.qualityName { Text(quality) }
                 if let size = item.totalSize {
                     if item.qualityName != nil { Text("·") }
@@ -61,9 +61,9 @@ struct LidarrQueueDetailSheet: View {
     }
 
     private var progressRow: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             ProgressView(value: item.progress)
-                .tint(item.hasIssue ? Color.orange : Color.minidiscAccent)
+                .tint(item.hasIssue ? Color.orange : Color.soulStreamAccent)
 
             HStack {
                 Text(item.progress.formatted(.percent.precision(.fractionLength(1))))
@@ -72,20 +72,20 @@ struct LidarrQueueDetailSheet: View {
                     Text("\(remaining) left")
                 }
             }
-            .font(.minidiscCaption)
+            .font(.soulStreamCaption)
             .foregroundStyle(.secondary)
         }
     }
 
 
     private var actionButtons: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Button {
                 step = .remove
             } label: {
                 Label("Remove", systemImage: "trash")
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, MinidiscSpacing.s)
+                    .padding(.vertical, SoulStreamSpacing.s)
             }
             .tint(.red)
 
@@ -95,9 +95,9 @@ struct LidarrQueueDetailSheet: View {
                 } label: {
                     Label("Import", systemImage: "square.and.arrow.down")
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, MinidiscSpacing.s)
+                        .padding(.vertical, SoulStreamSpacing.s)
                 }
-                .tint(.minidiscAccent)
+                .tint(.soulStreamAccent)
             }
         }
         .buttonStyle(.bordered)
@@ -121,9 +121,9 @@ struct LidarrQueueDetailSheet: View {
     }
 
     private var infoSection: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             Text("Information")
-                .font(.minidiscShelfTitle)
+                .font(.soulStreamShelfTitle)
 
             VStack(spacing: 0) {
                 ForEach(Array(infoRows.enumerated()), id: \.offset) { index, row in
@@ -131,8 +131,8 @@ struct LidarrQueueDetailSheet: View {
                     LabeledContent(row.label) {
                         Text(row.value).multilineTextAlignment(.trailing)
                     }
-                    .font(.minidiscBody)
-                    .padding(.vertical, MinidiscSpacing.s)
+                    .font(.soulStreamBody)
+                    .padding(.vertical, SoulStreamSpacing.s)
                 }
             }
         }
@@ -141,8 +141,8 @@ struct LidarrQueueDetailSheet: View {
     private var removeStep: some View {
         VStack(spacing: 0) {
             removeBar
-                .padding(.horizontal, MinidiscSpacing.l)
-                .padding(.top, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
+                .padding(.top, SoulStreamSpacing.l)
 
             Form {
                 Section {
@@ -163,7 +163,7 @@ struct LidarrQueueDetailSheet: View {
             }
             .formStyle(.grouped)
             .tint(nil)
-            .contentMargins(.top, MinidiscSpacing.m, for: .scrollContent)
+            .contentMargins(.top, SoulStreamSpacing.m, for: .scrollContent)
         }
     }
 

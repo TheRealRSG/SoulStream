@@ -3,7 +3,7 @@ import AVFoundation
 import Foundation
 import Testing
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Playback diagnostics")
 struct PlaybackDiagnosticsTests {
@@ -66,9 +66,9 @@ struct PlaybackDiagnosticsTests {
         #expect(output.contains("kind=http status=503"))
         #expect(output.contains("kind=redirectBlocked"))
         #expect(!output.contains("PRIVATE_"))
-        let denied = PlaybackDiagnosticFailure(MinidiscError.connectionFailed(underlying: URLError(.dataNotAllowed)))
+        let denied = PlaybackDiagnosticFailure(SoulStreamError.connectionFailed(underlying: URLError(.dataNotAllowed)))
         #expect(denied.description.contains("cellular-data-not-allowed"))
-        #expect(PlaybackDiagnosticFailure(MinidiscError.timeout).kind == .timeout)
+        #expect(PlaybackDiagnosticFailure(SoulStreamError.timeout).kind == .timeout)
     }
 
     @Test func noisyEventsAreGroupedAndFailuresSurviveTimelineEviction() {
@@ -167,7 +167,7 @@ struct PlaybackDiagnosticsTests {
         let song = PlaybackDiagnostics.Preview.Media(id: "PRIVATE_ID", title: "PRIVATE_TITLE")
         diagnostics.record(.activeItem(token, source: .cache), media: song)
         for elapsed in [7.95, 8.04] {
-            let failure = PlaybackDiagnosticFailure(MinidiscError.playbackPositionUnavailable,
+            let failure = PlaybackDiagnosticFailure(SoulStreamError.playbackPositionUnavailable,
                                                     resume: .init(target: 124.92, elapsed: elapsed))
             diagnostics.record(.operationFailed(item: token, failure: failure))
             diagnostics.record(.playbackStateChanged(.error))

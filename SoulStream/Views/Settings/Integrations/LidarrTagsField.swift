@@ -45,7 +45,7 @@ private struct LidarrTagSelectionView: View {
                             Spacer()
                             if selection.contains(tag.id) {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(Color.minidiscAccent)
+                                    .foregroundStyle(Color.soulStreamAccent)
                                     .accessibilityHidden(true)
                             }
                         }

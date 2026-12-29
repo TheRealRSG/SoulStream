@@ -2,7 +2,7 @@ import AudioStreaming
 import AVFoundation
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private final class AudioFixtureBundle: NSObject {}
 

@@ -10,7 +10,7 @@ extern CFTypeRef _Nullable SecTaskCopyValueForEntitlement(
     CFErrorRef _Nullable * _Nullable error
 );
 
-BOOL MinidiscProcessHasEntitlement(NSString *entitlement) {
+BOOL SoulStreamProcessHasEntitlement(NSString *entitlement) {
     if (entitlement.length == 0) {
         return NO;
     }
@@ -38,12 +38,12 @@ BOOL MinidiscProcessHasEntitlement(NSString *entitlement) {
     return present;
 }
 
-BOOL MinidiscSiriEntitlementAvailable(void) {
-    return MinidiscProcessHasEntitlement(@"com.apple.developer.siri");
+BOOL SoulStreamSiriEntitlementAvailable(void) {
+    return SoulStreamProcessHasEntitlement(@"com.apple.developer.siri");
 }
 
-INSiriAuthorizationStatus MinidiscSiriAuthorizationStatus(void) {
-    if (!MinidiscSiriEntitlementAvailable()) {
+INSiriAuthorizationStatus SoulStreamSiriAuthorizationStatus(void) {
+    if (!SoulStreamSiriEntitlementAvailable()) {
         return INSiriAuthorizationStatusDenied;
     }
     // Entitlement is present, so this should not throw. Keep @try as a last resort
@@ -55,8 +55,8 @@ INSiriAuthorizationStatus MinidiscSiriAuthorizationStatus(void) {
     }
 }
 
-void MinidiscRequestSiriAuthorization(void (^handler)(INSiriAuthorizationStatus status)) {
-    if (!MinidiscSiriEntitlementAvailable()) {
+void SoulStreamRequestSiriAuthorization(void (^handler)(INSiriAuthorizationStatus status)) {
+    if (!SoulStreamSiriEntitlementAvailable()) {
         if (handler) {
             handler(INSiriAuthorizationStatusDenied);
         }

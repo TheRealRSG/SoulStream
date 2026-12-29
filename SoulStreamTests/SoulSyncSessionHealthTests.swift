@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private final class MockSoulSyncNotifications: SoulSyncNotificationScheduling, @unchecked Sendable {
     private let lock = NSLock()

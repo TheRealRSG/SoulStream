@@ -1,7 +1,7 @@
 import Foundation
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("CarPlay library")
 @MainActor

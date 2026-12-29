@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import Minidisc
+@testable import SoulStream
 
 private var ytCal: Calendar = {
     var c = Calendar(identifier: .gregorian)
@@ -17,7 +17,7 @@ private func ytDate(year: Int, month: Int, day: Int) -> Date {
 }
 
 private func ytMakeStats() throws -> StatsService {
-    let container = try ModelContainer.minidisc(inMemory: true)
+    let container = try ModelContainer.soulstream(inMemory: true)
     return StatsService(modelContainer: container)
 }
 

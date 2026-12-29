@@ -12,7 +12,7 @@ struct CoverCardMetadata: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             LibraryPresenceTitle(title: title, inLibrary: inLibrary)
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
                 .foregroundStyle(titleColor)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .truncationMode(.tail)
@@ -20,7 +20,7 @@ struct CoverCardMetadata: View {
 
             if let subtitle, !subtitle.isEmpty {
                 Text(verbatim: subtitle)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(secondaryColor)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .truncationMode(.tail)
@@ -28,7 +28,7 @@ struct CoverCardMetadata: View {
 
             if let detail, !detail.isEmpty {
                 Text(verbatim: detail)
-                    .font(.minidiscCaption2)
+                    .font(.soulStreamCaption2)
                     .foregroundStyle(secondaryColor)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .truncationMode(.tail)
@@ -44,7 +44,7 @@ struct LibraryPresenceTitle: View {
 
     var body: some View {
         if inLibrary {
-            HStack(spacing: MinidiscSpacing.xs) {
+            HStack(spacing: SoulStreamSpacing.xs) {
                 Text(verbatim: title)
                 Image(systemName: "checkmark.circle")
                     .font(.caption.weight(.semibold))

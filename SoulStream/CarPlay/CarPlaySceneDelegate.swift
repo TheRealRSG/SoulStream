@@ -27,7 +27,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                        interfaceController: CPInterfaceController, connection: UUID) {
         startup = Task { [weak self, weak templateApplicationScene] in
             do {
-                let container = try await MinidiscRuntime.shared.container()
+                let container = try await SoulStreamRuntime.shared.container()
                 guard let self, self.connection == connection, !Task.isCancelled else { return }
                 let controller = CarPlayController(container: container, interface: interfaceController)
                 self.controller = controller

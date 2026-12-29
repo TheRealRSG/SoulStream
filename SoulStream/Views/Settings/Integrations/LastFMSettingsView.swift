@@ -16,7 +16,7 @@ struct LastFMSettingsView: View {
                 title: Text("About Last.fm", tableName: "LastFM"),
                 summary: Text("Last.fm keeps a history of the music you listen to. SoulStream can scrobble your plays and show the current track on your Last.fm profile.", tableName: "LastFM"),
                 linkLabel: Text("Visit Last.fm →", tableName: "LastFM"),
-                url: MinidiscURLs.lastFM
+                url: SoulStreamURLs.lastFM
             )
             if service.isLoading {
                 ProgressView()
@@ -198,7 +198,7 @@ struct LastFMSettingsView: View {
             } catch LastFMError.api(10), LastFMError.api(13), LastFMError.api(26) {
                 authorization = nil
                 message = String(localized: "Check your Last.fm API key and shared secret.", table: "LastFM")
-            } catch is MinidiscError {
+            } catch is SoulStreamError {
                 authorization = nil
                 message = String(localized: "Couldn’t update your Last.fm account in Keychain.", table: "LastFM")
             } catch {

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("LidarrQueueItem — queue payload")
 nonisolated struct LidarrQueueItemTests {

@@ -5,7 +5,7 @@ import SwiftData
 import SwiftSonic
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated final class RecoveryTestEngine: AudioEngine, Sendable {
     private struct Storage {
@@ -174,7 +174,7 @@ private actor RecoveryTestResolver: MediaResolverProtocol {
         return .stream(URL(string: transcoded ? "https://playback.invalid/stream?format=mp3&maxBitRate=192" : "https://playback.invalid/stream")!, customHeaders: [:])
     }
     func resolveRadio(_ station: InternetRadioStation) async throws -> MediaSource {
-        guard let url = URL(string: station.streamUrl), url.isFileURL else { throw MinidiscError.notImplemented }
+        guard let url = URL(string: station.streamUrl), url.isFileURL else { throw SoulStreamError.notImplemented }
         return .liveStream(url, customHeaders: [:], stationId: station.id)
     }
     func availability(songId: String, serverId: UUID) async -> MediaAvailability {
@@ -192,10 +192,10 @@ private actor RecoveryTestResolver: MediaResolverProtocol {
 }
 
 private nonisolated final class RecoveryTestLibrary: AlbumBrowsing, ArtistBrowsing, PlaybackQueueBuilding, PlaybackReporting {
-    func album(id: String) async throws -> AlbumID3 { throw MinidiscError.notImplemented }
+    func album(id: String) async throws -> AlbumID3 { throw SoulStreamError.notImplemented }
     func allAlbums() async throws -> [AlbumID3] { [] }
     func artists() async throws -> [ArtistIndex] { [] }
-    func artist(id: String) async throws -> ArtistID3 { throw MinidiscError.notImplemented }
+    func artist(id: String) async throws -> ArtistID3 { throw SoulStreamError.notImplemented }
     func fetchAllTracks(forArtistID artistID: String) async throws -> [DisplayableSong] { [] }
     func smartShuffleQueue(targetSize: Int) async throws -> [DisplayableSong] { [] }
     func similarBackfillQueue(targetSize: Int, excludedIds: Set<String>) async throws -> [DisplayableSong] { [] }
@@ -235,7 +235,7 @@ private struct RecoveryHarness {
         crossfadeDuration: Double = 0,
         seekFileLoader: @escaping @Sendable (MediaSource) async throws -> MediaSource = { try await TranscodedSeekFile.prepare($0) }
     ) throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         server.state.activeServer = ServerSnapshot(from: ServerConfig(
             displayName: "Test", baseURL: "https://playback.invalid", username: "test"
@@ -1590,7 +1590,7 @@ private actor SeekFileLoaderProbe {
     }
     func complete() {
         pending.removeFirst().resume(returning: .seekBuffer(TranscodedSeekFile(
-            url: URL(fileURLWithPath: "/tmp/minidisc-seek-fixture-\(UUID()).mp3")
+            url: URL(fileURLWithPath: "/tmp/soulstream-seek-fixture-\(UUID()).mp3")
         )))
     }
     func fail() { pending.removeFirst().resume(throwing: URLError(.timedOut)) }

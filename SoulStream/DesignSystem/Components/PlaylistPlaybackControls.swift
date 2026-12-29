@@ -37,13 +37,13 @@ struct PlaylistPlaybackControls: View {
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: MinidiscSpacing.l))
-            : AnyLayout(HStackLayout(spacing: MinidiscSpacing.l))
+            ? AnyLayout(VStackLayout(spacing: SoulStreamSpacing.l))
+            : AnyLayout(HStackLayout(spacing: SoulStreamSpacing.l))
 
         layout {
             Button(action: onShuffle) {
                 Image(systemName: "shuffle")
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(.white)
                     .frame(width: controlSize, height: controlSize)
                     .background(.white.opacity(0.1), in: Circle())
@@ -64,7 +64,7 @@ struct PlaylistPlaybackControls: View {
 
             Button(action: onDownload) {
                 Image(systemName: (downloadControl ?? .download).symbol)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(.white)
                     .frame(width: controlSize, height: controlSize)
                     .background(.white.opacity(0.1), in: Circle())
@@ -79,6 +79,6 @@ struct PlaylistPlaybackControls: View {
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, MinidiscSpacing.xxl)
+        .padding(.horizontal, SoulStreamSpacing.xxl)
     }
 }

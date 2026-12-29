@@ -12,8 +12,8 @@ struct SongRow: View {
     var showArtist: Bool = true
     var secondaryText: String? = nil
     var coverArtSize: CGFloat = 44
-    var coverArtCornerRadius: CGFloat = MinidiscCornerRadius.standard
-    var primaryContentSpacing: CGFloat = MinidiscSpacing.s
+    var coverArtCornerRadius: CGFloat = SoulStreamCornerRadius.standard
+    var primaryContentSpacing: CGFloat = SoulStreamSpacing.s
     var isFavorite: Bool = false
     var titleColor: Color = .primary
     var secondaryColor: Color = .secondary
@@ -29,7 +29,7 @@ struct SongRow: View {
 
     @Environment(\.appContainer) private var container
     @Environment(ArtworkImageCache.self) private var artworkImageCache
-    @Environment(\.minidiscPlayingAccent) private var playingAccent
+    @Environment(\.soulStreamPlayingAccent) private var playingAccent
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var menuSymbolSize: CGFloat = 17
     @State private var coverImage: PlatformImage?
@@ -37,7 +37,7 @@ struct SongRow: View {
     @State private var preparedShare: PreparedTrackShare?
     @State private var trackInformation: DisplayableSong?
 
-    init(song: DisplayableSong, index: Int, showCoverArt: Bool = false, showArtist: Bool = true, secondaryText: String? = nil, coverArtSize: CGFloat = 44, coverArtCornerRadius: CGFloat = MinidiscCornerRadius.standard, primaryContentSpacing: CGFloat = MinidiscSpacing.s, isFavorite: Bool = false, titleColor: Color = .primary, secondaryColor: Color = .secondary, trailingAccessory: SongRowTrailingAccessory = .duration, menuAccessibilityIdentifier: String = "", onDownload: (() -> Void)? = nil, onRemoveDownload: (() -> Void)? = nil, isDownloading: Bool = false, onRemoveFromPlaylist: (() -> Void)? = nil, onAddToPlaylist: ((DisplayableSong) -> Void)? = nil, onGoToAlbum: (() -> Void)? = nil, onTap: (() -> Void)? = nil) {
+    init(song: DisplayableSong, index: Int, showCoverArt: Bool = false, showArtist: Bool = true, secondaryText: String? = nil, coverArtSize: CGFloat = 44, coverArtCornerRadius: CGFloat = SoulStreamCornerRadius.standard, primaryContentSpacing: CGFloat = SoulStreamSpacing.s, isFavorite: Bool = false, titleColor: Color = .primary, secondaryColor: Color = .secondary, trailingAccessory: SongRowTrailingAccessory = .duration, menuAccessibilityIdentifier: String = "", onDownload: (() -> Void)? = nil, onRemoveDownload: (() -> Void)? = nil, isDownloading: Bool = false, onRemoveFromPlaylist: (() -> Void)? = nil, onAddToPlaylist: ((DisplayableSong) -> Void)? = nil, onGoToAlbum: (() -> Void)? = nil, onTap: (() -> Void)? = nil) {
         self.song = song
         self.index = index
         self.showCoverArt = showCoverArt
@@ -82,7 +82,7 @@ struct SongRow: View {
     }
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.s) {
+        HStack(spacing: SoulStreamSpacing.s) {
             if let onTap {
                 Button(action: onTap) {
                     primaryContent
@@ -94,7 +94,7 @@ struct SongRow: View {
 
             trailingContent
         }
-        .padding(.vertical, trailingAccessory == .menu ? 0 : MinidiscSpacing.s)
+        .padding(.vertical, trailingAccessory == .menu ? 0 : SoulStreamSpacing.s)
         .contentShape(Rectangle())
         .task(id: song.id) {
             coverImage = await artworkImageCache.load(coverArtId: song.coverArtId ?? song.id)
@@ -147,7 +147,7 @@ struct SongRow: View {
                         NowPlayingBarsIndicator(isPlaying: isPlaying)
                     } else {
                         Text("\(song.trackNumber ?? index)")
-                            .font(.minidiscCellSubtitle)
+                            .font(.soulStreamCellSubtitle)
                             .foregroundStyle(secondaryColor.opacity(0.72))
                             .opacity(isFavorite ? 0 : 1)
                         if isFavorite {
@@ -164,13 +164,13 @@ struct SongRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(song.title)
-                    .font(.minidiscBody)
+                    .font(.soulStreamBody)
                     .foregroundStyle(isCurrentTrack ? playingAccent : titleColor)
                     .lineLimit(textLineLimit)
                     .fixedSize(horizontal: false, vertical: true)
                 if let secondaryText = secondaryText ?? (showArtist ? song.artist : nil) {
                     Text(secondaryText)
-                        .font(.minidiscCellSubtitle)
+                        .font(.soulStreamCellSubtitle)
                         .foregroundStyle(secondaryColor)
                         .lineLimit(textLineLimit)
                         .fixedSize(horizontal: false, vertical: true)
@@ -184,10 +184,10 @@ struct SongRow: View {
     }
 
     private var trailingContent: some View {
-        HStack(spacing: MinidiscSpacing.s) {
+        HStack(spacing: SoulStreamSpacing.s) {
             if song.isDownloaded {
                 Image(systemName: "arrow.down.circle.fill")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(secondaryColor.opacity(0.6))
             } else if isDownloading {
                 ProgressView()
@@ -198,7 +198,7 @@ struct SongRow: View {
             case .duration:
                 if song.duration > 0 {
                     Text(Duration.seconds(song.duration).formatted(.time(pattern: .minuteSecond)))
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(secondaryColor.opacity(0.6))
                         .monospacedDigit()
                 }

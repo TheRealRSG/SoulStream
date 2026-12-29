@@ -9,8 +9,8 @@
 			<string>INSearchForMediaIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Suche Daft Punk in Minidisc</string>
-				<string>Suche die Playlist Discover Weekly in Minidisc</string>
+				<string>Suche Daft Punk in SoulStream</string>
+				<string>Suche die Playlist Discover Weekly in SoulStream</string>
 			</array>
 		</dict>
 		<dict>
@@ -18,8 +18,8 @@
 			<string>INPlayMediaIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Spiele Musik in Minidisc</string>
-				<string>Spiele die Playlist Discover Weekly in Minidisc</string>
+				<string>Spiele Musik in SoulStream</string>
+				<string>Spiele die Playlist Discover Weekly in SoulStream</string>
 			</array>
 		</dict>
 	</array>

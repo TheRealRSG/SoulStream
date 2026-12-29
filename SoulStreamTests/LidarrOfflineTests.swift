@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated final class OfflineLidarrProtocol: URLProtocol, @unchecked Sendable {
     override class func canInit(with request: URLRequest) -> Bool { true }

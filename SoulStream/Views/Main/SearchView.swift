@@ -140,14 +140,14 @@ struct SearchView: View {
             }
             if isOnline { await viewModel?.loadPlaylists() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscPlaylistsChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistsChanged)) { _ in
             if isOnline { Task { await viewModel?.loadPlaylists() } }
         }
         .task(id: SearchRequest(serverId: loadedServerId, query: searchQuery, online: isOnline)) {
             if isOnline { await viewModel?.search(query: searchQuery) }
         }
         .sheet(item: $songSelection) { SongSelectionSheet(request: $0) }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
     }
 
     private var offlineMatches: [LibrarySearchMatch] {
@@ -193,7 +193,7 @@ struct SearchView: View {
             }
         } else if vm.isSearching || (scope == .playlists && vm.isLoadingPlaylists) {
             let title: LocalizedStringResource = matches.isEmpty ? "Searching…" : "Updating results…"
-            HStack(spacing: MinidiscSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.s) {
                 ProgressView()
                 Text(title)
                     .font(.subheadline).foregroundStyle(.secondary)
@@ -445,14 +445,14 @@ struct SearchView: View {
                     } header: {
                         HStack {
                             Text("Recent")
-                                .font(.minidiscSectionTitle)
+                                .font(.soulStreamSectionTitle)
                                 .foregroundStyle(.primary)
                             Spacer()
                             Button("Clear") {
                                 showClearConfirm = true
                             }
-                            .font(.minidiscBody)
-                            .foregroundStyle(Color.minidiscAccent)
+                            .font(.soulStreamBody)
+                            .foregroundStyle(Color.soulStreamAccent)
                         }
                         .textCase(nil)
                     }

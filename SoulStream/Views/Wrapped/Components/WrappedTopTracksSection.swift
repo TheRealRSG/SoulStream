@@ -7,9 +7,9 @@ struct WrappedTopTracksSection: View {
     @Environment(\.appContainer) private var container
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             Text("Top Tracks")
-                .font(.minidiscSectionTitle)
+                .font(.soulStreamSectionTitle)
             if tracks.isEmpty {
                 emptyLabel("No track data for this period.")
             } else {
@@ -19,7 +19,7 @@ struct WrappedTopTracksSection: View {
                         trackRow(track)
                         if index < visible.count - 1 {
                             Divider()
-                                .padding(.leading, MinidiscSpacing.m + 28 + MinidiscSpacing.m + 44 + MinidiscSpacing.m)
+                                .padding(.leading, SoulStreamSpacing.m + 28 + SoulStreamSpacing.m + 44 + SoulStreamSpacing.m)
                         }
                     }
                 }
@@ -58,32 +58,32 @@ struct WrappedTopTracksSection: View {
                 }
             }
         } label: {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 ZStack {
                     Circle()
-                        .fill(track.rank <= 3 ? medalColor(for: track.rank) : Color.minidiscAccent.opacity(0.15))
+                        .fill(track.rank <= 3 ? medalColor(for: track.rank) : Color.soulStreamAccent.opacity(0.15))
                         .frame(width: 28, height: 28)
                     Text("\(track.rank)")
                         .font(.system(.caption, design: .rounded, weight: .heavy))
-                        .foregroundStyle(track.rank <= 3 ? Color.black : Color.minidiscAccent)
+                        .foregroundStyle(track.rank <= 3 ? Color.black : Color.soulStreamAccent)
                 }
                 .frame(width: 28)
                 CoverArtCard(id: track.trackId, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(track.title)
-                        .font(.minidiscCellTitle)
+                        .font(.soulStreamCellTitle)
                         .lineLimit(1)
                     Text(track.artistName)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Text(track.playCount.plural("play", "plays"))
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
-            .padding(.vertical, MinidiscSpacing.s)
+            .padding(.vertical, SoulStreamSpacing.s)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -94,13 +94,13 @@ struct WrappedTopTracksSection: View {
         case 1: return WrappedYearPalette.medalGold
         case 2: return WrappedYearPalette.medalSilver
         case 3: return WrappedYearPalette.medalBronze
-        default: return MinidiscColors.accent
+        default: return SoulStreamColors.accent
         }
     }
 
     private func emptyLabel(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(.minidiscCaption)
+            .font(.soulStreamCaption)
             .foregroundStyle(.secondary)
     }
 }

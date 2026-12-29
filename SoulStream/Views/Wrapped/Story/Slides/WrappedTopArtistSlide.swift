@@ -13,7 +13,7 @@ struct WrappedTopArtistSlide: View {
             MeshGradientBackground(palette: palette, animated: !reduceMotion)
 
             VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: MinidiscSpacing.xxxxl)
+                Spacer(minLength: SoulStreamSpacing.xxxxl)
 
                 Text("TOP ARTIST")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
@@ -30,9 +30,9 @@ struct WrappedTopArtistSlide: View {
                         .lineLimit(3)
                         .minimumScaleFactor(0.5)
 
-                    Spacer(minLength: MinidiscSpacing.l)
+                    Spacer(minLength: SoulStreamSpacing.l)
 
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         statBadge(artist.playCount.plural("play", "plays"))
                         statBadge(artist.uniqueTracks.plural("track", "tracks"))
                     }
@@ -44,7 +44,7 @@ struct WrappedTopArtistSlide: View {
 
                 Spacer()
             }
-            .padding(.horizontal, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.xl)
             .wrappedSlideEntrance()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,8 +54,8 @@ struct WrappedTopArtistSlide: View {
         Text(text)
             .font(.system(size: 15, weight: .semibold, design: .rounded))
             .foregroundStyle(.white)
-            .padding(.horizontal, MinidiscSpacing.m)
-            .padding(.vertical, MinidiscSpacing.s)
+            .padding(.horizontal, SoulStreamSpacing.m)
+            .padding(.vertical, SoulStreamSpacing.s)
             .background(Color.white.opacity(0.2), in: Capsule())
     }
 }

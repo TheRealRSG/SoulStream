@@ -17,7 +17,7 @@ struct PlaylistListView: View {
                 LoadingStateView()
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Playlists")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -45,7 +45,7 @@ struct PlaylistListView: View {
             await viewModel?.loadRecentlyAdded()
         }
         // Reload after confirmed deletion without refetching on every navigation.
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscPlaylistDeleted)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistDeleted)) { _ in
             Task { await viewModel?.load() }
         }
     }
@@ -150,20 +150,20 @@ private struct OnlinePlaylistRow: View {
     }
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             PlaylistCoverThumbnail(playlistId: playlist.id, serverId: nil, coverArtId: playlist.coverArt ?? playlist.id, title: playlist.name, size: 56)
-                .minidiscMatchedTransitionSource(id: playlist.id, in: namespace)
+                .soulStreamMatchedTransitionSource(id: playlist.id, in: namespace)
             VStack(alignment: .leading, spacing: 2) {
                 Text(playlist.name)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .lineLimit(1)
                 Text("\(playlist.songCount) tracks")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .task(id: playlist.id) {
             coverImage = await artworkImageCache.load(coverArtId: playlist.coverArt ?? playlist.id)
         }
@@ -201,23 +201,23 @@ private struct RecentlyAddedPlaylistRow: View {
     let coverArtId: String
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             CoverArtView(id: coverArtId, size: 112)
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Recently Added")
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .lineLimit(1)
                 // No track count: knowing it would mean fetching every album's tracks just to draw a row.
                 Text("The newest tracks in your library")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
     }
 }
 
@@ -226,20 +226,20 @@ private struct BestOfPlaylistRow: View {
     let bestOf: ArtistBestOf
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             CoverArtView(id: bestOf.coverArtId ?? bestOf.artistId, size: 112)
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("The best of \(bestOf.artistName)")
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .lineLimit(1)
                 Text("\(bestOf.songs.count) tracks")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
     }
 }

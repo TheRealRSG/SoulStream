@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import SwiftData
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 nonisolated enum LocalMusicFixture {
     static func wav(at url: URL) throws {
@@ -61,7 +61,7 @@ nonisolated enum LocalMusicFixture {
         let server = MockServerService()
         #expect(server.state.activeServer == nil)
         server.state.isOnline = true
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let index = LibraryIndexStore(modelContainer: try ModelContainer.libraryIndex(inMemory: true))
         let source = SwiftSonicLibrarySource(serverService: server)
         let catalog = LibraryCatalog(source: source, store: index,

@@ -25,7 +25,7 @@ struct LocalMusicCollectionView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: MinidiscSpacing.xl) {
+            VStack(spacing: SoulStreamSpacing.xl) {
                 if category == .albums {
                     AlbumArtworkSection(coverArtId: artworkID, coverImage: coverImage, albumName: group.name)
                     AlbumMetadataSection(albumName: group.name, artistName: tracks.first?.song.artist,
@@ -36,40 +36,40 @@ struct LocalMusicCollectionView: View {
                     Text(group.name)
                         .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, MinidiscSpacing.l)
+                        .padding(.horizontal, SoulStreamSpacing.l)
                 }
 
                 LocalMusicPlaybackControls(tracks: tracks, foregroundColor: palette.contentColor)
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
 
                 if category == .artists {
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.m) {
-                        Text("Albums").font(.minidiscShelfTitle)
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.m) {
+                        Text("Albums").font(.soulStreamShelfTitle)
                         LocalMusicGrid(groups: LocalMusicGroup.groups(in: tracks, category: .albums), category: .albums)
                     }
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 }
 
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if category == .artists {
-                        Text("Songs").font(.minidiscShelfTitle)
-                            .padding(.bottom, MinidiscSpacing.m)
+                        Text("Songs").font(.soulStreamShelfTitle)
+                            .padding(.bottom, SoulStreamSpacing.m)
                     }
                     LocalMusicTrackRows(tracks: tracks, showCoverArt: category == .artists,
                                         titleColor: palette.contentColor, secondaryColor: palette.secondaryContentColor,
                                         showsDividers: true)
                 }
-                .padding(.horizontal, MinidiscSpacing.l)
-                .minidiscSongSwipeContainer()
+                .padding(.horizontal, SoulStreamSpacing.l)
+                .soulStreamSongSwipeContainer()
             }
-            .padding(.top, MinidiscSpacing.l)
-            .padding(.bottom, MinidiscSpacing.xxl)
+            .padding(.top, SoulStreamSpacing.l)
+            .padding(.bottom, SoulStreamSpacing.xxl)
             .frame(maxWidth: .infinity)
         }
         .miniPlayerBottomMargin()
-        .minidiscHideTopScrollEdgeEffect()
-        .minidiscContentWidth()
-        .environment(\.minidiscPlayingAccent, palette.contentColor)
+        .soulStreamHideTopScrollEdgeEffect()
+        .soulStreamContentWidth()
+        .environment(\.soulStreamPlayingAccent, palette.contentColor)
         .environment(\.colorScheme, palette.preferredContentScheme ?? colorScheme)
         .background(AlbumDetailPageBackground(palette: palette))
         .foregroundStyle(palette.contentColor)
@@ -89,23 +89,23 @@ struct LocalMusicCollectionView: View {
 
 struct LocalMusicPlaybackControls: View {
     let tracks: [LocalMusicTrack]
-    var foregroundColor: Color = .minidiscAccent
+    var foregroundColor: Color = .soulStreamAccent
     @Environment(\.appContainer) private var container
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: MinidiscSpacing.m))
-            : AnyLayout(HStackLayout(spacing: MinidiscSpacing.m))
+            ? AnyLayout(VStackLayout(spacing: SoulStreamSpacing.m))
+            : AnyLayout(HStackLayout(spacing: SoulStreamSpacing.m))
         layout {
             Button { play(shuffled: false) } label: {
                 Label("Play", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+                    .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
             }
             .accessibilityIdentifier("localMusic.play")
             Button { play(shuffled: true) } label: {
                 Label("Shuffle", systemImage: "shuffle")
-                    .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+                    .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
             }
             .accessibilityIdentifier("localMusic.shuffle")
         }
@@ -143,7 +143,7 @@ struct LocalMusicTrackRows: View {
                     titleColor: track.isAvailable ? titleColor : secondaryColor,
                     secondaryColor: secondaryColor, trailingAccessory: .menu,
                     onTap: { play(track) })
-                .padding(.vertical, MinidiscSpacing.s)
+                .padding(.vertical, SoulStreamSpacing.s)
                 .id(track.id)
             if showsDividers && index < tracks.count - 1 {
                 Divider().overlay(secondaryColor.opacity(0.12))

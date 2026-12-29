@@ -14,9 +14,9 @@ struct AurralActivityDetailSheet: View {
                 ActivityStatusBanner(title: Text("Error"), messages: [error])
             }
             ForEach(item.jobs) { job in
-                VStack(alignment: .leading, spacing: MinidiscSpacing.m) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.m) {
                     if case .album = item.id, job.trackName != item.title {
-                        Text(verbatim: job.trackName).font(.minidiscCellTitle)
+                        Text(verbatim: job.trackName).font(.soulStreamCellTitle)
                     }
                     ActivityStatusBanner(
                         title: Text("Needs review", tableName: "Aurral"),
@@ -35,7 +35,7 @@ struct AurralActivityDetailSheet: View {
     }
 
     private func actions(for job: AurralActivityJob) -> some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Button(role: .destructive) { resolve(job, .deny) } label: {
                 actionLabel("Reject", icon: "xmark")
             }
@@ -43,7 +43,7 @@ struct AurralActivityDetailSheet: View {
             Button { resolve(job, .approve) } label: {
                 actionLabel("Approve", icon: "checkmark")
             }
-            .tint(.minidiscAccent)
+            .tint(.soulStreamAccent)
         }
         .buttonStyle(.bordered)
         .disabled(pendingID != nil)
@@ -52,6 +52,6 @@ struct AurralActivityDetailSheet: View {
     private func actionLabel(_ title: LocalizedStringKey, icon: String) -> some View {
         Label { Text(title, tableName: "Aurral") } icon: { Image(systemName: icon) }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, MinidiscSpacing.s)
+            .padding(.vertical, SoulStreamSpacing.s)
     }
 }

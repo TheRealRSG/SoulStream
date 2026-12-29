@@ -145,8 +145,8 @@ final class ArtistDetailViewModel {
     private func setArtist(_ loadedArtist: ArtistID3) {
         artist = loadedArtist
         let releases = loadedArtist.album ?? []
-        albumReleases = releases.filter { $0.minidiscReleaseCategory == .album }
-        singlesAndEPs = releases.filter { $0.minidiscReleaseCategory == .singleOrEP }
+        albumReleases = releases.filter { $0.soulStreamReleaseCategory == .album }
+        singlesAndEPs = releases.filter { $0.soulStreamReleaseCategory == .singleOrEP }
     }
 
     /// Top songs (getTopSongs takes the artist NAME) — call after `load()` so `artist?.name` is set.

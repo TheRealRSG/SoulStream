@@ -52,14 +52,14 @@ nonisolated struct PlaybackDiagnosticFailure: Sendable, Equatable {
         var status: Int?
         var underlying: any Error = error
         for _ in 0..<5 {
-            guard let wrapper = underlying as? MinidiscError else { break }
+            guard let wrapper = underlying as? SoulStreamError else { break }
             switch wrapper {
             case .connectionFailed(let nested), .cacheStorageFailed(let nested), .downloadFailed(_, let nested):
                 underlying = nested
             default: break
             }
         }
-        if let error = underlying as? MinidiscError {
+        if let error = underlying as? SoulStreamError {
             switch error {
             case .timeout: kind = .timeout
             case .offlineUnavailable: kind = .offline

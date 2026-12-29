@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 private final class SearchLibraryStub: LibrarySearching {
@@ -50,9 +50,9 @@ struct SearchViewModelDebounceTests {
             superseded.cancel()
             await superseded.value
         }
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
 
-        #expect(stub.searchCalls == ["minidisc"])
+        #expect(stub.searchCalls == ["soulstream"])
         #expect(vm.searchError == nil)
         #expect(vm.isSearching == false)
         #expect(vm.searchResults != nil)
@@ -65,10 +65,10 @@ struct SearchViewModelDebounceTests {
         state.isOnline = false
         let vm = SearchViewModel(libraryService: stub, serverState: state)
 
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
 
         #expect(vm.isOffline == false)
-        #expect(stub.searchCalls == ["minidisc"])
+        #expect(stub.searchCalls == ["soulstream"])
         #expect(vm.searchResults != nil)
         #expect(vm.searchError == nil)
         #expect(vm.isSearching == false)
@@ -82,7 +82,7 @@ struct SearchViewModelDebounceTests {
         state.isOnline = false
         let vm = SearchViewModel(libraryService: stub, serverState: state)
 
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
 
         #expect(vm.isOffline)
         #expect(vm.searchResults == nil)
@@ -97,7 +97,7 @@ struct SearchViewModelDebounceTests {
         state.isOnline = false
         let vm = SearchViewModel(libraryService: stub, serverState: state)
 
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
         #expect(vm.isOffline)
         await vm.search(query: "")
         #expect(vm.isOffline == false)
@@ -111,15 +111,15 @@ struct SearchViewModelDebounceTests {
         state.isOnline = false
         let vm = SearchViewModel(libraryService: stub, serverState: state)
 
-        await vm.search(query: "minidisc")
-        #expect(stub.searchCalls == ["minidisc"])
+        await vm.search(query: "soulstream")
+        #expect(stub.searchCalls == ["soulstream"])
 
         state.isOnline = true
         stub.behavior = .succeed
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
 
         #expect(vm.isOffline == false)
-        #expect(stub.searchCalls == ["minidisc", "minidisc"])
+        #expect(stub.searchCalls == ["soulstream", "soulstream"])
     }
 
     @Test("empty or whitespace query clears state without any request")
@@ -150,7 +150,7 @@ struct SearchViewModelDebounceTests {
             stub.behavior = .fail(error)
             let vm = SearchViewModel(libraryService: stub, serverState: onlineState())
 
-            await vm.search(query: "minidisc")
+            await vm.search(query: "soulstream")
 
             #expect(vm.searchError == nil, "\(error) must not surface to the UI")
             #expect(vm.isSearching == false)
@@ -163,7 +163,7 @@ struct SearchViewModelDebounceTests {
         stub.behavior = .fail(URLError(.timedOut))
         let vm = SearchViewModel(libraryService: stub, serverState: onlineState())
 
-        await vm.search(query: "minidisc")
+        await vm.search(query: "soulstream")
 
         #expect(vm.searchError != nil)
         #expect(vm.isSearching == false)

@@ -24,13 +24,13 @@ nonisolated struct ServerConnection: Sendable {
         credentials: ServerCredentials
     ) throws {
         guard version.serverID == server.id else {
-            throw MinidiscError.serverNotConfigured
+            throw SoulStreamError.serverNotConfigured
         }
         guard let baseURL = URL(string: server.baseURL),
               let scheme = baseURL.scheme?.lowercased(),
               scheme == "http" || scheme == "https",
               baseURL.host != nil else {
-            throw MinidiscError.invalidServerURL(server.baseURL)
+            throw SoulStreamError.invalidServerURL(server.baseURL)
         }
 
         self.version = version
@@ -52,7 +52,7 @@ nonisolated struct ServerConnection: Sendable {
             ),
             transport: CustomHeadersTransport(headers: credentials.customHeaders),
             retryPolicy: retryPolicy,
-            logSubsystem: "app.minidisc.server"
+            logSubsystem: "app.soulstream.server"
         )
     }
 

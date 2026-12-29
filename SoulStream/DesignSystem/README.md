@@ -1,4 +1,4 @@
-# Minidisc Design System
+# SoulStream Design System
 
 A lightweight, token-based design system for SwiftUI. The goal is visual consistency across all screens with no magic numbers in view code.
 
@@ -10,24 +10,24 @@ Defined in two places:
 
 | Source | What lives there |
 |--------|-----------------|
-| `Assets.xcassets` | `MinidiscAccent`, `MinidiscAccentSecondary` — Xcode auto-generates `Color.minidiscAccent` etc. with light/dark variants |
-| `MinidiscColors.swift` | `minidiscAccentText`, `minidiscCoverShadow`, `minidiscCoverBorder` — pure Swift constants |
+| `Assets.xcassets` | `SoulStreamAccent`, `SoulStreamAccentSecondary` — Xcode auto-generates `Color.soulStreamAccent` etc. with light/dark variants |
+| `SoulStreamColors.swift` | `soulStreamAccentText`, `soulStreamCoverShadow`, `soulStreamCoverBorder` — pure Swift constants |
 
-See `MinidiscColors.md` for the full palette table, WCAG contrast notes, and usage rules.
+See `SoulStreamColors.md` for the full palette table, WCAG contrast notes, and usage rules.
 
 **Critical rules:**
-- `minidiscAccent` is for **primary interactive elements only** (play button, scrubber, active toggles, tappable artist name). Never on body copy or captions.
+- `soulStreamAccent` is for **primary interactive elements only** (play button, scrubber, active toggles, tappable artist name). Never on body copy or captions.
 - All text and backgrounds use SwiftUI semantic colors (`Color.primary`, `.secondary`, `Color(.systemBackground)`, etc.).
-- Never add custom colors without updating `MinidiscColors.md`.
+- Never add custom colors without updating `SoulStreamColors.md`.
 
 ---
 
 ## Spacing
 
-Use `MinidiscSpacing` constants everywhere. Never write a literal `CGFloat` for spacing.
+Use `SoulStreamSpacing` constants everywhere. Never write a literal `CGFloat` for spacing.
 
 ```swift
-enum MinidiscSpacing {
+enum SoulStreamSpacing {
     static let xs:    CGFloat = 4
     static let s:     CGFloat = 8
     static let m:     CGFloat = 12
@@ -44,7 +44,7 @@ enum MinidiscSpacing {
 ## Corner Radii
 
 ```swift
-enum MinidiscCornerRadius {
+enum SoulStreamCornerRadius {
     static let xs:       CGFloat = 4
     static let s:        CGFloat = 6
     static let standard: CGFloat = 8   // list thumbnails, buttons
@@ -57,18 +57,18 @@ enum MinidiscCornerRadius {
 
 ## Typography
 
-All font styles are `Font` extensions defined in `MinidiscTypography.swift`. Use them instead of `.font(.title2)` + `.fontWeight(.semibold)` pairs.
+All font styles are `Font` extensions defined in `SoulStreamTypography.swift`. Use them instead of `.font(.title2)` + `.fontWeight(.semibold)` pairs.
 
 | Token | Spec | Usage |
 |-------|------|-------|
-| `.minidiscPlayerTitle` | `.title`, rounded, bold | Track title in FullPlayerView |
-| `.minidiscDetailTitle` | `.title2`, rounded, semibold | Album/playlist name in detail header |
-| `.minidiscSectionTitle` | `.headline`, rounded, semibold | Section headers in scroll views |
-| `.minidiscBody` | `.body` | Body copy |
-| `.minidiscCellTitle` | `.callout`, medium | Primary text in list cells |
-| `.minidiscCellSubtitle` | `.subheadline` | Secondary text in list cells (artist name, owner) |
-| `.minidiscCaption` | `.caption` | Metadata (year, track count, duration) |
-| `.minidiscCaption2` | `.caption2` | Smallest text (footnotes, timestamps) |
+| `.soulStreamPlayerTitle` | `.title`, rounded, bold | Track title in FullPlayerView |
+| `.soulStreamDetailTitle` | `.title2`, rounded, semibold | Album/playlist name in detail header |
+| `.soulStreamSectionTitle` | `.headline`, rounded, semibold | Section headers in scroll views |
+| `.soulStreamBody` | `.body` | Body copy |
+| `.soulStreamCellTitle` | `.callout`, medium | Primary text in list cells |
+| `.soulStreamCellSubtitle` | `.subheadline` | Secondary text in list cells (artist name, owner) |
+| `.soulStreamCaption` | `.caption` | Metadata (year, track count, duration) |
+| `.soulStreamCaption2` | `.caption2` | Smallest text (footnotes, timestamps) |
 
 ---
 
@@ -83,7 +83,7 @@ The standard wrapper for any cover art thumbnail. Handles async loading, 1:1 cli
 CoverArtCard(id: album.coverArt ?? album.id, size: 56)
 
 // Large detail header (album, playlist)
-CoverArtCard(id: album.coverArt ?? album.id, size: 220, cornerRadius: MinidiscCornerRadius.large)
+CoverArtCard(id: album.coverArt ?? album.id, size: 220, cornerRadius: SoulStreamCornerRadius.large)
 
 // Mini-player
 CoverArtCard(id: track.coverArt ?? track.id, size: 44)
@@ -91,9 +91,9 @@ CoverArtCard(id: track.coverArt ?? track.id, size: 44)
 
 **Do not** use `CoverArtView` directly in views and manually apply `.clipShape` + `.shadow`. Always prefer `CoverArtCard`.
 
-**Exception**: flexible-width contexts (2-column grids) where the size is determined by geometry. Use `CoverArtView` + `.minidiscCoverStyle(cornerRadius:)` + `GeometryReader` in that case.
+**Exception**: flexible-width contexts (2-column grids) where the size is determined by geometry. Use `CoverArtView` + `.soulStreamCoverStyle(cornerRadius:)` + `GeometryReader` in that case.
 
-### `.minidiscCoverStyle(cornerRadius:)`
+### `.soulStreamCoverStyle(cornerRadius:)`
 
 The view modifier that `CoverArtCard` applies internally. It clips the view and adds:
 - A drop shadow in light mode
@@ -114,7 +114,7 @@ Shuffle, Play and Download and stacks them at accessibility text sizes. The trac
 duration belong below the song list, in PlaylistTrackSummary. SongRow's menu mode keeps playback
 and the menu as separate touch targets and permits two text lines at accessibility sizes.
 
-PlaylistFeaturedArtistsShelf uses the same MinidiscShelf, carousel title, 104-point portraits and
+PlaylistFeaturedArtistsShelf uses the same SoulStreamShelf, carousel title, 104-point portraits and
 ArtistPortraitCell as Similar Artists on an artist page. Artwork lookup and navigation stay with
 their respective screens.
 
@@ -150,7 +150,7 @@ AlbumRow(
 )
 ```
 
-Use in flat lists (search results, etc.). For grids, use `CoverArtView + minidiscCoverStyle` directly.
+Use in flat lists (search results, etc.). For grids, use `CoverArtView + soulStreamCoverStyle` directly.
 
 ### `ArtistRow`
 
@@ -213,5 +213,5 @@ SectionHeader("Recent Albums")
 ## Adding a new color
 
 1. Add the color set to `Assets.xcassets` with both Any and Dark Appearance variants.
-2. Add a row to the palette table in `MinidiscColors.md` with WCAG notes and permitted uses.
+2. Add a row to the palette table in `SoulStreamColors.md` with WCAG notes and permitted uses.
 3. Do **not** add a manual `Color` extension — Xcode generates `Color.<assetName>` automatically.

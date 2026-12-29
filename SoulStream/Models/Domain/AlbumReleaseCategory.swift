@@ -7,7 +7,7 @@ nonisolated enum AlbumReleaseCategory: Sendable, Equatable {
 }
 
 extension AlbumID3 {
-    nonisolated var minidiscReleaseCategory: AlbumReleaseCategory {
+    nonisolated var soulStreamReleaseCategory: AlbumReleaseCategory {
         let isSingleOrEP = (releaseTypes ?? []).contains { releaseType in
             let normalized = releaseType.lowercased()
             let words = normalized.split { !$0.isLetter }.map(String.init)

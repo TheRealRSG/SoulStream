@@ -11,7 +11,7 @@ struct WrappedDiscoveriesSlide: View {
             MeshGradientBackground(palette: palette, animated: !reduceMotion)
 
             VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: MinidiscSpacing.xxxxl)
+                Spacer(minLength: SoulStreamSpacing.xxxxl)
 
                 Text("DISCOVERIES")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
@@ -29,9 +29,9 @@ struct WrappedDiscoveriesSlide: View {
                         .foregroundStyle(.white.opacity(0.8))
                 }
 
-                Spacer(minLength: MinidiscSpacing.xl)
+                Spacer(minLength: SoulStreamSpacing.xl)
 
-                VStack(alignment: .leading, spacing: MinidiscSpacing.m) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.m) {
                     discoveryRow(count: data.totalUniqueTracks, label: "different songs")
                     discoveryRow(count: data.totalUniqueArtists, label: "different artists")
                     discoveryRow(count: data.totalUniqueAlbums, label: "different albums")
@@ -39,14 +39,14 @@ struct WrappedDiscoveriesSlide: View {
 
                 Spacer()
             }
-            .padding(.horizontal, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.xl)
             .wrappedSlideEntrance()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func discoveryRow(count: Int, label: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: MinidiscSpacing.s) {
+        HStack(alignment: .firstTextBaseline, spacing: SoulStreamSpacing.s) {
             Text("\(count)")
                 .font(.system(size: 48, weight: .black, design: .rounded))
                 .kerning(-1)

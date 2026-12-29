@@ -20,8 +20,8 @@ struct GuestSessionView: View {
                         Section("Now Playing") {
                             if let track = snapshot.nowPlaying {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(track.title).font(.minidiscCellTitle)
-                                    Text(track.artist ?? "").font(.minidiscCaption).foregroundStyle(.secondary)
+                                    Text(track.title).font(.soulStreamCellTitle)
+                                    Text(track.artist ?? "").font(.soulStreamCaption).foregroundStyle(.secondary)
                                 }
                             } else {
                                 Text("Nothing playing").foregroundStyle(.secondary)
@@ -46,7 +46,7 @@ struct GuestSessionView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(track.title)
                                     Text(track.artist ?? "")
-                                        .font(.minidiscCaption)
+                                        .font(.soulStreamCaption)
                                         .foregroundStyle(.secondary)
                                 }
                                 .opacity(index == snapshot.currentIndex ? 1 : 0.8)
@@ -84,8 +84,8 @@ struct GuestSessionView: View {
     private func trackRow(_ track: CollaborativeTrack, session: CollaborativeSessionService) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(track.title).font(.minidiscCellTitle)
-                Text(track.artist ?? "").font(.minidiscCaption).foregroundStyle(.secondary)
+                Text(track.title).font(.soulStreamCellTitle)
+                Text(track.artist ?? "").font(.soulStreamCaption).foregroundStyle(.secondary)
             }
             Spacer()
             Button("Play Next") { session.requestTrack(track, playNext: true) }

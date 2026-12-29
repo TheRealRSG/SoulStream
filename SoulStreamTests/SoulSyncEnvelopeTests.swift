@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 struct SoulSyncEnvelopeTests {
     @Test func decodesSuccessEnvelopeAndPagination() throws {

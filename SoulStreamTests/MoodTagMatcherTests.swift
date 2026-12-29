@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Mood playlists — tag-based fallback scoring")
 struct MoodTagMatcherTests {

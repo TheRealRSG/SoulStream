@@ -18,7 +18,7 @@ struct SongsListView: View {
                 LoadingStateView()
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Songs")
         .toolbarTitleDisplayMode(.inline)
         .sheet(item: $songSelection) { SongSelectionSheet(request: $0) }
@@ -76,10 +76,10 @@ struct SongsListView: View {
     }
 
     private func loadingProgress(_ vm: SongsListViewModel) -> some View {
-        VStack(spacing: MinidiscSpacing.m) {
+        VStack(spacing: SoulStreamSpacing.m) {
             ProgressView()
             Text(vm.loadedCount == 0 ? "Loading songs…" : "\(vm.loadedCount.formatted()) songs loaded…")
-                .font(.minidiscBody)
+                .font(.soulStreamBody)
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
                 .animation(.easeInOut, value: vm.loadedCount)
@@ -93,7 +93,7 @@ struct SongsListView: View {
             List {
                 if isOnline && vm.didTruncate {
                     Text("Showing the first \(songs.count.formatted()) songs.")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -124,19 +124,19 @@ struct SongsListView: View {
     }
 
     private func playShuffleHeader(_ songs: [DisplayableSong]) -> some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Button { play(songs, order: .ordered) } label: {
                 Label("Play", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+                    .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
             }
             Button { play(songs, order: .shuffled) } label: {
                 Label("Shuffle", systemImage: "shuffle")
-                    .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+                    .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
             }
             .accessibilityIdentifier("library.songs.shuffle")
         }
         .buttonStyle(.bordered)
-        .tint(.minidiscAccent)
+        .tint(.soulStreamAccent)
         .disabled(container?.localMusic.catalog.playable(songs).isEmpty != false)
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)

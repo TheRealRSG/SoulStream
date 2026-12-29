@@ -33,7 +33,7 @@ struct LibraryView: View {
     @State private var dropTargetId: String?
     @State private var showCreatePlaylistSheet = false
     private let recentColumns = [
-        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: MinidiscSpacing.m)
+        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: SoulStreamSpacing.m)
     ]
     private let pinnedColumns = [
         GridItem(.flexible()),
@@ -94,7 +94,7 @@ struct LibraryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xl) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
                 if !visiblePinnedItems.isEmpty {
                     pinnedSection
                 }
@@ -107,9 +107,9 @@ struct LibraryView: View {
                 librarySection
                 recentlySection
             }
-            .padding(.horizontal, MinidiscSpacing.l)
-            .padding(.top, MinidiscSpacing.m)
-            .padding(.bottom, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.l)
+            .padding(.top, SoulStreamSpacing.m)
+            .padding(.bottom, SoulStreamSpacing.xl)
         }
         .navigationTitle("Library")
         .toolbarTitleDisplayMode(.inlineLarge)
@@ -203,10 +203,10 @@ struct LibraryView: View {
     // MARK: - Pinned section
 
     private var pinnedSection: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             Text("Pinned")
-                .font(.minidiscShelfTitle)
-            LazyVGrid(columns: pinnedColumns, spacing: MinidiscSpacing.m) {
+                .font(.soulStreamShelfTitle)
+            LazyVGrid(columns: pinnedColumns, spacing: SoulStreamSpacing.m) {
                 ForEach(visiblePinnedItems) { item in
                     HomePinnedCard(item: item, namespace: pinnedZoomNamespace)
                         .scaleEffect(dropTargetId == item.id ? 1.05 : 1.0)
@@ -236,7 +236,7 @@ struct LibraryView: View {
 
     private var librarySection: some View {
         let local = container?.offlineLibrary.snapshot ?? OfflineBrowsingSnapshot()
-        return VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        return VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             VStack(spacing: 0) {
                 if isOnline || (!local.playlists.isEmpty) {
                     NavigationLink(value: HomeDestination.libraryPlaylists) {
@@ -290,9 +290,9 @@ struct LibraryView: View {
         let localAlbums = container?.localMusic.catalog.albums ?? []
         let albums = Array(AlbumSort.recentlyAdded.sorted((isOnline ? viewModel?.recentAlbums ?? [] : []) + localAlbums).prefix(24))
         if !albums.isEmpty || (isOnline && viewModel?.isLoading == true) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-                Text("Recently Added").font(.minidiscShelfTitle)
-                LazyVGrid(columns: recentColumns, spacing: MinidiscSpacing.m) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+                Text("Recently Added").font(.soulStreamShelfTitle)
+                LazyVGrid(columns: recentColumns, spacing: SoulStreamSpacing.m) {
                     if albums.isEmpty {
                         ForEach(0..<6, id: \.self) { _ in SkeletonAlbumCard() }
                     } else {
@@ -305,9 +305,9 @@ struct LibraryView: View {
             }
         }
         if !isOnline && !recentDownloadedItems.isEmpty {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 Text("Recently Downloaded")
-                    .font(.minidiscShelfTitle)
+                    .font(.soulStreamShelfTitle)
                 if recentDownloadedItems.isEmpty {
                     EmptyStateView(
                         systemImage: "arrow.down.circle",
@@ -315,7 +315,7 @@ struct LibraryView: View {
                         subtitle: "Albums and playlists you download will appear here"
                     )
                 } else {
-                    LazyVGrid(columns: recentColumns, spacing: MinidiscSpacing.m) {
+                    LazyVGrid(columns: recentColumns, spacing: SoulStreamSpacing.m) {
                         ForEach(recentDownloadedItems) { item in
                             let dest: HomeDestination = item.type == .album
                                 ? .albumById(id: item.itemId, name: item.name, subtitle: item.subtitle, coverArtId: item.coverArtId)
@@ -351,18 +351,18 @@ private struct HomePinnedCard: View {
 
     var body: some View {
         NavigationLink(value: homeNavDestination) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 GeometryReader { geo in
                     if PinnedItemType(rawValue: item.itemType) == .playlist {
                         PlaylistCoverThumbnail(playlistId: item.itemId, serverId: item.serverId, coverArtId: item.coverArtId ?? item.itemId, title: item.displayName, size: geo.size.width)
                     } else {
                         CoverArtView(id: item.coverArtId ?? item.itemId, size: Int(geo.size.width * 2))
                             .frame(width: geo.size.width, height: geo.size.width)
-                            .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.standard)
+                            .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.standard)
                     }
                 }
                 .aspectRatio(1, contentMode: .fit)
-                .minidiscMatchedTransitionSource(id: item.itemId, in: namespace)
+                .soulStreamMatchedTransitionSource(id: item.itemId, in: namespace)
                 CoverCardMetadata(
                     title: item.displayName,
                     subtitle: item.displaySubtitle.isEmpty ? nil : item.displaySubtitle
@@ -435,10 +435,10 @@ private struct HomeLibraryRowLabel: View {
     var tableName: String? = nil
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             ZStack {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.minidiscAccent)
+                    .fill(Color.soulStreamAccent)
                     .frame(width: 30, height: 30)
                 Image(systemName: systemImage)
                     .font(.caption)
@@ -446,7 +446,7 @@ private struct HomeLibraryRowLabel: View {
                     .foregroundStyle(.white)
             }
             Text(title, tableName: tableName)
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
                 .foregroundStyle(.primary)
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
@@ -454,8 +454,8 @@ private struct HomeLibraryRowLabel: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, MinidiscSpacing.m)
-        .padding(.vertical, MinidiscSpacing.m)
+        .padding(.horizontal, SoulStreamSpacing.m)
+        .padding(.vertical, SoulStreamSpacing.m)
         .contentShape(Rectangle())
     }
 }
@@ -469,14 +469,14 @@ private struct HomeDownloadedItemCard: View {
 
     var body: some View {
         NavigationLink(value: destination) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 GeometryReader { geo in
                     if item.type == .playlist {
                         PlaylistCoverThumbnail(playlistId: item.itemId, serverId: nil, coverArtId: item.coverArtId ?? item.itemId, title: item.name, size: geo.size.width)
                     } else {
                         CoverArtView(id: item.coverArtId ?? item.itemId, size: Int(geo.size.width * 2))
                             .frame(width: geo.size.width, height: geo.size.width)
-                            .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.standard)
+                            .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.standard)
                     }
                 }
                 .aspectRatio(1, contentMode: .fit)
@@ -552,14 +552,14 @@ private struct HomeAlbumCell: View {
     @State private var coverImage: PlatformImage?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             GeometryReader { geo in
                 CoverArtView(id: album.coverArt ?? album.id, size: Int(geo.size.width * 2))
                     .frame(width: geo.size.width, height: geo.size.width)
-                    .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.standard)
+                    .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.standard)
             }
             .aspectRatio(1, contentMode: .fit)
-            .minidiscMatchedTransitionSource(id: album.id, in: namespace)
+            .soulStreamMatchedTransitionSource(id: album.id, in: namespace)
             CoverCardMetadata(title: album.name, subtitle: album.artist)
         }
         .task(id: album.id) {

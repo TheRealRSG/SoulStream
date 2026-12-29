@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 nonisolated private final class ArtworkRequestLog: Sendable {
     let requests = Mutex<[URLRequest]>([])

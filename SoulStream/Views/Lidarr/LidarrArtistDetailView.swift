@@ -15,12 +15,12 @@ struct LidarrArtistDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.l) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
                 header
                 searchButton
                 albumsSection
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
         .navigationTitle(artist.artistName)
         .navigationBarTitleDisplayModeInline()
@@ -75,7 +75,7 @@ struct LidarrArtistDetailView: View {
     private var header: some View {
         ArtistDiscographyHeader(name: artist.artistName, monitored: artist.monitored) {
             LidarrCoverImage(path: artist.posterPath, client: client) {
-                RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+                RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                     .fill(Color.secondary.opacity(0.15))
                     .overlay { Image(systemName: "music.mic").font(.title).foregroundStyle(.secondary) }
             }
@@ -87,7 +87,7 @@ struct LidarrArtistDetailView: View {
     }
 
     private var searchButton: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Button {
                 Task { await triggerSearch() }
             } label: {
@@ -100,7 +100,7 @@ struct LidarrArtistDetailView: View {
                     Text("Search Monitored")
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, MinidiscSpacing.s)
+                .padding(.vertical, SoulStreamSpacing.s)
             }
             .disabled(isSearching || !artist.monitored)
 
@@ -110,11 +110,11 @@ struct LidarrArtistDetailView: View {
                     Text("Interactive")
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, MinidiscSpacing.s)
+                .padding(.vertical, SoulStreamSpacing.s)
             }
         }
         .buttonStyle(.bordered)
-        .tint(.minidiscAccent)
+        .tint(.soulStreamAccent)
     }
 
     private var albumGroups: [(title: String, albums: [LidarrAlbum])] {
@@ -135,24 +135,24 @@ struct LidarrArtistDetailView: View {
     private var albumsSection: some View {
         if let overview = artist.overview, !overview.isEmpty {
             Text(overview)
-                .font(.minidiscBody)
+                .font(.soulStreamBody)
                 .foregroundStyle(.secondary)
         }
 
         if isLoading {
-            Text("Albums").font(.minidiscShelfTitle)
+            Text("Albums").font(.soulStreamShelfTitle)
             ProgressView().frame(maxWidth: .infinity)
         } else if let errorMessage {
-            Text("Albums").font(.minidiscShelfTitle)
-            Text(errorMessage).font(.minidiscCaption).foregroundStyle(.orange)
+            Text("Albums").font(.soulStreamShelfTitle)
+            Text(errorMessage).font(.soulStreamCaption).foregroundStyle(.orange)
         } else if albums.isEmpty {
-            Text("Albums").font(.minidiscShelfTitle)
-            Text("No albums.").font(.minidiscCaption).foregroundStyle(.secondary)
+            Text("Albums").font(.soulStreamShelfTitle)
+            Text("No albums.").font(.soulStreamCaption).foregroundStyle(.secondary)
         } else {
             ForEach(albumGroups, id: \.title) { group in
-                VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                     Text(group.title)
-                        .font(.minidiscShelfTitle)
+                        .font(.soulStreamShelfTitle)
                     VStack(spacing: 0) {
                         ForEach(group.albums) { album in
                             LidarrAlbumRow(
@@ -233,11 +233,11 @@ private struct LidarrAlbumRow: View {
     let onToggleMonitor: (Bool) -> Void
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             NavigationLink(value: album) {
                 DiscographyAlbumLabel(title: album.title, year: album.year, trackProgress: album.trackProgress) {
                     LidarrCoverImage(path: album.coverPath, client: client) {
-                        RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+                        RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                             .fill(Color.secondary.opacity(0.15))
                             .overlay { Image(systemName: "opticaldisc").foregroundStyle(.secondary) }
                     }
@@ -251,13 +251,13 @@ private struct LidarrAlbumRow: View {
             } label: {
                 Image(systemName: album.monitored ? "bookmark.fill" : "bookmark")
                     .font(.title3)
-                    .foregroundStyle(album.monitored ? Color.minidiscAccent : .secondary)
+                    .foregroundStyle(album.monitored ? Color.soulStreamAccent : .secondary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(album.monitored ? "Stop monitoring" : "Monitor")
         }
-        .padding(.vertical, MinidiscSpacing.s)
+        .padding(.vertical, SoulStreamSpacing.s)
     }
 }

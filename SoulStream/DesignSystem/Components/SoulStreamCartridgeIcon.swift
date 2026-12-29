@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// MiniDisc cartridge silhouette: a square shell with the disc window punched out of it, centred and
+/// Cartridge silhouette: a square shell with the disc window punched out of it, centred and
 /// filling nearly the whole face. Fill with `FillStyle(eoFill: true)` so whatever sits behind — the
 /// spinning disc — shows through the window.
-nonisolated struct MinidiscCartridgeIcon: Shape {
+nonisolated struct SoulStreamCartridgeIcon: Shape {
     static func windowCenter(in rect: CGRect) -> CGPoint {
         CGPoint(x: rect.midX, y: rect.midY)
     }
@@ -38,14 +38,14 @@ nonisolated struct MinidiscCartridgeIcon: Shape {
     }
 }
 
-/// The shell outline alone, without the window. Stroked separately from `MinidiscCartridgeIcon` so a
+/// The shell outline alone, without the window. Stroked separately from `SoulStreamCartridgeIcon` so a
 /// caller can draw the square's border *over* whatever covers the window — the shutter — while the
 /// window's own rim stays underneath it. Stroking the full icon does both at once, which puts the
 /// window's arc across the shutter.
-nonisolated struct MinidiscCartridgeShell: Shape {
+nonisolated struct SoulStreamCartridgeShell: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let corner = MinidiscCartridgeIcon.cornerRadius(in: rect)
+        let corner = SoulStreamCartridgeIcon.cornerRadius(in: rect)
         path.addRoundedRect(
             in: rect,
             cornerSize: CGSize(width: corner, height: corner)
@@ -56,11 +56,11 @@ nonisolated struct MinidiscCartridgeShell: Shape {
 
 #Preview {
     HStack(spacing: 24) {
-        MinidiscCartridgeIcon()
-            .fill(MinidiscColors.accent, style: FillStyle(eoFill: true))
+        SoulStreamCartridgeIcon()
+            .fill(SoulStreamColors.accent, style: FillStyle(eoFill: true))
             .frame(width: 72, height: 72)
 
-        MinidiscCartridgeIcon()
+        SoulStreamCartridgeIcon()
             .fill(.white, style: FillStyle(eoFill: true))
             .frame(width: 44, height: 44)
             .padding(8)

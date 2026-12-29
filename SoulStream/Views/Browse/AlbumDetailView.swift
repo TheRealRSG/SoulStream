@@ -210,7 +210,7 @@ struct AlbumDetailView: View {
                     coverImage: effectiveInitialImage,
                     albumName: viewModel?.albumName ?? initialName
                 )
-                .padding(.top, MinidiscSpacing.xxl)
+                .padding(.top, SoulStreamSpacing.xxl)
 
                 AlbumMetadataSection(
                     albumName: viewModel?.albumName ?? initialName,
@@ -221,7 +221,7 @@ struct AlbumDetailView: View {
                     isLoading: viewModel == nil,
                     isOffline: viewModel?.isOffline == true
                 )
-                .padding(.top, MinidiscSpacing.xl)
+                .padding(.top, SoulStreamSpacing.xl)
 
                 AlbumPlaybackActions(
                     albumId: albumId,
@@ -234,8 +234,8 @@ struct AlbumDetailView: View {
                     playLabelColor: palette.playLabelColor,
                     showDeleteAlert: $showDeleteAlert
                 )
-                .padding(.top, MinidiscSpacing.l)
-                .padding(.bottom, MinidiscSpacing.xl)
+                .padding(.top, SoulStreamSpacing.l)
+                .padding(.bottom, SoulStreamSpacing.xl)
 
                 if isLoadingSkeleton {
                     AlbumTrackSkeletonRows()
@@ -322,8 +322,8 @@ struct AlbumDetailView: View {
         }
         .refreshable { await viewModel?.load() }
         .miniPlayerBottomMargin()
-        .minidiscHideTopScrollEdgeEffect()
-        .minidiscSongSwipeContainer()
+        .soulStreamHideTopScrollEdgeEffect()
+        .soulStreamSongSwipeContainer()
         .alert("Remove downloaded album?", isPresented: $showDeleteAlert) {
             Button("Remove", role: .destructive) { Task { await viewModel?.deleteDownload() } }
             Button("Cancel", role: .cancel) { }
@@ -331,8 +331,8 @@ struct AlbumDetailView: View {
             Text("The audio files will be deleted from this device.")
         }
         .background(AlbumDetailPageBackground(palette: palette))
-        .minidiscContentWidth()
-        .environment(\.minidiscPlayingAccent, palette.contentColor)
+        .soulStreamContentWidth()
+        .environment(\.soulStreamPlayingAccent, palette.contentColor)
         .environment(\.colorScheme, palette.preferredContentScheme ?? colorScheme)
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
@@ -455,7 +455,7 @@ struct AlbumDetailView: View {
 
             await loadAlbumRecommendations(for: recommendationRequest)
         }
-        .minidiscZoomTransition(sourceID: zoomSourceId, in: zoomNamespace)
+        .soulStreamZoomTransition(sourceID: zoomSourceId, in: zoomNamespace)
     }
 
     // MARK: - Color loading
@@ -612,12 +612,12 @@ struct AlbumArtworkSection: View {
             id: coverArtId,
             size: 800,
             tier: .hero,
-            cornerRadius: MinidiscCornerRadius.large,
+            cornerRadius: SoulStreamCornerRadius.large,
             initialImage: coverImage
         )
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: 340)
-        .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.large)
+        .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.large)
         .shadow(color: .black.opacity(0.16), radius: 12, y: 6)
         .padding(.horizontal, 64)
         .accessibilityLabel(
@@ -639,7 +639,7 @@ struct AlbumMetadataSection: View {
     let isOffline: Bool
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.xs) {
+        VStack(spacing: SoulStreamSpacing.xs) {
             Text(albumName)
                 .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
@@ -664,13 +664,13 @@ struct AlbumMetadataSection: View {
 
             if isLoading {
                 SkeletonBlock(width: 100, height: 14, cornerRadius: 4)
-                    .padding(.top, MinidiscSpacing.xs)
+                    .padding(.top, SoulStreamSpacing.xs)
             } else {
                 AlbumMetadataLine(genre: genre, year: year)
-                    .padding(.top, MinidiscSpacing.xs)
+                    .padding(.top, SoulStreamSpacing.xs)
             }
         }
-        .padding(.horizontal, MinidiscSpacing.xxl)
+        .padding(.horizontal, SoulStreamSpacing.xxl)
     }
 }
 
@@ -679,7 +679,7 @@ private struct AlbumMetadataLine: View {
     let year: Int?
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.xs) {
+        HStack(spacing: SoulStreamSpacing.xs) {
             if let genre, !genre.isEmpty {
                 Text(genre)
                     .lineLimit(1)
@@ -691,7 +691,7 @@ private struct AlbumMetadataLine: View {
                 Text(String(year))
             }
         }
-        .font(.minidiscCaption)
+        .font(.soulStreamCaption)
         .foregroundStyle(.secondary)
     }
 }
@@ -710,8 +710,8 @@ private struct AlbumPlaybackActions: View {
     @Environment(\.appContainer) private var container
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.m) {
-            HStack(spacing: MinidiscSpacing.m) {
+        VStack(spacing: SoulStreamSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 Button {
                     HapticFeedback.medium.trigger()
                     Task {
@@ -753,7 +753,7 @@ private struct AlbumPlaybackActions: View {
                 )
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, MinidiscSpacing.xxxxl)
+            .padding(.horizontal, SoulStreamSpacing.xxxxl)
 
             if mode == .full, let viewModel, viewModel.isDownloadingAlbum {
                 AlbumDownloadProgress(
@@ -772,7 +772,7 @@ private struct AlbumCircularActionLabel: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.minidiscCellTitle)
+            .font(.soulStreamCellTitle)
             .foregroundStyle(foregroundColor)
             .frame(width: 48, height: 48)
             .background(backgroundColor, in: Circle())
@@ -862,9 +862,9 @@ private struct AlbumDownloadProgress: View {
     let total: Int
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.xs) {
+        VStack(spacing: SoulStreamSpacing.xs) {
             if downloaded == 0 {
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     ProgressView()
                         .scaleEffect(0.8)
                     Text("Starting download…")
@@ -872,12 +872,12 @@ private struct AlbumDownloadProgress: View {
             } else {
                 ProgressView(value: Double(downloaded), total: Double(max(total, 1)))
                     .progressViewStyle(.linear)
-                    .tint(MinidiscColors.accent)
+                    .tint(SoulStreamColors.accent)
                     .frame(maxWidth: 280)
                 Text("Downloading \(downloaded)/\(total) tracks")
             }
         }
-        .font(.minidiscCaption)
+        .font(.soulStreamCaption)
         .foregroundStyle(.secondary)
         .frame(minHeight: 44)
     }
@@ -886,14 +886,14 @@ private struct AlbumDownloadProgress: View {
 private struct AlbumTrackSkeletonRows: View {
     var body: some View {
         ForEach(0..<5, id: \.self) { _ in
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 SkeletonBlock(width: 20, height: 20, cornerRadius: 4)
                 SkeletonBlock(width: 200, height: 16, cornerRadius: 4)
                 Spacer()
                 SkeletonBlock(width: 24, height: 16, cornerRadius: 4)
             }
-            .padding(.vertical, MinidiscSpacing.s)
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.vertical, SoulStreamSpacing.s)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 }
@@ -991,12 +991,12 @@ struct AlbumSongRows: View {
             let removeAction: (() -> Void)? = liveDownloaded ? onRemoveDownload.map { action in { action(song.id) } } : nil
             VStack(spacing: 0) {
                 SongRow(song: liveSong, index: index + 1, showArtist: showArtists, isFavorite: favoriteSongIds.contains(song.id), titleColor: titleColor, secondaryColor: secondaryColor, trailingAccessory: .menu, onDownload: downloadAction, onRemoveDownload: removeAction, isDownloading: isDownloading, onAddToPlaylist: onAddToPlaylist, onTap: { onTap(index) })
-                    .padding(.vertical, MinidiscSpacing.xs)
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.vertical, SoulStreamSpacing.xs)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 if index < songs.count - 1 {
                     Divider()
                         .overlay(titleColor.opacity(0.22))
-                        .padding(.leading, MinidiscSpacing.l + 36)
+                        .padding(.leading, SoulStreamSpacing.l + 36)
                 }
             }
         }
@@ -1081,8 +1081,8 @@ private struct AlbumReleaseInformationSection: View {
             .font(.footnote)
             .foregroundStyle(textColor.opacity(0.82))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, MinidiscSpacing.l)
-            .padding(.top, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
+            .padding(.top, SoulStreamSpacing.l)
             .accessibilityElement(children: .combine)
         }
     }
@@ -1117,8 +1117,8 @@ private struct AlbumMoreByArtistSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !albums.isEmpty {
-                MinidiscShelf {
-                    MinidiscCarouselHeaderLink(
+                SoulStreamShelf {
+                    SoulStreamCarouselHeaderLink(
                         sectionTitle,
                         itemCount: albums.count,
                         hasMore: true
@@ -1136,8 +1136,8 @@ private struct AlbumMoreByArtistSection: View {
                 }
             }
         }
-        .padding(.top, MinidiscSpacing.xxl)
-        .padding(.bottom, MinidiscSpacing.xxl)
+        .padding(.top, SoulStreamSpacing.xxl)
+        .padding(.bottom, SoulStreamSpacing.xxl)
         .task(id: artistId) {
             await loadAlbums()
         }
@@ -1156,7 +1156,7 @@ private struct AlbumMoreByArtistSection: View {
                 (artist.album ?? [])
                     .lazy
                     .filter { $0.id != currentAlbumId }
-                    .prefix(MinidiscCarouselMetrics.previewLimit)
+                    .prefix(SoulStreamCarouselMetrics.previewLimit)
             )
         } catch is CancellationError {
             return
@@ -1174,12 +1174,12 @@ private struct AlbumMoreByArtistSection: View {
 private struct AlbumYouMightAlsoLikeSection: View {
     let albums: [AlbumID3]
 
-    static let resultLimit = MinidiscCarouselMetrics.previewLimit * 2
+    static let resultLimit = SoulStreamCarouselMetrics.previewLimit * 2
 
     var body: some View {
         if !albums.isEmpty {
-            MinidiscShelf {
-                MinidiscCarouselHeaderLink(
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink(
                     "You Might Also Like",
                     itemCount: albums.count
                 ) {
@@ -1189,11 +1189,11 @@ private struct AlbumYouMightAlsoLikeSection: View {
                     )
                 }
             } content: {
-                ForEach(Array(albums.prefix(MinidiscCarouselMetrics.previewLimit))) { album in
+                ForEach(Array(albums.prefix(SoulStreamCarouselMetrics.previewLimit))) { album in
                     AlbumShelfCard(album: album)
                 }
             }
-            .padding(.bottom, MinidiscSpacing.xxl)
+            .padding(.bottom, SoulStreamSpacing.xxl)
         }
     }
 }

@@ -32,11 +32,11 @@ struct OnboardingView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.large)
-                            .tint(MinidiscColors.accent)
+                            .tint(SoulStreamColors.accent)
                             .disabled(container?.localMusic.isRefreshing == true)
                             .accessibilityIdentifier("onboarding.openLocalLibrary")
                             .padding()
-                            .background(MinidiscColors.backgroundPrimary)
+                            .background(SoulStreamColors.backgroundPrimary)
                         }
                         .toolbar {
                             ToolbarItem(placement: .topBarLeading) {

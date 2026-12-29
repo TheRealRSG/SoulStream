@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum MinidiscSpacing {
+enum SoulStreamSpacing {
     static let xs: CGFloat    = 4
     static let s: CGFloat     = 8
     static let m: CGFloat     = 12
@@ -15,7 +15,7 @@ enum MinidiscSpacing {
     static let miniPlayerBottomMargin: CGFloat = 80
 }
 
-enum MinidiscCornerRadius {
+enum SoulStreamCornerRadius {
     static let xs: CGFloat       = 4
     static let s: CGFloat        = 6
     static let standard: CGFloat = 8    // all cover arts, most cards
@@ -24,7 +24,7 @@ enum MinidiscCornerRadius {
     static let pill: CGFloat      = 999
 }
 
-enum MinidiscShadow {
+enum SoulStreamShadow {
     static let coverRadius: CGFloat  = 8
     static let coverY: CGFloat       = 4
     static let coverOpacity: Double  = 0.15
@@ -38,19 +38,19 @@ struct ContentWidthModifier: ViewModifier {
 }
 
 extension View {
-    func minidiscContentWidth() -> some View {
+    func soulStreamContentWidth() -> some View {
         modifier(ContentWidthModifier())
     }
 
     /// Hides the iOS 26 scroll-edge effect (the soft blur the system fades under top bars). Used on the
     /// immersive detail scroll views, where the cover scrolls under a transparent nav bar and the blur would
     /// otherwise flicker in/out behind it.
-    func minidiscHideTopScrollEdgeEffect() -> some View {
+    func soulStreamHideTopScrollEdgeEffect() -> some View {
         scrollEdgeEffectHidden(true, for: .top)
     }
 }
 
-struct MinidiscCoverModifier: ViewModifier {
+struct SoulStreamCoverModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     let cornerRadius: CGFloat
 
@@ -60,14 +60,14 @@ struct MinidiscCoverModifier: ViewModifier {
             .overlay {
                 if colorScheme == .dark {
                     RoundedRectangle(cornerRadius: cornerRadius)
-                        .stroke(Color.minidiscCoverBorder, lineWidth: 1)
+                        .stroke(Color.soulStreamCoverBorder, lineWidth: 1)
                 }
             }
     }
 }
 
 extension View {
-    func minidiscCoverStyle(cornerRadius: CGFloat = MinidiscCornerRadius.standard) -> some View {
-        modifier(MinidiscCoverModifier(cornerRadius: cornerRadius))
+    func soulStreamCoverStyle(cornerRadius: CGFloat = SoulStreamCornerRadius.standard) -> some View {
+        modifier(SoulStreamCoverModifier(cornerRadius: cornerRadius))
     }
 }

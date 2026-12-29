@@ -10,14 +10,14 @@ struct FreshReleasesCard: View {
     var zoomNamespace: Namespace.ID? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             freshReleasesHeader
 
             if isLoading {
                 skeletonScroll
             } else if !releases.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: MinidiscSpacing.s) {
+                    LazyHStack(alignment: .top, spacing: SoulStreamSpacing.s) {
                         ForEach(releases, id: \.self) { release in
                             FreshReleaseAlbumCell(
                                 release: release,
@@ -29,7 +29,7 @@ struct FreshReleasesCard: View {
                         FreshReleasesSeeAllCell(onSeeAll: onSeeAll)
                             .frame(width: cellWidth)
                     }
-                    .padding(.horizontal, MinidiscSpacing.m)
+                    .padding(.horizontal, SoulStreamSpacing.m)
                 }
             } else if !isListenBrainzConnected {
                 emptyStatePlaceholder(
@@ -48,18 +48,18 @@ struct FreshReleasesCard: View {
     @ViewBuilder
     private var freshReleasesHeader: some View {
         if releases.isEmpty {
-            MinidiscCarouselHeader(
+            SoulStreamCarouselHeader(
                 "Fresh Releases",
                 showsChevron: false,
-                horizontalPadding: MinidiscSpacing.m
+                horizontalPadding: SoulStreamSpacing.m
             )
             .accessibilityAddTraits(.isHeader)
         } else {
             Button(action: onSeeAll) {
-                MinidiscCarouselHeader(
+                SoulStreamCarouselHeader(
                     "Fresh Releases",
                     showsChevron: true,
-                    horizontalPadding: MinidiscSpacing.m
+                    horizontalPadding: SoulStreamSpacing.m
                 )
             }
             .buttonStyle(.plain)
@@ -69,32 +69,32 @@ struct FreshReleasesCard: View {
     }
 
     private func emptyStatePlaceholder(icon: String, message: LocalizedStringKey) -> some View {
-        VStack(spacing: MinidiscSpacing.s) {
+        VStack(spacing: SoulStreamSpacing.s) {
             Image(systemName: icon)
                 .font(.title2)
                 .foregroundStyle(.secondary)
             Text(message)
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, minHeight: 168)
-        .padding(.horizontal, MinidiscSpacing.m)
+        .padding(.horizontal, SoulStreamSpacing.m)
     }
 
     private var skeletonScroll: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: MinidiscSpacing.s) {
+            LazyHStack(spacing: SoulStreamSpacing.s) {
                 ForEach(0..<6, id: \.self) { _ in
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                        SkeletonBlock(width: 140, height: 140, cornerRadius: MinidiscCornerRadius.standard)
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                        SkeletonBlock(width: 140, height: 140, cornerRadius: SoulStreamCornerRadius.standard)
                         SkeletonBlock(width: 110, height: 12)
                         SkeletonBlock(width: 80, height: 10)
                     }
                     .frame(width: 140)
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.m)
+            .padding(.horizontal, SoulStreamSpacing.m)
         }
         .allowsHitTesting(false)
     }
@@ -105,21 +105,21 @@ private struct FreshReleasesSeeAllCell: View {
 
     var body: some View {
         Button(action: onSeeAll) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 Color.clear
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
                         ZStack {
-                            RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous)
-                                .fill(Color.minidiscAccent.opacity(0.08))
+                            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous)
+                                .fill(Color.soulStreamAccent.opacity(0.08))
                             Image(systemName: "chevron.forward")
                                 .font(.title2.weight(.semibold))
-                                .foregroundStyle(Color.minidiscAccent)
+                                .foregroundStyle(Color.soulStreamAccent)
                                 .frame(width: 44, height: 44)
                         }
                     }
                 Text("Past 90 days")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -147,11 +147,11 @@ struct FreshReleaseAlbumCell: View {
             cellContent
         }
         .buttonStyle(.plain)
-        .minidiscMatchedTransitionSource(id: zoomSourceId, in: zoomNamespace)
+        .soulStreamMatchedTransitionSource(id: zoomSourceId, in: zoomNamespace)
     }
 
     private var cellContent: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
@@ -159,7 +159,7 @@ struct FreshReleaseAlbumCell: View {
                         Color.secondary.opacity(0.2)
                     }
                 }
-                .minidiscCoverStyle()
+                .soulStreamCoverStyle()
 
             CoverCardMetadata(
                 title: release.title,

@@ -6,18 +6,18 @@ import BackgroundTasks
 import AppIntents
 
 @main
-struct MinidiscApp: App {
-    @UIApplicationDelegateAdaptor(MinidiscAppDelegate.self) private var appDelegate
+struct SoulStreamApp: App {
+    @UIApplicationDelegateAdaptor(SoulStreamAppDelegate.self) private var appDelegate
     @State private var launchState: AppLaunchState = .launching
     @State private var launchAttempt = 1
     @Environment(\.scenePhase) private var scenePhase
-    private let runtime = MinidiscRuntime.shared
+    private let runtime = SoulStreamRuntime.shared
     private var playbackDiagnostics: PlaybackDiagnostics { runtime.diagnostics }
 
     private nonisolated static let backgroundSyncCoordinator = BackgroundSyncCoordinator()
 
     init() {
-        let intentRuntime = MinidiscRuntime.shared
+        let intentRuntime = SoulStreamRuntime.shared
         AppDependencyManager.shared.add(dependency: intentRuntime)
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: "app.minidisc.wrapped.monthly-update",
@@ -80,7 +80,7 @@ struct MinidiscApp: App {
                         try await container.libraryCatalog.prepare(
                             automaticRefreshAllowed: snapshot.automaticRefreshAllowed
                         )
-                        MinidiscShortcuts.updateAppShortcutParameters()
+                        SoulStreamShortcuts.updateAppShortcutParameters()
                     } catch is CancellationError {
                     } catch {
                         // The persistent cache remains usable; a later reconnect or manual
@@ -98,7 +98,7 @@ struct MinidiscApp: App {
                     let event = container.serverState.networkPathEvent
                     Task { await container.playerService.handleNetworkPathChanged(event) }
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .minidiscOfflineLibraryChanged)) { _ in
+                .onReceive(NotificationCenter.default.publisher(for: .soulStreamOfflineLibraryChanged)) { _ in
                     activeContainer?.offlineLibrary.revision += 1
                 }
                 .task(id: activeContainer?.offlineFavoritesSync.request) {
@@ -111,14 +111,14 @@ struct MinidiscApp: App {
                     guard let quality else { return }
                     activeContainer?.artworkImageCache.quality = quality
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .minidiscFavoritesChanged)) { _ in
+                .onReceive(NotificationCenter.default.publisher(for: .soulStreamFavoritesChanged)) { _ in
                     activeContainer?.offlineFavoritesSync.revision += 1
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .minidiscPlaylistsChanged)) { _ in
-                    MinidiscShortcuts.updateAppShortcutParameters()
+                .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistsChanged)) { _ in
+                    SoulStreamShortcuts.updateAppShortcutParameters()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .minidiscMoodPlaylistsChanged)) { _ in
-                    MinidiscShortcuts.updateAppShortcutParameters()
+                .onReceive(NotificationCenter.default.publisher(for: .soulStreamMoodPlaylistsChanged)) { _ in
+                    SoulStreamShortcuts.updateAppShortcutParameters()
                 }
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -246,7 +246,7 @@ struct MinidiscApp: App {
             guard let newContainer else { return }
             newContainer.offlineArtworkSync.isReady = true
         })
-        await MinidiscApp.backgroundSyncCoordinator.configure(
+        await SoulStreamApp.backgroundSyncCoordinator.configure(
             wrappedService: newContainer.wrappedPlaylistService,
             moodService: newContainer.moodPlaylistService,
             serverState: newContainer.serverState
@@ -254,10 +254,10 @@ struct MinidiscApp: App {
         // Cold start and BGProcessing share one deduplicated coordinator run.
         newContainer.retainLifecycleTask(Task {
             _ = await BackgroundActivity.run("playlist-sync") {
-                await MinidiscApp.backgroundSyncCoordinator.run(calendar: .current)
+                await SoulStreamApp.backgroundSyncCoordinator.run(calendar: .current)
             }
         })
-        MinidiscApp.scheduleWrappedUpdate()
+        SoulStreamApp.scheduleWrappedUpdate()
         return newContainer
     }
 
@@ -351,7 +351,7 @@ private struct AppLaunchFailureView: View {
 
             Button("Retry", action: retryAction)
                 .buttonStyle(.borderedProminent)
-                .tint(MinidiscColors.accent)
+                .tint(SoulStreamColors.accent)
         }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum MinidiscURLs {
+enum SoulStreamURLs {
     /// Let the recipient's App Store choose the storefront and available localization.
     static let appStore = URL(string: "https://apps.apple.com/app/id6794636813")!
     static let appStoreReview = URL(string: "https://apps.apple.com/app/id6794636813?action=write-review")!

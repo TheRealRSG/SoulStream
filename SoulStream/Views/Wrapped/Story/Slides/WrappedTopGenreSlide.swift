@@ -11,7 +11,7 @@ struct WrappedTopGenreSlide: View {
             MeshGradientBackground(palette: palette, animated: !reduceMotion)
 
             VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: MinidiscSpacing.xxxxl)
+                Spacer(minLength: SoulStreamSpacing.xxxxl)
 
                 Text("YOUR SOUND")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
@@ -29,7 +29,7 @@ struct WrappedTopGenreSlide: View {
                         .foregroundStyle(.white.opacity(0.8))
                 }
 
-                Spacer(minLength: MinidiscSpacing.l)
+                Spacer(minLength: SoulStreamSpacing.l)
 
                 Text(data.dominantGenre ?? "Mixed")
                     .font(.system(size: 64, weight: .black, design: .rounded))
@@ -40,7 +40,7 @@ struct WrappedTopGenreSlide: View {
 
                 Spacer()
             }
-            .padding(.horizontal, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.xl)
             .wrappedSlideEntrance()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

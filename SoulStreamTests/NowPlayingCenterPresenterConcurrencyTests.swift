@@ -2,7 +2,7 @@ import CoreGraphics
 import MediaPlayer
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated struct SendableMediaArtwork: @unchecked Sendable {
     let artwork: MPMediaItemArtwork

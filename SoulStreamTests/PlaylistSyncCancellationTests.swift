@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private actor CancellationBlockingPlaylistClient: PlaylistSyncClient {
     private let livePlaylist = Playlist(
@@ -114,7 +114,7 @@ private func cancellationDate() -> Date {
 struct PlaylistSyncCancellationTests {
     @Test("Wrapped propagates cancellation and leaves cadence markers untouched")
     func wrappedCancellationDoesNotCommitMarkers() async throws {
-        let modelContainer = try ModelContainer.minidisc(inMemory: true)
+        let modelContainer = try ModelContainer.soulstream(inMemory: true)
         let stats = StatsService(modelContainer: modelContainer)
         let preferences = WrappedPreferences(
             userDefaults: UserDefaults(suiteName: "wrapped.cancel.\(UUID().uuidString)")!

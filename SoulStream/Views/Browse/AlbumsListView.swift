@@ -24,7 +24,7 @@ struct AlbumsListView: View {
                 LoadingStateView()
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Albums")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -107,7 +107,7 @@ struct AlbumsListView: View {
     private func albumsGrid(_ vm: AlbumListViewModel) -> some View {
         AlphabetIndexedContent(entries: albumIndex(vm), prepareJump: { albumSort = .name }) {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 180), spacing: MinidiscSpacing.l)], spacing: MinidiscSpacing.l) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 180), spacing: SoulStreamSpacing.l)], spacing: SoulStreamSpacing.l) {
                     ForEach(sortedAlbums(vm)) { album in
                         MusicAlbumLink(album: album) {
                             AlbumGridCell(album: album)
@@ -117,7 +117,7 @@ struct AlbumsListView: View {
                         .accessibilityIdentifier("browse.album.\(album.id)")
                     }
                 }
-                .padding(MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.l)
             }
             .refreshable { await refresh(vm) }
         }

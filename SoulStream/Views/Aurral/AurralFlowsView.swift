@@ -26,7 +26,7 @@ struct AurralFlowsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: MinidiscSpacing.xl) {
+            LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
                 if let error { retryMessage(error) }
                 if let flows {
                     if flows.isEmpty {
@@ -63,7 +63,7 @@ struct AurralFlowsView: View {
                 }
                 AurralPlaylistDiscoveryView(client: client, discovery: discovery)
             }
-            .padding(.vertical, MinidiscSpacing.l)
+            .padding(.vertical, SoulStreamSpacing.l)
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .disabled(pending)
@@ -95,8 +95,8 @@ struct AurralFlowsView: View {
 
     private func shelf<Item: Identifiable, Card: View>(_ title: LocalizedStringResource, items: [Item],
                                                         @ViewBuilder card: @escaping (Item) -> Card) -> some View {
-        MinidiscShelf {
-            MinidiscCarouselHeader(title, showsChevron: false)
+        SoulStreamShelf {
+            SoulStreamCarouselHeader(title, showsChevron: false)
                 .accessibilityAddTraits(.isHeader)
         } content: {
             ForEach(items) { item in
@@ -116,12 +116,12 @@ struct AurralFlowsView: View {
                                     : String(localized: "Schedule paused", table: "Aurral")
         return ZStack(alignment: .topTrailing) {
             Button { editor = .edit(flow) } label: {
-                VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                     AurralCatalogCell(grid: true, name: flow.name, detail: schedule) {
                         AurralCatalogArtwork(source: artwork.absoluteString, symbol: "music.note.list", client: client)
                     }
                     if queued == flow.id {
-                        Text("Generation queued", tableName: "Aurral").font(.minidiscCaption).foregroundStyle(.secondary)
+                        Text("Generation queued", tableName: "Aurral").font(.soulStreamCaption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -151,11 +151,11 @@ struct AurralFlowsView: View {
     }
 
     private func retryMessage(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             Text(verbatim: message)
             Button("Retry") { Task { await reload() } }
         }
-        .padding(.horizontal, MinidiscSpacing.l)
+        .padding(.horizontal, SoulStreamSpacing.l)
     }
 
     private func loadPage() async {

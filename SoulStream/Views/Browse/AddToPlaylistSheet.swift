@@ -81,7 +81,7 @@ private struct PlaylistDestinationsList: View {
         List {
             Section {
                 Button("New Playlist", systemImage: "plus.circle", action: onCreate)
-                    .foregroundStyle(Color.minidiscAccent)
+                    .foregroundStyle(Color.soulStreamAccent)
                     .accessibilityIdentifier("playlist.destination.new")
             } footer: {
                 Text("\(vm.songs.count) songs selected")
@@ -111,24 +111,24 @@ private struct PlaylistDestinationsList: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .minidiscSheetListStyle()
+        .soulStreamSheetListStyle()
         .disabled(vm.isSaving)
         .refreshable { await vm.load() }
     }
 
     private func destination(_ playlist: Playlist) -> some View {
         Button { onSelect(playlist) } label: {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 PlaylistCoverThumbnail(playlistId: playlist.id, serverId: nil,
                     coverArtId: playlist.coverArt ?? playlist.id, title: playlist.name, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(playlist.name).font(.minidiscCellTitle).lineLimit(2)
-                    Text("\(playlist.songCount) tracks").font(.minidiscCaption).foregroundStyle(.secondary)
+                    Text(playlist.name).font(.soulStreamCellTitle).lineLimit(2)
+                    Text("\(playlist.songCount) tracks").font(.soulStreamCaption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
                 if vm.addingToPlaylistIds.contains(playlist.id) { ProgressView() }
             }
-            .padding(.vertical, MinidiscSpacing.xs)
+            .padding(.vertical, SoulStreamSpacing.xs)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

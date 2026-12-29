@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Downloaded covers survive cache maintenance")
 @MainActor
@@ -16,7 +16,7 @@ struct DownloadedCoverRepairTests {
             try Data([1, 2, 3]).write(to: covers.appendingPathComponent(name))
         }
         let downloads = DownloadService(serverService: MockServerService(),
-            modelContainer: try ModelContainer.minidisc(inMemory: true), toastService: ToastService(), baseDirectory: base)
+            modelContainer: try ModelContainer.soulstream(inMemory: true), toastService: ToastService(), baseDirectory: base)
         #expect(await downloads.garbageCollectOrphanedCovers(referencedIds: ["owned"]) == 1)
         #expect(try names(in: covers) == ["owned", "owned@thumb", "orphan@hero"])
         let before = await downloads.coverCacheStats()
@@ -33,7 +33,7 @@ struct DownloadedCoverRepairTests {
         defer { try? FileManager.default.removeItem(at: base) }
         let covers = base.appendingPathComponent("coverarts")
         try FileManager.default.createDirectory(at: covers, withIntermediateDirectories: true)
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))
         server.connection = try ServerConnection(version: .init(serverID: snapshot.id, revision: 1), server: snapshot,
@@ -68,7 +68,7 @@ struct DownloadedCoverRepairTests {
     @Test func aDeletedDownloadCannotBeRecreatedByAnInFlightRepair() async throws {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("covers-\(UUID())")
         defer { try? FileManager.default.removeItem(at: base) }
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))
         server.connection = try ServerConnection(version: .init(serverID: snapshot.id, revision: 1), server: snapshot,

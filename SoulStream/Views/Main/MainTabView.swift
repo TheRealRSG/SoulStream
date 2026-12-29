@@ -142,7 +142,7 @@ struct MainTabView: View {
                 }
             }
         }
-        .accentColor(.minidiscAccent)
+        .accentColor(.soulStreamAccent)
         .preferredColorScheme(theme.colorScheme)
         .onChange(of: container?.serverState.activeServer?.id) {
             albumNavigation.reset()
@@ -156,11 +156,11 @@ struct MainTabView: View {
         .onChange(of: visibleTabs, initial: true) {
             if !visibleTabs.contains(selectedTab) { selectedTab = visibleTabs.first ?? .home }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscNavigateToLibrary)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamNavigateToLibrary)) { _ in
             playerPresentation.reset()
             openLibrary(path: NavigationPath())
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscNavigateToDownloads)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamNavigateToDownloads)) { _ in
             playerPresentation.reset()
             openLibrary(path: NavigationPath([HomeDestination.libraryDownloads]))
         }
@@ -173,14 +173,14 @@ struct MainTabView: View {
             guard let container else { return }
             await container.aurralSettings.detect(container.serverService, access: container.serverState.accessSnapshot)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscNavigateToArtist)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamNavigateToArtist)) { note in
             guard let id   = note.userInfo?["artistId"]   as? String,
                   let name = note.userInfo?["artistName"] as? String else { return }
             let coverArtId = note.userInfo?["coverArtId"] as? String
             playerPresentation.reset()
             openHome(HomeDestination.artistById(id: id, name: name, coverArtId: coverArtId))
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscNavigateToAlbum)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamNavigateToAlbum)) { note in
             if let local = note.object as? LocalMusicDestination {
                 playerPresentation.reset()
                 if visibleTabs.contains(.library) {
@@ -210,7 +210,7 @@ struct MainTabView: View {
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscNavigateToPlaylist)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamNavigateToPlaylist)) { note in
             guard let id   = note.userInfo?["playlistId"] as? String,
                   let name = note.userInfo?["name"]       as? String else { return }
             let coverArtId = note.userInfo?["coverArtId"] as? String

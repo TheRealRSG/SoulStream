@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 /// Transport whose responses are consumed in declaration order.
 /// Remaining calls after the list is exhausted fall back to `fallbackStatus`.

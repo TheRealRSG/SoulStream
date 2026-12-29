@@ -181,7 +181,7 @@ private struct AurralMonitoringEditor: View {
                     VStack(alignment: .leading) {
                         Text(verbatim: skipped[i].title)
                         if let reason = skipped[i].reason {
-                            Text(skipReason(reason), tableName: "Aurral").font(.minidiscCaption).foregroundStyle(.secondary)
+                            Text(skipReason(reason), tableName: "Aurral").font(.soulStreamCaption).foregroundStyle(.secondary)
                         }
                     }
                 }

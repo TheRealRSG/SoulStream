@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 private final class ProviderStub: MoodTrackProvider, @unchecked Sendable {
     enum Outcome { case tracks(Int), empty, failure }

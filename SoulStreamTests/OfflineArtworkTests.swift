@@ -2,7 +2,7 @@ import Foundation
 import MediaPlayer
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Offline artwork", .serialized)
 @MainActor

@@ -9,7 +9,7 @@ struct ArtistListView: View {
     @AppStorage("minidisc.artistSort") private var artistSort: ArtistSort = .name
     @AppStorage("minidisc.artistListGrid") private var gridLayout = false
 
-    private let gridColumns = [GridItem(.adaptive(minimum: 110, maximum: 180), spacing: MinidiscSpacing.l)]
+    private let gridColumns = [GridItem(.adaptive(minimum: 110, maximum: 180), spacing: SoulStreamSpacing.l)]
 
     var body: some View {
         Group {
@@ -19,7 +19,7 @@ struct ArtistListView: View {
                 LoadingStateView()
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Artists")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -93,7 +93,7 @@ struct ArtistListView: View {
     private func artistsGrid(_ vm: ArtistListViewModel) -> some View {
         AlphabetIndexedContent(entries: artistIndex(vm), prepareJump: { artistSort = .name }) {
             ScrollView {
-                LazyVGrid(columns: gridColumns, spacing: MinidiscSpacing.l) {
+                LazyVGrid(columns: gridColumns, spacing: SoulStreamSpacing.l) {
                     ForEach(artistSort.sorted(displayedArtists(vm))) { artist in
                         MusicArtistLink(artist: artist) {
                             ArtistGridCard(artist: artist)
@@ -103,7 +103,7 @@ struct ArtistListView: View {
                         .accessibilityIdentifier("browse.artist.\(artist.id)")
                     }
                 }
-                .padding(MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.l)
             }
             .refreshable { await refresh(vm) }
         }
@@ -166,6 +166,6 @@ struct OfflineArtistAlbumsView: View {
         .listStyle(.plain)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayModeInline()
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
     }
 }

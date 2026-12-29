@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 private let testMBID = "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
 private let testQID  = "Q392"

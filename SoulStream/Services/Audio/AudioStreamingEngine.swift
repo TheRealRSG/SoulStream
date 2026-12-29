@@ -693,7 +693,7 @@ nonisolated final class AudioStreamingEngine: AudioEngine, @unchecked Sendable {
 
     private func startTimer() {
         guard timer == nil else { return }
-        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "minidisc.audiostreaming.monitor"))
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "soulstream.audiostreaming.monitor"))
         timer.schedule(deadline: .now(), repeating: .milliseconds(30), leeway: .milliseconds(5))
         timer.setEventHandler { [weak self] in self?.tick() }
         self.timer = timer

@@ -3,7 +3,7 @@ import SwiftData
 import Synchronization
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Offline artwork quality")
 @MainActor
@@ -139,7 +139,7 @@ struct ArtworkQualityTests {
 
     private func makeFixture() throws -> (base: URL, server: MockServerService, models: ModelContainer, serverID: UUID, snapshot: ServerSnapshot) {
         let base = URL.temporaryDirectory.appendingPathComponent("cover-quality-\(UUID())")
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))
         server.connection = try ServerConnection(version: .init(serverID: snapshot.id, revision: 1), server: snapshot,

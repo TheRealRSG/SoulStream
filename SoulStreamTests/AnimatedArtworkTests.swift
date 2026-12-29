@@ -4,7 +4,7 @@ import MediaPlayer
 import Testing
 import UIKit
 import UniformTypeIdentifiers
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Animated Lock Screen artwork", .serialized)
 @MainActor

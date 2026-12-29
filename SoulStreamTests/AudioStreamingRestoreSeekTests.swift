@@ -3,7 +3,7 @@ import AVFoundation
 import Foundation
 import Network
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("AudioStreaming restore and manual seeks", .serialized)
 @MainActor
@@ -129,7 +129,7 @@ struct AudioStreamingRestoreSeekTests {
 /// Serves only this test's FLAC on loopback. All connection and offset mutations use the listener queue.
 private nonisolated final class LoopbackFLACServer: @unchecked Sendable {
     private let listener: NWListener
-    private let queue = DispatchQueue(label: "MinidiscTests.FLAC")
+    private let queue = DispatchQueue(label: "SoulStreamTests.FLAC")
     private let data: Data
     private var connections: [NWConnection] = []
     private var offsets: [Int] = []

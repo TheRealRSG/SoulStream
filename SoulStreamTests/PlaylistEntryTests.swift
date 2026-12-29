@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite struct PlaylistEntryTests {
     private func songs(_ ids: [String]) -> [DisplayableSong] {

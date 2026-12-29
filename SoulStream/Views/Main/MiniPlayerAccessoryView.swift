@@ -53,27 +53,27 @@ struct MiniPlayerAccessoryView: View {
     }
 
     private func inlineBar(coverArtId: String, title: String, artist: String?, isPlaying: Bool, isAvailable: Bool, isLiveStream: Bool, status: String?) -> some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             miniArtwork(coverArtId)
                 .opacity(isAvailable ? 1.0 : 0.5)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .accessibilityIdentifier("player.mini.title")
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .fontWeight(.semibold)
                     .foregroundStyle(typoColor)
                     .lineLimit(1)
                     .accessibilityLabel(metadataLabel(title: title, artist: artist, status: status))
                 if let status, !dynamicTypeSize.isAccessibilitySize {
                     Text(status)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(typoSecondaryColor)
                         .lineLimit(1)
                 } else if !dynamicTypeSize.isAccessibilitySize {
-                    HStack(spacing: MinidiscSpacing.xs) {
+                    HStack(spacing: SoulStreamSpacing.xs) {
                         if let artist {
                             Text(artist)
-                                .font(.minidiscCaption)
+                                .font(.soulStreamCaption)
                                 .foregroundStyle(typoSecondaryColor)
                                 .lineLimit(1)
                         }
@@ -83,9 +83,9 @@ struct MiniPlayerAccessoryView: View {
             Spacer(minLength: 0)
             playPauseButton(isPlaying: isPlaying, isAvailable: isAvailable)
         }
-        .padding(.leading, MinidiscSpacing.m)
-        .padding(.trailing, MinidiscSpacing.s)
-        .padding(.vertical, MinidiscSpacing.s)
+        .padding(.leading, SoulStreamSpacing.m)
+        .padding(.trailing, SoulStreamSpacing.s)
+        .padding(.vertical, SoulStreamSpacing.s)
     }
 
     private func expandedBar(playerState: PlayerState, coverArtId: String, title: String, artist: String?, isPlaying: Bool, isAvailable: Bool, isLiveStream: Bool, status: String?) -> some View {
@@ -94,27 +94,27 @@ struct MiniPlayerAccessoryView: View {
             ? 0.0
             : playerState.position / playerState.duration
         return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: MinidiscSpacing.m) {
+            HStack(alignment: .center, spacing: SoulStreamSpacing.m) {
                 miniArtwork(coverArtId)
                     .opacity(isAvailable ? 1.0 : 0.5)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .accessibilityIdentifier("player.mini.title")
-                        .font(.minidiscCellTitle)
+                        .font(.soulStreamCellTitle)
                         .foregroundStyle(typoColor)
                         .lineLimit(1)
                         .accessibilityLabel(metadataLabel(title: title, artist: artist, status: status))
                     if let status, !dynamicTypeSize.isAccessibilitySize {
                         Text(status)
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(typoSecondaryColor)
                             .lineLimit(1)
                     } else if !dynamicTypeSize.isAccessibilitySize {
-                        HStack(spacing: MinidiscSpacing.xs) {
+                        HStack(spacing: SoulStreamSpacing.xs) {
                             if let artist {
                                 Text(artist)
-                                    .font(.minidiscCaption)
+                                    .font(.soulStreamCaption)
                                     .foregroundStyle(typoSecondaryColor)
                                     .lineLimit(1)
                             }
@@ -124,7 +124,7 @@ struct MiniPlayerAccessoryView: View {
 
                 Spacer(minLength: 0)
 
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     playPauseButton(isPlaying: isPlaying, isAvailable: isAvailable)
                     if !playerState.queue.isEmpty && !isLiveStream {
                         Button {
@@ -143,12 +143,12 @@ struct MiniPlayerAccessoryView: View {
                 }
                 .frame(height: 36)
             }
-            .padding(.leading, MinidiscSpacing.l)
-            .padding(.trailing, MinidiscSpacing.s)
-            .padding(.vertical, MinidiscSpacing.m)
+            .padding(.leading, SoulStreamSpacing.l)
+            .padding(.trailing, SoulStreamSpacing.s)
+            .padding(.vertical, SoulStreamSpacing.m)
 
             if isLiveStream {
-                HStack(spacing: MinidiscSpacing.xs) {
+                HStack(spacing: SoulStreamSpacing.xs) {
                     Circle().fill(Color.red).frame(width: 6, height: 6)
                     Text("LIVE")
                         .font(.caption2)
@@ -156,13 +156,13 @@ struct MiniPlayerAccessoryView: View {
                         .foregroundStyle(.red)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
                 .frame(height: 3)
                 .accessibilityHidden(true)
             } else {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(isAvailable ? Color.minidiscAccent : Color.secondary.opacity(0.3))
+                        .fill(isAvailable ? Color.soulStreamAccent : Color.secondary.opacity(0.3))
                         .frame(width: geo.size.width * CGFloat(progress), height: 3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -175,7 +175,7 @@ struct MiniPlayerAccessoryView: View {
     private func miniArtwork(_ coverArtId: String) -> some View {
         CoverArtView(id: coverArtId, size: 60,
                      initialImage: initialArtwork?.id == coverArtId ? initialArtwork?.image : nil)
-            .minidiscCoverStyle()
+            .soulStreamCoverStyle()
             .modifier(PlayerArtworkTransition(namespace: artworkNamespace))
             .frame(width: 30, height: 30)
     }

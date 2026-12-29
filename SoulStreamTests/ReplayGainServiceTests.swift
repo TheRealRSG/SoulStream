@@ -1,7 +1,7 @@
 import Testing
 import Darwin
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 private func gain(
     enabled: Bool = true,

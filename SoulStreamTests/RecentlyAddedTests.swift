@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 /// Serves a canned newest-album list and per-album track lists. Albums missing from `tracksPerAlbum`
 /// throw, standing in for one the server can't open.

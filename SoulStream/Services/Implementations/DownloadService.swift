@@ -210,7 +210,7 @@ actor DownloadService: DownloadServiceProtocol {
         self.coverDataLoader = coverDataLoader
         self.artworkQuality = artworkQuality
         self.journalURL = journalURL ?? (transferTransport == nil
-            ? URL.temporaryDirectory.appendingPathComponent("minidisc-test-downloads-\(UUID())/queue.json")
+            ? URL.temporaryDirectory.appendingPathComponent("soulstream-test-downloads-\(UUID())/queue.json")
             : URL.applicationSupportDirectory.appendingPathComponent("minidisc-downloads/queue.json"))
 
         let sessionConfig = URLSessionConfiguration.default
@@ -261,7 +261,7 @@ actor DownloadService: DownloadServiceProtocol {
             journalURL: journalURL, transport: transport,
             connection: { serverID in
                 let connection = try await server.activeConnection()
-                guard connection.version.serverID == serverID else { throw MinidiscError.serverNotFound(id: serverID) }
+                guard connection.version.serverID == serverID else { throw SoulStreamError.serverNotFound(id: serverID) }
                 return connection
             },
             isDownloaded: { [weak self] songID, serverID in
@@ -531,13 +531,13 @@ actor DownloadService: DownloadServiceProtocol {
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
             struct HTTPError: Error & Sendable { let statusCode: Int }
-            throw MinidiscError.downloadFailed(songId: song.id, underlying: HTTPError(statusCode: code))
+            throw SoulStreamError.downloadFailed(songId: song.id, underlying: HTTPError(statusCode: code))
         }
 
         do {
             try AudioResponseValidator.validate(fileAt: tempURL, response: response, songId: song.id, logger: Logger.download)
         } catch {
-            throw MinidiscError.downloadFailed(songId: song.id, underlying: error)
+            throw SoulStreamError.downloadFailed(songId: song.id, underlying: error)
         }
 
         let mimeType = response.mimeType ?? "audio/mpeg"
@@ -1037,7 +1037,7 @@ actor DownloadService: DownloadServiceProtocol {
         let client = connection.makeSwiftSonicClient()
         try checkDownloadCancellation()
         guard let artURL = client.coverArtURL(id: id, size: quality.pixels) else {
-            throw MinidiscError.mediaNotFound(songId: id)
+            throw SoulStreamError.mediaNotFound(songId: id)
         }
 
         var request = URLRequest(url: artURL)
@@ -1064,7 +1064,7 @@ actor DownloadService: DownloadServiceProtocol {
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
             struct HTTPError: Error & Sendable { let statusCode: Int }
-            throw MinidiscError.downloadFailed(songId: id, underlying: HTTPError(statusCode: code))
+            throw SoulStreamError.downloadFailed(songId: id, underlying: HTTPError(statusCode: code))
         }
 
         let valid = await Task.detached(priority: .utility) {

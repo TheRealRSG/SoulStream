@@ -56,7 +56,7 @@ struct AurralAlbumDetailView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: MinidiscSpacing.l) {
+                LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
                     header
                     albumAction
                     if let message = detailsError ?? statusError {
@@ -64,7 +64,7 @@ struct AurralAlbumDetailView: View {
                     }
                     trackList
                 }
-                .padding(MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.l)
             }
             .onChange(of: tracks?.count) {
                 guard let selectedTrackID,
@@ -89,7 +89,7 @@ struct AurralAlbumDetailView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: MinidiscSpacing.m) {
+        HStack(alignment: .top, spacing: SoulStreamSpacing.m) {
             Group {
                 if let album = source.libraryAlbum {
                     AurralAlbumArtwork(albumID: album.id, client: client)
@@ -98,16 +98,16 @@ struct AurralAlbumDetailView: View {
                 }
             }
             .frame(width: 120, height: 120)
-            .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                Text(verbatim: title).font(.minidiscDetailTitle)
+            .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                Text(verbatim: title).font(.soulStreamDetailTitle)
                 if let artistName { Text(verbatim: artistName) }
                 if let year = release?.year ?? source.libraryAlbum?.releaseDate.map({ String($0.prefix(4)) }) {
-                    Text(verbatim: year).font(.minidiscCaption).foregroundStyle(.secondary)
+                    Text(verbatim: year).font(.soulStreamCaption).foregroundStyle(.secondary)
                 }
                 if case .inLibrary = requestState {
                     Label { Text("Already in library", tableName: "Aurral") } icon: { Image(systemName: "checkmark.circle") }
-                        .font(.minidiscCaption).foregroundStyle(.secondary)
+                        .font(.soulStreamCaption).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
@@ -136,9 +136,9 @@ struct AurralAlbumDetailView: View {
                 if busy { ProgressView() } else { Image(systemName: icon) }
                 Text(label)
             }
-            .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+            .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
         }
-        .buttonStyle(.bordered).tint(.minidiscAccent).disabled(busy)
+        .buttonStyle(.bordered).tint(.soulStreamAccent).disabled(busy)
     }
 
     private func playAlbum(_ id: String) async {
@@ -163,11 +163,11 @@ struct AurralAlbumDetailView: View {
             let discs = Dictionary(grouping: tracks.indices, by: { tracks[$0].discNumber ?? 1 })
             ForEach(discs.keys.sorted(), id: \.self) { disc in
                 let indices = (discs[disc] ?? []).sorted { (tracks[$0].trackNumber ?? 0) < (tracks[$1].trackNumber ?? 0) }
-                VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                     if discs.count > 1 {
                         Text(verbatim: indices.first.flatMap { tracks[$0].discTitle }.flatMap { $0.isEmpty ? nil : $0 }
-                             ?? String(localized: "Disc \(disc)", table: "Aurral")).font(.minidiscShelfTitle)
-                    } else { Text("Tracks").font(.minidiscShelfTitle) }
+                             ?? String(localized: "Disc \(disc)", table: "Aurral")).font(.soulStreamShelfTitle)
+                    } else { Text("Tracks").font(.soulStreamShelfTitle) }
                     ForEach(indices, id: \.self) { index in
                         trackRow(tracks[index]).id(index)
                         if index != indices.last { Divider() }
@@ -178,28 +178,28 @@ struct AurralAlbumDetailView: View {
     }
 
     private func trackRow(_ track: AurralAlbumTrack) -> some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Text(verbatim: track.trackNumber.flatMap { $0 > 0 ? String($0) : nil } ?? "–")
                 .monospacedDigit().foregroundStyle(.secondary).frame(minWidth: 24, alignment: .trailing)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: track.title).font(.minidiscCellTitle)
+                Text(verbatim: track.title).font(.soulStreamCellTitle)
                 if let credits = track.artistNames, !credits.isEmpty, credits != artistName {
-                    Text(verbatim: credits).font(.minidiscCaption).foregroundStyle(.secondary)
+                    Text(verbatim: credits).font(.soulStreamCaption).foregroundStyle(.secondary)
                 }
             }
-            Spacer(minLength: MinidiscSpacing.s)
+            Spacer(minLength: SoulStreamSpacing.s)
             if let length = track.length, length > 0 {
                 Text(Duration.seconds(length / 1000).formatted(.time(pattern: .minuteSecond)))
-                    .font(.minidiscCaption).monospacedDigit().foregroundStyle(.secondary)
+                    .font(.soulStreamCaption).monospacedDigit().foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .accessibilityElement(children: .combine)
     }
 
     private func retry(_ message: String, action: @escaping () async -> Void) -> some View {
         VStack(alignment: .leading) {
-            Text(verbatim: message).font(.minidiscCaption).foregroundStyle(.secondary)
+            Text(verbatim: message).font(.soulStreamCaption).foregroundStyle(.secondary)
             Button("Retry") { Task { await action() } }
         }
     }

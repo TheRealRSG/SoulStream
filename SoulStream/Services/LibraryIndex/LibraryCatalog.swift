@@ -409,7 +409,7 @@ actor LibraryCatalog {
             )
         }
         await MainActor.run {
-            NotificationCenter.default.post(name: .minidiscPlaylistsChanged, object: nil)
+            NotificationCenter.default.post(name: .soulStreamPlaylistsChanged, object: nil)
         }
     }
 

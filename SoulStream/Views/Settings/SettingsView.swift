@@ -33,7 +33,7 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Settings")
         .task {
             guard let container else { return }
@@ -141,21 +141,21 @@ struct SettingsView: View {
 
     private func aboutSection() -> some View {
         Section {
-            Link(destination: MinidiscURLs.appStoreReview) {
+            Link(destination: SoulStreamURLs.appStoreReview) {
                 Label("Leave a Review", systemImage: "star.fill")
             }
             .foregroundStyle(.primary)
             .accessibilityIdentifier("settings-leave-review")
-            ShareLink(item: MinidiscURLs.appStore) {
+            ShareLink(item: SoulStreamURLs.appStore) {
                 Label("Share the App", systemImage: "square.and.arrow.up")
             }
             .foregroundStyle(.primary)
-            Link(destination: MinidiscURLs.repoIssues) {
+            Link(destination: SoulStreamURLs.repoIssues) {
                 Label("Report an Issue", systemImage: "exclamationmark.bubble")
             }
             .foregroundStyle(.primary)
             Button {
-                ExternalLinkOpener.open(MinidiscURLs.repo)
+                ExternalLinkOpener.open(SoulStreamURLs.repo)
             } label: {
                 Label("View on GitHub", systemImage: "link")
             }
@@ -167,7 +167,7 @@ struct SettingsView: View {
                     .foregroundStyle(.primary)
             }
         } header: {
-            HStack(spacing: MinidiscSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.s) {
                 Image("SoulStreamLogo")
                     .resizable()
                     .scaledToFit()
@@ -238,7 +238,7 @@ struct StorageSettingsView: View {
             if !vm.displayAlbums.isEmpty {
                 DisclosureGroup {
                     ForEach(vm.displayAlbums) { album in
-                        HStack(spacing: MinidiscSpacing.m) {
+                        HStack(spacing: SoulStreamSpacing.m) {
                             CoverArtCard(id: album.coverArtId ?? album.albumId, size: 40)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(album.name)
@@ -273,7 +273,7 @@ struct StorageSettingsView: View {
             if !vm.downloadedPlaylists.isEmpty {
                 DisclosureGroup {
                     ForEach(vm.downloadedPlaylists) { playlist in
-                        HStack(spacing: MinidiscSpacing.m) {
+                        HStack(spacing: SoulStreamSpacing.m) {
                             CoverArtCard(id: playlist.playlistId, size: 40)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(playlist.name)
@@ -303,7 +303,7 @@ struct StorageSettingsView: View {
                 showClearDownloadsConfirm = true
             } label: {
                 if vm.isClearingAll {
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         ProgressView().scaleEffect(0.8)
                         Text("Clearing…")
                     }
@@ -381,7 +381,7 @@ struct StorageSettingsView: View {
                     showClearCacheConfirm = true
                 } label: {
                     if isClearingCache {
-                        HStack(spacing: MinidiscSpacing.s) {
+                        HStack(spacing: SoulStreamSpacing.s) {
                             ProgressView().scaleEffect(0.8)
                             Text("Clearing…")
                         }
@@ -686,7 +686,7 @@ private struct LibraryIndexStorageSection: View {
                 ProgressView()
             }
         case .fullIndex(let completed, let total):
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 if total > 0 {
                     ProgressView(value: Double(completed), total: Double(total))
                     Text("\(completed) of \(total) albums")

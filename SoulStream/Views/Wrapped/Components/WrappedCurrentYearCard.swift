@@ -14,7 +14,7 @@ struct WrappedCurrentYearCard: View {
             MeshGradientBackground(palette: palette, animated: !reduceMotion)
                 .frame(width: 140, height: 140)
                 .overlay { cardOverlay }
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
                 .drawingGroup()
 
             Button {
@@ -27,9 +27,9 @@ struct WrappedCurrentYearCard: View {
                     .opacity(isUnlocked ? 1.0 : 0.45)
             }
             .buttonStyle(.plain)
-            .padding(MinidiscSpacing.s)
+            .padding(SoulStreamSpacing.s)
         }
-        .minidiscFullScreenCover(isPresented: $showStoryPlayer) {
+        .soulStreamFullScreenCover(isPresented: $showStoryPlayer) {
             WrappedStoryPlayerView(year: year)
         }
     }
@@ -47,6 +47,6 @@ struct WrappedCurrentYearCard: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(MinidiscSpacing.s)
+        .padding(SoulStreamSpacing.s)
     }
 }

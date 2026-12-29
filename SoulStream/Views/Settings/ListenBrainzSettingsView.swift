@@ -15,7 +15,7 @@ struct ListenBrainzSettingsView: View {
                         title: Text("About ListenBrainz"),
                         summary: Text("ListenBrainz is an open-source music scrobbling and recommendation service by the MetaBrainz Foundation. SoulStream can submit your listening history and surface personalized fresh releases and similar artists."),
                         linkLabel: Text("Visit ListenBrainz →"),
-                        url: MinidiscURLs.listenBrainz
+                        url: SoulStreamURLs.listenBrainz
                     )
                     connectionSection(vm: vm)
                     scrobblingToggleSection(vm: vm)
@@ -64,7 +64,7 @@ struct ListenBrainzSettingsView: View {
             Button {
                 Task { await vm.connect() }
             } label: {
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     if vm.isProcessing {
                         ProgressView().scaleEffect(0.8)
                     }
@@ -73,7 +73,7 @@ struct ListenBrainzSettingsView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(MinidiscColors.accent)
+            .tint(SoulStreamColors.accent)
             .disabled(vm.usernameInput.isEmpty || vm.usernameInputValidationError != nil || vm.isProcessing)
 
             if let error = vm.userFacingError {
@@ -109,7 +109,7 @@ struct ListenBrainzSettingsView: View {
                 Button {
                     Task { await vm.revalidate() }
                 } label: {
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         if vm.isProcessing { ProgressView().scaleEffect(0.8) }
                         Text("Retry connection")
                     }
@@ -127,7 +127,7 @@ struct ListenBrainzSettingsView: View {
             Button {
                 Task { await vm.disconnect() }
             } label: {
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     if vm.isProcessing { ProgressView().scaleEffect(0.8) }
                     Text("Disconnect")
                 }
@@ -157,14 +157,14 @@ struct ListenBrainzSettingsView: View {
                 vm.usernameInput = username
                 Task { await vm.connect() }
             } label: {
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     if vm.isProcessing { ProgressView().scaleEffect(0.8) }
                     Text("Reconnect")
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(MinidiscColors.accent)
+            .tint(SoulStreamColors.accent)
             .disabled(vm.isProcessing)
 
             Button("Forget username", role: .destructive) {
@@ -225,7 +225,7 @@ struct ListenBrainzSettingsView: View {
             Button {
                 Task { await vm.validateScrobblingToken() }
             } label: {
-                HStack(spacing: MinidiscSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
                     if case .validating = vm.scrobblingConnectionState {
                         ProgressView().scaleEffect(0.8)
                     }
@@ -234,7 +234,7 @@ struct ListenBrainzSettingsView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(MinidiscColors.accent)
+            .tint(SoulStreamColors.accent)
             .disabled(vm.tokenInput.isEmpty || vm.isScrobblingProcessing)
 
             if case .failed(let message) = vm.scrobblingConnectionState {

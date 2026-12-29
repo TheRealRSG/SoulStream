@@ -18,14 +18,14 @@ struct ArtistStationCard: View {
 
     var body: some View {
         Button(action: onPlay) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 ZStack {
                     LinearGradient(colors: palette, startPoint: .topLeading, endPoint: .bottomTrailing)
                     FeaturedArtistAvatar(artist: station.artist, size: side * 0.72)
                         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                 }
                 .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
                 .accessibilityHidden(true)
                 CoverCardMetadata(title: title,
                                   subtitle: isStarting ? String(localized: "Preparing…") : String(localized: "Radio Station"))
@@ -50,8 +50,8 @@ struct SmartShuffleCard: View {
 
     var body: some View {
         Button(action: onPlay) {
-            HStack(spacing: MinidiscSpacing.m) {
-                VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.m) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                     Label("Smart Shuffle", systemImage: "shuffle")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.85))
@@ -61,16 +61,16 @@ struct SmartShuffleCard: View {
                     Text("A new mix, every time")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.85))
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         if isStarting { ProgressView().tint(.white) }
                         Label(isStarting ? LocalizedStringResource("Preparing…") : LocalizedStringResource("Shuffle"),
                               systemImage: "play.fill")
                     }
                     .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, MinidiscSpacing.m)
+                    .padding(.horizontal, SoulStreamSpacing.m)
                     .frame(minHeight: 44)
                     .background(.white.opacity(0.18), in: Capsule())
-                    .padding(.top, MinidiscSpacing.xs)
+                    .padding(.top, SoulStreamSpacing.xs)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !dynamicTypeSize.isAccessibilitySize {
@@ -80,12 +80,12 @@ struct SmartShuffleCard: View {
                 }
             }
             .foregroundStyle(.white)
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(LinearGradient(colors: [Color(red: 0.48, green: 0.06, blue: 0.18),
                                                  Color(red: 0.80, green: 0.17, blue: 0.08)],
                                        startPoint: .leading, endPoint: .trailing))
-            .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+            .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
         }
         .buttonStyle(.plain)
         .disabled(isStarting)
@@ -94,7 +94,7 @@ struct SmartShuffleCard: View {
         .accessibilityHint("Play a new mix from your library")
         .accessibilityValue(isStarting ? Text("Preparing…") : Text(""))
         .accessibilityIdentifier("discover.smartShuffle")
-        .padding(.horizontal, MinidiscSpacing.l)
+        .padding(.horizontal, SoulStreamSpacing.l)
     }
 }
 

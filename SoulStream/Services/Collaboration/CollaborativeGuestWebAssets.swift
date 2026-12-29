@@ -1,7 +1,7 @@
 import Foundation
 
 /// Loads the passenger web UI from the app bundle. The HTML/CSS/JS files live
-/// under `Minidisc/Resources/GuestWeb` and are copied by the file-system
+/// under `SoulStream/Resources/GuestWeb` and are copied by the file-system
 /// synchronized Xcode group. A tiny built-in fallback keeps the server usable
 /// if a resource failed to copy.
 nonisolated enum CollaborativeGuestWebAssets {

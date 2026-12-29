@@ -462,7 +462,7 @@ actor AurralClient {
         let songs = ordered.compactMap { file in
             fileSong(file, albumID: albumID, title: title, artist: artist, details: file.mbid.flatMap { credits[$0] })
         }
-        guard !songs.isEmpty else { throw MinidiscError.playbackPositionUnavailable }
+        guard !songs.isEmpty else { throw SoulStreamError.playbackPositionUnavailable }
         return PreparedPlaybackQueue(tracks: songs, startIndex: 0)
     }
 
@@ -487,7 +487,7 @@ actor AurralClient {
             let files = try await libraryTracks(albumID: albumID)
             guard let match = files.lazy.filter({ $0.mbid?.lowercased() == recordingID }).compactMap({
                 self.fileSong($0, albumID: albumID, title: track.album, artist: artist)
-            }).first else { throw MinidiscError.playbackPositionUnavailable }
+            }).first else { throw SoulStreamError.playbackPositionUnavailable }
             song = match
         }
         return PreparedPlaybackQueue(tracks: [song], startIndex: 0)

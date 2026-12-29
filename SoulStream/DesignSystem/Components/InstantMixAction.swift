@@ -9,7 +9,7 @@ func runInstantMix(from seed: InstantMixSeed, using container: AppContainer?, st
     guard let container else { return }
     do {
         try await container.playerService.playInstantMix(from: seed, startingWith: seedTrack)
-    } catch MinidiscError.instantMixEmpty {
+    } catch SoulStreamError.instantMixEmpty {
         container.toastService.show(
             "No similar tracks found for an Instant Mix yet.",
             style: .info,

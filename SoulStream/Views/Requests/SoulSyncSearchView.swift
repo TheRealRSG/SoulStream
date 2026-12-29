@@ -38,10 +38,10 @@ struct SoulSyncSearchView: View {
                     ForEach(tracks) { track in
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(track.name).font(.minidiscCellTitle)
-                                Text(track.artistLine).font(.minidiscCaption).foregroundStyle(.secondary)
+                                Text(track.name).font(.soulStreamCellTitle)
+                                Text(track.artistLine).font(.soulStreamCaption).foregroundStyle(.secondary)
                                 if let album = track.album {
-                                    Text(album).font(.minidiscCaption2).foregroundStyle(.secondary)
+                                    Text(album).font(.soulStreamCaption2).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()
@@ -54,10 +54,10 @@ struct SoulSyncSearchView: View {
                 case .albums:
                     ForEach(albums) { album in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(album.name).font(.minidiscCellTitle)
-                            Text(album.artistLine).font(.minidiscCaption).foregroundStyle(.secondary)
+                            Text(album.name).font(.soulStreamCellTitle)
+                            Text(album.artistLine).font(.soulStreamCaption).foregroundStyle(.secondary)
                             if let year = album.releaseDate {
-                                Text(year).font(.minidiscCaption2).foregroundStyle(.secondary)
+                                Text(year).font(.soulStreamCaption2).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -65,10 +65,10 @@ struct SoulSyncSearchView: View {
                     ForEach(artists) { artist in
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(artist.name).font(.minidiscCellTitle)
+                                Text(artist.name).font(.soulStreamCellTitle)
                                 if let genres = artist.genres, !genres.isEmpty {
                                     Text(genres.prefix(3).joined(separator: ", "))
-                                        .font(.minidiscCaption)
+                                        .font(.soulStreamCaption)
                                         .foregroundStyle(.secondary)
                                 }
                             }

@@ -17,7 +17,7 @@ struct OnboardingStepView<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             headerView
-                .background(MinidiscColors.backgroundPrimary)
+                .background(SoulStreamColors.backgroundPrimary)
             content()
                 .safeAreaInset(edge: .bottom) {
                     bottomActions
@@ -26,41 +26,41 @@ struct OnboardingStepView<Content: View>: View {
     }
 
     private var headerView: some View {
-        VStack(spacing: MinidiscSpacing.m) {
+        VStack(spacing: SoulStreamSpacing.m) {
             ZStack {
                 Circle()
-                    .fill(MinidiscColors.accentBackground)
+                    .fill(SoulStreamColors.accentBackground)
                     .frame(width: 60, height: 60)
                 Image(systemName: icon)
                     .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(MinidiscColors.accent)
+                    .foregroundStyle(SoulStreamColors.accent)
             }
 
-            VStack(spacing: MinidiscSpacing.xs) {
+            VStack(spacing: SoulStreamSpacing.xs) {
                 Text(title)
                     .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundStyle(MinidiscColors.textPrimary)
+                    .foregroundStyle(SoulStreamColors.textPrimary)
                     .multilineTextAlignment(.center)
 
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(MinidiscColors.textSecondary)
+                    .foregroundStyle(SoulStreamColors.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
             }
-            .padding(.horizontal, MinidiscSpacing.xxxl)
+            .padding(.horizontal, SoulStreamSpacing.xxxl)
 
             progressDots
         }
-        .padding(.top, MinidiscSpacing.xxl)
-        .padding(.bottom, MinidiscSpacing.l)
+        .padding(.top, SoulStreamSpacing.xxl)
+        .padding(.bottom, SoulStreamSpacing.l)
     }
 
     private var progressDots: some View {
-        HStack(spacing: MinidiscSpacing.s) {
+        HStack(spacing: SoulStreamSpacing.s) {
             ForEach(0..<totalSteps, id: \.self) { i in
                 Capsule()
-                    .fill(i == stepIndex ? MinidiscColors.accent : Color.secondary.opacity(0.3))
+                    .fill(i == stepIndex ? SoulStreamColors.accent : Color.secondary.opacity(0.3))
                     .frame(width: i == stepIndex ? 20 : 6, height: 6)
                     .animation(.easeInOut(duration: 0.25), value: stepIndex)
             }
@@ -68,7 +68,7 @@ struct OnboardingStepView<Content: View>: View {
     }
 
     private var bottomActions: some View {
-        VStack(spacing: MinidiscSpacing.m) {
+        VStack(spacing: SoulStreamSpacing.m) {
             Button(action: onContinue) {
                 Text(continueLabel)
                     .font(.system(.body, design: .default, weight: .semibold))
@@ -76,15 +76,15 @@ struct OnboardingStepView<Content: View>: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .tint(MinidiscColors.accent)
+            .tint(SoulStreamColors.accent)
 
             Button("Skip", action: onSkip)
                 .font(.subheadline)
-                .foregroundStyle(MinidiscColors.textSecondary)
+                .foregroundStyle(SoulStreamColors.textSecondary)
         }
-        .padding(.horizontal, MinidiscSpacing.xxxl)
-        .padding(.top, MinidiscSpacing.l)
-        .padding(.bottom, MinidiscSpacing.xxl)
+        .padding(.horizontal, SoulStreamSpacing.xxxl)
+        .padding(.top, SoulStreamSpacing.l)
+        .padding(.bottom, SoulStreamSpacing.xxl)
         .background(.regularMaterial)
     }
 }

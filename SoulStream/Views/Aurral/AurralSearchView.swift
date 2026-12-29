@@ -47,7 +47,7 @@ struct AurralSearchView: View {
                 ContentUnavailableView.search(text: query)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: AurralArtwork.columns, spacing: MinidiscSpacing.l) {
+                    LazyVGrid(columns: AurralArtwork.columns, spacing: SoulStreamSpacing.l) {
                         ForEach(results) { item in
                             Button { selected = item } label: {
                                 AurralCatalogCell(grid: true, name: item.displayName, detail: item.artistName) {
@@ -63,7 +63,7 @@ struct AurralSearchView: View {
                             .disabled(item.inLibrary || !item.canRequest)
                             .accessibilityValue(item.inLibrary ? Text("In library or requested", tableName: "Aurral") : Text(""))
                         }
-                    }.padding(MinidiscSpacing.l)
+                    }.padding(SoulStreamSpacing.l)
                 }
             }
         }

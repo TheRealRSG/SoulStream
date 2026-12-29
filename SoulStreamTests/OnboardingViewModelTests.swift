@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 final class MockServerService: ServerServiceProtocol {
@@ -36,7 +36,7 @@ final class MockServerService: ServerServiceProtocol {
     func loadPersistedState() async {}
     func activeConnectionVersion() async -> ServerConnection.Version? { connection?.version }
     func activeConnection() async throws -> ServerConnection {
-        guard let connection else { throw MinidiscError.notImplemented }
+        guard let connection else { throw SoulStreamError.notImplemented }
         return connection
     }
 }
@@ -107,7 +107,7 @@ struct OnboardingViewModelTests {
 
     @Test func testConnection_unknownError_wrapsAsUnknown() async {
         let service = MockServerService()
-        service.testConnectionError = MinidiscError.notImplemented
+        service.testConnectionError = SoulStreamError.notImplemented
         let vm = makeViewModel(service: service)
 
         await vm.testConnection()
@@ -140,7 +140,7 @@ struct OnboardingViewModelTests {
 
     @Test func addServer_persistFails_setsUnknownError() async {
         let service = MockServerService()
-        service.addServerError = MinidiscError.keychainWriteFailed(-1)
+        service.addServerError = SoulStreamError.keychainWriteFailed(-1)
         let vm = makeViewModel(service: service)
 
         await vm.addServer()

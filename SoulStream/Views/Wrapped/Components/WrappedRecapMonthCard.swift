@@ -46,7 +46,7 @@ struct WrappedRecapMonthCard: View {
             MeshGradientBackground(palette: WrappedYearPalette.colors(for: year), animated: !reduceMotion)
                 .frame(width: 140, height: 140)
                 .overlay { cardOverlay }
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
                 .drawingGroup()
         }
         .buttonStyle(.plain)
@@ -66,6 +66,6 @@ struct WrappedRecapMonthCard: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(MinidiscSpacing.s)
+        .padding(SoulStreamSpacing.s)
     }
 }

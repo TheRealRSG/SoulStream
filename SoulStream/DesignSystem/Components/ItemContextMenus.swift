@@ -7,7 +7,7 @@ struct CollectionContextPreview: View {
     let displaySubtitle: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.m) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.m) {
             Group {
                 if let coverImage {
                     Image(platformImage: coverImage)
@@ -27,7 +27,7 @@ struct CollectionContextPreview: View {
             .frame(maxWidth: 280, maxHeight: 280)
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 Text(displayName)
                     .font(.headline)
                     .foregroundStyle(.primary)
@@ -41,7 +41,7 @@ struct CollectionContextPreview: View {
                 }
             }
         }
-        .padding(MinidiscSpacing.l)
+        .padding(SoulStreamSpacing.l)
         .frame(width: 320)
     }
 }
@@ -51,7 +51,7 @@ struct SongContextPreview: View {
     let song: DisplayableSong
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.m) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.m) {
             Group {
                 if let coverImage {
                     Image(platformImage: coverImage)
@@ -71,7 +71,7 @@ struct SongContextPreview: View {
             .frame(maxWidth: 240, maxHeight: 240)
             .clipShape(RoundedRectangle(cornerRadius: 10))
 
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 Text(song.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
@@ -92,7 +92,7 @@ struct SongContextPreview: View {
                 }
             }
         }
-        .padding(MinidiscSpacing.l)
+        .padding(SoulStreamSpacing.l)
         .frame(width: 280)
     }
 }

@@ -13,7 +13,7 @@ final class DownloadedPlaylist {
     var totalTracksCount: Int
     var downloadedAt: Date
     var coverArtId: String?
-    /// Relative path (from Documents/app.minidisc/) to the cached cover art file.
+    /// Relative path (from Documents/app.soulstream/) to the cached cover art file.
     var localCoverArtPath: String?
     var songIds: [String] = []
 

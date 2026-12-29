@@ -52,12 +52,12 @@ struct MoodPlaylistSettingsSection: View {
             .disabled(request != nil || serverId == nil)
             if let deletionOutcome {
                 MoodDeletionResult(outcome: deletionOutcome)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
             if let outcome {
                 MoodRegenerationResult(outcome: outcome)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
             if serverId == nil {

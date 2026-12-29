@@ -54,7 +54,7 @@ struct SiriSettingsSection: View {
         if authorization != .notDetermined {
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         } else {
-            MinidiscRequestSiriAuthorization { _ in
+            SoulStreamRequestSiriAuthorization { _ in
                 Task { @MainActor in refresh() }
             }
         }
@@ -68,6 +68,6 @@ enum SiriAuthorization {
 
     static func currentStatus() -> INSiriAuthorizationStatus {
         guard isAvailable else { return .denied }
-        return MinidiscSiriAuthorizationStatus()
+        return SoulStreamSiriAuthorizationStatus()
     }
 }

@@ -11,10 +11,10 @@ struct MoodCard: View {
         NavigationLink {
             PlaylistDetailView(playlistId: playlistId, name: String(localized: mood.title), coverArtId: coverArtId)
         } label: {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 MoodArtwork(mood: mood)
                     .frame(width: cardSize, height: cardSize)
-                    .minidiscCoverStyle()
+                    .soulStreamCoverStyle()
                 CoverCardMetadata(title: String(localized: mood.title))
             }
             .frame(width: cardSize, alignment: .leading)

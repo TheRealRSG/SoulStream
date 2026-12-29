@@ -1,5 +1,5 @@
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("CoverFetchGate")
 struct CoverFetchGateTests {

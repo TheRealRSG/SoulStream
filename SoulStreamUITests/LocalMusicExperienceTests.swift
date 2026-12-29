@@ -59,7 +59,7 @@ final class LocalMusicExperienceTests: XCTestCase {
         capture(app, name: "Local-connect-server-later")
     }
 
-    /// Requires the synthetic Minidisc Test Music folder in the simulator's Files provider.
+    /// Requires the synthetic SoulStream Test Music folder in the simulator's Files provider.
     func testImportMusicFolderAndPlayWithoutAServer() async throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -78,7 +78,7 @@ final class LocalMusicExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["localMusic.addFolder"].waitForExistence(timeout: 5))
         app.buttons["localMusic.addFolder"].tap()
         XCTAssertTrue(app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].waitForExistence(timeout: 30))
-        let folder = app.staticTexts["Minidisc Test Music"].firstMatch
+        let folder = app.staticTexts["SoulStream Test Music"].firstMatch
         if !folder.exists {
             if app.buttons["Browse"].exists { app.buttons["Browse"].tap() }
             let onDevice = app.staticTexts["On My iPhone"].firstMatch

@@ -44,7 +44,7 @@ struct RadioListView: View {
                 .refreshable { await load(forceRefresh: true) }
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Radio")
         .task(id: container?.serverState.isOnline) {
             guard container?.serverState.isOnline == true else { return }
@@ -80,28 +80,28 @@ private struct RadioStationRow: View {
     let station: InternetRadioStation
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             if let coverArt = station.coverArt, !coverArt.isEmpty {
                 CoverArtCard(id: coverArt, size: 56)
             } else {
                 ZStack {
-                    RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous)
-                        .fill(Color.minidiscAccent.opacity(0.15))
+                    RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous)
+                        .fill(Color.soulStreamAccent.opacity(0.15))
                         .frame(width: 56, height: 56)
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .font(.title2)
-                        .foregroundStyle(Color.minidiscAccent)
+                        .foregroundStyle(Color.soulStreamAccent)
                 }
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(station.name)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 if let homePageUrl = station.homePageUrl, !homePageUrl.isEmpty {
                     Text(homePageUrl)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -112,9 +112,9 @@ private struct RadioStationRow: View {
 
             Image(systemName: "play.circle.fill")
                 .font(.title2)
-                .foregroundStyle(Color.minidiscAccent)
+                .foregroundStyle(Color.soulStreamAccent)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .contentShape(Rectangle())
     }
 }

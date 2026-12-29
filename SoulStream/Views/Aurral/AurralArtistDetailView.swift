@@ -31,7 +31,7 @@ struct AurralArtistDetailView: View {
     var body: some View {
         let discography = AurralArtistDiscography(catalog: catalog, library: albums ?? [])
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.l) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
                 ArtistDiscographyHeader(name: artist.artistName, monitored: isMonitored) {
                     AurralArtistArtwork(artist: artist, client: client, inLibrary: addToLibrary == nil)
                 } details: {
@@ -39,7 +39,7 @@ struct AurralArtistDetailView: View {
                         monitoredReleaseCounts(discography)
                     }
                 }
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
                 if let addToLibrary {
                     if user.canRequestArtists {
                         Button {
@@ -50,11 +50,11 @@ struct AurralArtistDetailView: View {
                                 do { try await addToLibrary(false) } catch { actionError = error.localizedDescription }
                             }
                         } label: { action(.init("Add to Aurral", table: "Aurral"), icon: "plus") }
-                        .buttonStyle(.bordered).tint(.minidiscAccent).disabled(pending)
-                        .padding(.horizontal, MinidiscSpacing.l)
+                        .buttonStyle(.bordered).tint(.soulStreamAccent).disabled(pending)
+                        .padding(.horizontal, SoulStreamSpacing.l)
                     }
                 } else if let mbid, user.canChangeMonitoring || user.canRequestAlbums {
-                    HStack(spacing: MinidiscSpacing.m) {
+                    HStack(spacing: SoulStreamSpacing.m) {
                         if user.canChangeMonitoring {
                             let active = isMonitored == true
                             Button {
@@ -77,14 +77,14 @@ struct AurralArtistDetailView: View {
                         }
                     }
                     .buttonStyle(.bordered)
-                    .tint(.minidiscAccent)
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .tint(.soulStreamAccent)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 }
                 if let message = catalogError ?? error ?? playlistsError {
                     VStack(alignment: .leading) {
-                        Text(verbatim: message).font(.minidiscCaption).foregroundStyle(.secondary)
+                        Text(verbatim: message).font(.soulStreamCaption).foregroundStyle(.secondary)
                         Button("Retry") { Task { await refresh() } }
-                    }.padding(.horizontal, MinidiscSpacing.l)
+                    }.padding(.horizontal, SoulStreamSpacing.l)
                 }
                 if mbid != nil, catalog == nil && catalogError == nil {
                     ProgressView().frame(maxWidth: .infinity)
@@ -100,7 +100,7 @@ struct AurralArtistDetailView: View {
                     ContentUnavailableView("No results", systemImage: "music.mic")
                 }
             }
-            .padding(.vertical, MinidiscSpacing.l)
+            .padding(.vertical, SoulStreamSpacing.l)
         }
         .navigationTitle(Text(verbatim: artist.artistName))
         .navigationBarTitleDisplayModeInline()
@@ -175,7 +175,7 @@ struct AurralArtistDetailView: View {
                     }
                 }
         }
-        .frame(maxWidth: .infinity).padding(.vertical, MinidiscSpacing.s)
+        .frame(maxWidth: .infinity).padding(.vertical, SoulStreamSpacing.s)
     }
 
     private func refresh() async {

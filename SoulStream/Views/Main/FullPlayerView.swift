@@ -48,11 +48,11 @@ struct FullPlayerView: View {
 
     // MARK: - Player layout
 
-    private static let playerCoverHPadding: CGFloat = MinidiscSpacing.xxl
-    private static let playerHorizontalPadding: CGFloat = MinidiscSpacing.xxxl
+    private static let playerCoverHPadding: CGFloat = SoulStreamSpacing.xxl
+    private static let playerHorizontalPadding: CGFloat = SoulStreamSpacing.xxxl
     private static let playerTopGap: CGFloat = 36
-    private static let playerCoverToTitleGap: CGFloat = MinidiscSpacing.xl
-    private static let playerControlsSpacing: CGFloat = MinidiscSpacing.xl
+    private static let playerCoverToTitleGap: CGFloat = SoulStreamSpacing.xl
+    private static let playerControlsSpacing: CGFloat = SoulStreamSpacing.xl
 
     var body: some View {
         @Bindable var playlistAddition = playlistAddition
@@ -116,10 +116,10 @@ struct FullPlayerView: View {
 
         surfaceStack(playerState, coverArtId: coverArtId, showingQueue: showingQueue)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .minidiscContentWidth()
+            .soulStreamContentWidth()
             .padding(contentInsets)
             .environment(\.colorScheme, .dark)
-            .environment(\.minidiscPlayingAccent, MinidiscColors.accent)
+            .environment(\.soulStreamPlayingAccent, SoulStreamColors.accent)
         .background {
             FullPlayerBackground(colors: colors)
         }
@@ -189,7 +189,7 @@ struct FullPlayerView: View {
                         secondaryContentColor: vm.secondaryContentColor
                     )
                     .padding(.horizontal, Self.playerHorizontalPadding)
-                    .padding(.top, MinidiscSpacing.m)
+                    .padding(.top, SoulStreamSpacing.m)
                     .disabled(!playerState.isPlaybackAvailable)
                     .opacity(playerState.isPlaybackAvailable ? 1.0 : 0.4)
                 }
@@ -209,7 +209,7 @@ struct FullPlayerView: View {
                         .padding(.top, Self.playerControlsSpacing)
                 }
 
-                flowGap((showLyrics || showingQueue) ? MinidiscSpacing.xs : 40)
+                flowGap((showLyrics || showingQueue) ? SoulStreamSpacing.xs : 40)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.smooth(duration: 0.3), value: showLyrics)
@@ -220,11 +220,11 @@ struct FullPlayerView: View {
                 surface: $surface,
                 isLiveStream: playerState.isLiveStream,
                 secondaryContentColor: vm.secondaryContentColor,
-                accentColor: MinidiscColors.accent,
+                accentColor: SoulStreamColors.accent,
                 playerState: playerState
             )
-            .padding(.top, MinidiscSpacing.s)
-            .padding(.bottom, MinidiscSpacing.l)
+            .padding(.top, SoulStreamSpacing.s)
+            .padding(.bottom, SoulStreamSpacing.l)
         }
         .overlay(alignment: .top) {
             topBar
@@ -244,7 +244,7 @@ struct FullPlayerView: View {
                               initialImage: initialArtwork?.id == coverArtId ? initialArtwork?.image : nil)
                 .clipShape(
                     RoundedRectangle(
-                        cornerRadius: isSource ? MinidiscCornerRadius.large : MinidiscCornerRadius.standard,
+                        cornerRadius: isSource ? SoulStreamCornerRadius.large : SoulStreamCornerRadius.standard,
                         style: .continuous
                     )
                 )
@@ -269,7 +269,7 @@ struct FullPlayerView: View {
 
     private func flowingQueueContent(_ playerState: PlayerState) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 Color.clear
                     .frame(width: 56, height: 56)
                     .matchedGeometryEffect(id: "playerArtwork", in: artworkNamespace ?? morphNS, isSource: true)
@@ -282,12 +282,12 @@ struct FullPlayerView: View {
                     compact: true
                 )
             }
-            .padding(.horizontal, MinidiscSpacing.l)
-            .padding(.top, MinidiscSpacing.s)
+            .padding(.horizontal, SoulStreamSpacing.l)
+            .padding(.top, SoulStreamSpacing.s)
 
             queuePills(playerState)
-                .padding(.horizontal, MinidiscSpacing.l)
-                .padding(.vertical, MinidiscSpacing.m)
+                .padding(.horizontal, SoulStreamSpacing.l)
+                .padding(.vertical, SoulStreamSpacing.m)
 
             InlineQueueList(
                 playerState: playerState,
@@ -308,7 +308,7 @@ struct FullPlayerView: View {
     }
 
     private func queuePills(_ playerState: PlayerState) -> some View {
-        HStack(spacing: MinidiscSpacing.s) {
+        HStack(spacing: SoulStreamSpacing.s) {
             queuePill(systemImage: "shuffle", isActive: playerState.isShuffled,
                       label: playerState.isShuffled ? "Shuffle On" : "Shuffle Off") {
                 Task { await container?.playerService.toggleShuffle() }
@@ -336,9 +336,9 @@ struct FullPlayerView: View {
                 .foregroundStyle(isActive ? Color.white : vm.secondaryContentColor)
                 .frame(height: 24)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, MinidiscSpacing.s)
+                .padding(.vertical, SoulStreamSpacing.s)
                 .background {
-                    Capsule().fill(isActive ? MinidiscColors.AccentRamp.v500 : vm.contentColor.opacity(0.12))
+                    Capsule().fill(isActive ? SoulStreamColors.AccentRamp.v500 : vm.contentColor.opacity(0.12))
                 }
         }
         .buttonStyle(.plain)
@@ -407,12 +407,12 @@ private struct TrackInfoSection: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: MinidiscSpacing.m) {
+        HStack(alignment: .top, spacing: SoulStreamSpacing.m) {
             trackMetadata
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
 
-            HStack(spacing: MinidiscSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.s) {
                 if !playerState.isLiveStream && playerState.currentTrack?.usesSubsonicID != false {
                     Button {
                         toggleFavorite()
@@ -560,7 +560,7 @@ private struct TrackInfoSection: View {
     }
 
     private func metadata(for song: DisplayableSong?, isCurrent: Bool) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             metadataTitle(
                 playerState.isLiveStream ? (playerState.currentRadio?.name ?? "") : (song?.title ?? ""),
                 usesMarquee: isCurrent && !compact && !playerState.isLiveStream
@@ -594,7 +594,7 @@ private struct TrackInfoSection: View {
             )
         } else {
             Text(title)
-                .font(compact ? .minidiscSectionTitle : .title2)
+                .font(compact ? .soulStreamSectionTitle : .title2)
                 .fontWeight(compact ? .semibold : .bold)
                 .foregroundStyle(contentColor)
                 .lineLimit(1)
@@ -701,7 +701,7 @@ private struct TrackInfoSection: View {
 
     private func navigateToLocalMusic(_ category: LocalMusicCategory) {
         guard let destination = LocalMusicDestination(track: playerState.currentTrack, category: category) else { return }
-        NotificationCenter.default.post(name: .minidiscNavigateToAlbum, object: destination)
+        NotificationCenter.default.post(name: .soulStreamNavigateToAlbum, object: destination)
     }
 
     private func triggerSmartShuffle() async {
@@ -714,7 +714,7 @@ private struct TrackInfoSection: View {
     }
 
     private func smartShuffleErrorMessage(from error: Error) -> String {
-        if case MinidiscError.smartShuffleEmpty = error {
+        if case SoulStreamError.smartShuffleEmpty = error {
             return String(localized: "Smart Shuffle unavailable — try playing some tracks first or download more music for offline use.")
         }
         return String(localized: "Smart Shuffle failed. Please try again.")
@@ -745,7 +745,7 @@ private struct ScrubberView: View {
     }
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.xs) {
+        VStack(spacing: SoulStreamSpacing.xs) {
             ProgressSlider(
                 value: positionBinding,
                 total: effectiveDuration,
@@ -788,14 +788,14 @@ private struct ScrubberTimeLabels: View {
         let shown = overridePosition ?? playerState.position
         HStack {
             Text(Duration.seconds(shown).formatted(.time(pattern: .minuteSecond)))
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(color)
                 .monospacedDigit()
             Spacer()
             Text(
                 verbatim: "-\(Duration.seconds(max(effectiveDuration - shown, 0)).formatted(.time(pattern: .minuteSecond)))"
             )
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(color)
                 .monospacedDigit()
         }
@@ -890,7 +890,7 @@ private struct PlaybackControlsView: View {
     var body: some View {
         let showsPause = keepsPauseIcon || playerState.wantsPlayback
 
-        HStack(spacing: MinidiscSpacing.xxxxl) {
+        HStack(spacing: SoulStreamSpacing.xxxxl) {
             if !playerState.isLiveStream {
                 Button {
                     HapticFeedback.light.trigger()
@@ -946,7 +946,7 @@ private struct BottomToolbar: View {
     let playerState: PlayerState
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.xxxxl) {
+        HStack(spacing: SoulStreamSpacing.xxxxl) {
             if !isLiveStream {
                 Button {
                     if surface == .queue { surface = .player }
@@ -981,7 +981,7 @@ private struct BottomToolbar: View {
                             if let badge = playerState.queueModeBadge {
                                 Image(systemName: badge)
                                     .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(Color.minidiscAccent)
+                                    .foregroundStyle(Color.soulStreamAccent)
                                     .padding(2)
                                     .background(.background, in: Circle())
                                     .overlay(Circle().stroke(.background.opacity(0.5), lineWidth: 0.5))
@@ -1004,7 +1004,7 @@ private struct AirPlayRouteButton: UIViewRepresentable {
 
     func makeUIView(context: Context) -> AVRoutePickerView {
         let view = AVRoutePickerView()
-        view.activeTintColor = UIColor(Color.minidiscAccent)
+        view.activeTintColor = UIColor(Color.soulStreamAccent)
         view.tintColor = UIColor(tintColor)
         view.backgroundColor = .clear
         return view
@@ -1019,7 +1019,7 @@ private struct VolumeSection: View {
     let secondaryContentColor: Color
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             Image(systemName: "speaker.fill")
                 .font(.caption)
                 .foregroundStyle(secondaryContentColor)

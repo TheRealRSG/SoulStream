@@ -40,7 +40,7 @@ struct WrappedYearCard: View {
             .frame(maxWidth: .infinity)
             .frame(height: 380)
             .overlay { overlayContent }
-            .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.hero, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.hero, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
     }
@@ -73,9 +73,9 @@ struct WrappedYearCard: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(.white.opacity(0.7))
                 .lineLimit(2)
-                .padding(.top, MinidiscSpacing.xs)
+                .padding(.top, SoulStreamSpacing.xs)
         }
-        .padding(MinidiscSpacing.l)
+        .padding(SoulStreamSpacing.l)
     }
 
     @ViewBuilder

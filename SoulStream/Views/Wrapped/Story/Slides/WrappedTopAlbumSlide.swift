@@ -13,7 +13,7 @@ struct WrappedTopAlbumSlide: View {
             MeshGradientBackground(palette: palette, animated: !reduceMotion)
 
             VStack(spacing: 0) {
-                Spacer(minLength: MinidiscSpacing.xxxxl)
+                Spacer(minLength: SoulStreamSpacing.xxxxl)
 
                 Text("YOUR #1 ALBUM")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
@@ -23,11 +23,11 @@ struct WrappedTopAlbumSlide: View {
                 Spacer()
 
                 if let album = topAlbum {
-                    CoverArtCard(id: album.albumId, size: 300, cornerRadius: MinidiscCornerRadius.large)
+                    CoverArtCard(id: album.albumId, size: 300, cornerRadius: SoulStreamCornerRadius.large)
 
-                    Spacer(minLength: MinidiscSpacing.xl)
+                    Spacer(minLength: SoulStreamSpacing.xl)
 
-                    VStack(spacing: MinidiscSpacing.xs) {
+                    VStack(spacing: SoulStreamSpacing.xs) {
                         Text(album.title)
                             .font(.system(size: 30, weight: .black, design: .rounded))
                             .kerning(-0.5)
@@ -41,15 +41,15 @@ struct WrappedTopAlbumSlide: View {
                             .foregroundStyle(.white.opacity(0.8))
                             .lineLimit(1)
                     }
-                    .padding(.horizontal, MinidiscSpacing.xl)
+                    .padding(.horizontal, SoulStreamSpacing.xl)
 
-                    Spacer(minLength: MinidiscSpacing.l)
+                    Spacer(minLength: SoulStreamSpacing.l)
 
                     Text(album.playCount.plural("play", "plays"))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, MinidiscSpacing.m)
-                        .padding(.vertical, MinidiscSpacing.s)
+                        .padding(.horizontal, SoulStreamSpacing.m)
+                        .padding(.vertical, SoulStreamSpacing.s)
                         .background(Color.white.opacity(0.2), in: Capsule())
                 } else {
                     Text("No album data yet")

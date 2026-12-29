@@ -1,12 +1,12 @@
 import AppIntents
 
-struct PlayMinidiscMusicIntent: AudioPlaybackIntent {
+struct PlaySoulStreamMusicIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Music"
     static let description = IntentDescription("Play a song, album, artist or playlist from your SoulStream library.")
     static var supportedModes: IntentModes { .background }
-    @Parameter(title: "Music") var music: MinidiscMusicEntity
+    @Parameter(title: "Music") var music: SoulStreamMusicEntity
     @Parameter(title: "Shuffle", default: false) var shuffle: Bool
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     static var parameterSummary: some ParameterSummary {
         Summary("Play \(\.$music)") { \.$shuffle }
@@ -20,12 +20,12 @@ struct PlayMinidiscMusicIntent: AudioPlaybackIntent {
     }
 }
 
-struct PlayMinidiscMoodIntent: AudioPlaybackIntent {
+struct PlaySoulStreamMoodIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play a Mood"
     static let description = IntentDescription("Play an existing Mood playlist from your active server.")
     static var supportedModes: IntentModes { .background }
     @Parameter(title: "Mood") var mood: Mood
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
     static var parameterSummary: some ParameterSummary { Summary("Play \(\.$mood)") }
 
     @MainActor
@@ -36,10 +36,10 @@ struct PlayMinidiscMoodIntent: AudioPlaybackIntent {
     }
 }
 
-struct MinidiscSmartShuffleIntent: AudioPlaybackIntent {
+struct SoulStreamSmartShuffleIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Smart Shuffle"
     static var supportedModes: IntentModes { .background }
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -53,10 +53,10 @@ struct MinidiscSmartShuffleIntent: AudioPlaybackIntent {
     }
 }
 
-struct ResumeMinidiscIntent: AudioPlaybackIntent {
+struct ResumeSoulStreamIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Resume Playback"
     static var supportedModes: IntentModes { .background }
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -70,10 +70,10 @@ struct ResumeMinidiscIntent: AudioPlaybackIntent {
     }
 }
 
-struct PauseMinidiscIntent: AudioPlaybackIntent {
+struct PauseSoulStreamIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Pause Playback"
     static var supportedModes: IntentModes { .background }
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     func perform() async throws -> some IntentResult {
         let container = try await runtime.container()
@@ -83,10 +83,10 @@ struct PauseMinidiscIntent: AudioPlaybackIntent {
     }
 }
 
-struct NextMinidiscTrackIntent: AudioPlaybackIntent {
+struct NextSoulStreamTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Track"
     static var supportedModes: IntentModes { .background }
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     func perform() async throws -> some IntentResult {
         let container = try await runtime.container()
@@ -96,10 +96,10 @@ struct NextMinidiscTrackIntent: AudioPlaybackIntent {
     }
 }
 
-struct PreviousMinidiscTrackIntent: AudioPlaybackIntent {
+struct PreviousSoulStreamTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Previous Track"
     static var supportedModes: IntentModes { .background }
-    @Dependency private var runtime: MinidiscRuntime
+    @Dependency private var runtime: SoulStreamRuntime
 
     func perform() async throws -> some IntentResult {
         let container = try await runtime.container()

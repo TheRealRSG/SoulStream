@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 struct CollaborativeJoinLinkTests {
     @Test func roundTripsSoulStreamJoinURL() throws {
@@ -13,7 +13,7 @@ struct CollaborativeJoinLinkTests {
         #expect(link.url.scheme == "soulstream")
     }
 
-    @Test func acceptsLegacyMinidiscScheme() throws {
+    @Test func acceptsLegacySoulStreamScheme() throws {
         let url = try #require(URL(string: "minidisc://join?session=s1&peer=Car&token=secret&pin=1111"))
         let parsed = try #require(CollaborativeJoinLink.parse(url))
         #expect(parsed.sessionID == "s1")

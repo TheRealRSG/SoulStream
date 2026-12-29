@@ -12,7 +12,7 @@ struct OnboardingWelcomeView: View {
 
     var body: some View {
         ZStack {
-            MinidiscColors.backgroundPrimary.ignoresSafeArea()
+            SoulStreamColors.backgroundPrimary.ignoresSafeArea()
 
             GeometryReader { geometry in
                 ScrollView {
@@ -41,7 +41,7 @@ struct OnboardingWelcomeView: View {
 
     private var welcomeContent: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: MinidiscSpacing.xl)
+            Spacer(minLength: SoulStreamSpacing.xl)
 
             Image("SoulStreamLogo")
                 .resizable()
@@ -52,12 +52,12 @@ struct OnboardingWelcomeView: View {
                 .animation(.spring(duration: 0.6, bounce: 0.4), value: appeared)
                 .accessibilityHidden(true)
 
-            Spacer().frame(height: MinidiscSpacing.xxxxl)
+            Spacer().frame(height: SoulStreamSpacing.xxxxl)
 
-            VStack(spacing: MinidiscSpacing.m) {
+            VStack(spacing: SoulStreamSpacing.m) {
                 Text("Your music.\nYour rules.")
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(MinidiscColors.textPrimary)
+                    .foregroundStyle(SoulStreamColors.textPrimary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(4)
@@ -67,7 +67,7 @@ struct OnboardingWelcomeView: View {
 
                 Text("Listen to your own music, from Files or your server.\nNo subscription required.", tableName: "LocalMusic")
                     .font(.system(.body, design: .rounded))
-                    .foregroundStyle(MinidiscColors.textSecondary)
+                    .foregroundStyle(SoulStreamColors.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(3)
@@ -75,9 +75,9 @@ struct OnboardingWelcomeView: View {
                     .offset(y: appeared ? 0 : 24)
                     .animation(.spring(duration: 0.5, bounce: 0.3).delay(0.1), value: appeared)
             }
-            .padding(.horizontal, MinidiscSpacing.xxxl)
+            .padding(.horizontal, SoulStreamSpacing.xxxl)
 
-            Spacer(minLength: MinidiscSpacing.xl)
+            Spacer(minLength: SoulStreamSpacing.xl)
 
             Button {
                 triggerHaptic()
@@ -89,14 +89,14 @@ struct OnboardingWelcomeView: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
-            .tint(MinidiscColors.accent)
+            .tint(SoulStreamColors.accent)
             .accessibilityIdentifier("onboarding.localFiles")
-            .padding(.horizontal, MinidiscSpacing.xxxl)
-            .padding(.bottom, MinidiscSpacing.m)
+            .padding(.horizontal, SoulStreamSpacing.xxxl)
+            .padding(.bottom, SoulStreamSpacing.m)
 
             getStartedButton
-                .padding(.horizontal, MinidiscSpacing.xxxl)
-                .padding(.bottom, MinidiscSpacing.xxxl)
+                .padding(.horizontal, SoulStreamSpacing.xxxl)
+                .padding(.bottom, SoulStreamSpacing.xxxl)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : 30)
                 .animation(.spring(duration: 0.5, bounce: 0.3).delay(0.2), value: appeared)
@@ -116,7 +116,7 @@ struct OnboardingWelcomeView: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
-        .tint(MinidiscColors.accent)
+        .tint(SoulStreamColors.accent)
         .disabled(viewModel == nil)
         .accessibilityIdentifier("onboarding.connectServer")
     }

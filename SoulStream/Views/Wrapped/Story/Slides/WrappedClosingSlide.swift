@@ -14,7 +14,7 @@ struct WrappedClosingSlide: View {
             VStack(spacing: 0) {
                 Spacer()
 
-                VStack(spacing: MinidiscSpacing.m) {
+                VStack(spacing: SoulStreamSpacing.m) {
                     Image(systemName: "waveform")
                         .font(.system(size: 56, weight: .medium))
                         .foregroundStyle(.white)
@@ -30,19 +30,19 @@ struct WrappedClosingSlide: View {
                         .foregroundStyle(.white.opacity(0.75))
                 }
 
-                Spacer(minLength: MinidiscSpacing.xl)
+                Spacer(minLength: SoulStreamSpacing.xl)
 
-                HStack(spacing: MinidiscSpacing.m) {
+                HStack(spacing: SoulStreamSpacing.m) {
                     statCard(value: data.totalSecondsListened.wrappedCompactLabel(), label: String(localized: "listened"))
                     statCard(value: "\(data.totalTracksPlayed)", label: data.totalTracksPlayed == 1 ? String(localized: "play") : String(localized: "plays"))
                     statCard(value: "\(data.totalUniqueArtists)", label: data.totalUniqueArtists == 1 ? String(localized: "artist") : String(localized: "artists"))
                 }
-                .padding(.horizontal, MinidiscSpacing.xl)
+                .padding(.horizontal, SoulStreamSpacing.xl)
 
-                Spacer(minLength: MinidiscSpacing.l)
+                Spacer(minLength: SoulStreamSpacing.l)
 
                 // Space reserved for the share button overlay rendered by WrappedStoryPlayerView
-                Spacer(minLength: MinidiscSpacing.xxxxl)
+                Spacer(minLength: SoulStreamSpacing.xxxxl)
 
                 Spacer()
             }
@@ -52,7 +52,7 @@ struct WrappedClosingSlide: View {
     }
 
     private func statCard(value: String, label: String) -> some View {
-        VStack(spacing: MinidiscSpacing.xs) {
+        VStack(spacing: SoulStreamSpacing.xs) {
             Text(value)
                 .font(.system(size: 24, weight: .black, design: .rounded))
                 .kerning(-0.5)
@@ -64,7 +64,7 @@ struct WrappedClosingSlide: View {
                 .foregroundStyle(.white.opacity(0.7))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, MinidiscSpacing.m)
-        .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
+        .padding(.vertical, SoulStreamSpacing.m)
+        .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
     }
 }

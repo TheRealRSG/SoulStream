@@ -14,7 +14,7 @@ private struct QueueRow: View {
 
     @Environment(\.appContainer) private var container
     @Environment(PlaylistAddition.self) private var playlistAddition
-    @Environment(\.minidiscPlayingAccent) private var playingAccent
+    @Environment(\.soulStreamPlayingAccent) private var playingAccent
     @Query private var favoriteMatches: [FavoriteRecord]
 
     init(song: DisplayableSong, isCurrent: Bool, onRemove: (() -> Void)? = nil,
@@ -53,24 +53,24 @@ private struct QueueRow: View {
                     .accessibilityIdentifier("queue.reorder.\(song.id)")
             }
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .modifier(SongQuickActions(song: song, onAddToPlaylist: playlistAddition.present, onRemove: onRemove))
     }
 
     private var titleAndArtwork: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             CoverArtView(id: song.coverArtId ?? song.id, size: 88, loadingEnabled: loadArtwork)
                 .frame(width: 44, height: 44)
-                .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.xs)
+                .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.xs)
 
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 Text(song.title)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(isCurrent ? playingAccent : contentColor)
                     .lineLimit(1)
                 if let artist = song.artist {
                     Text(artist)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(secondaryContentColor)
                         .lineLimit(1)
                 }

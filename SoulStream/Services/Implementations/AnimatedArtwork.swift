@@ -115,7 +115,7 @@ actor AnimatedArtwork {
 
         func render() async throws -> VideoFile {
             let file = VideoFile(url: FileManager.default.temporaryDirectory
-                .appendingPathComponent("minidisc-artwork-\(UUID().uuidString).mp4"))
+                .appendingPathComponent("soulstream-artwork-\(UUID().uuidString).mp4"))
             let writer = try AVAssetWriter(outputURL: file.url, fileType: .mp4)
             let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
                 AVVideoCodecKey: AVVideoCodecType.h264,

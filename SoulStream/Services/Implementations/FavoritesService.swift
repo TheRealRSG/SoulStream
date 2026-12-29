@@ -44,7 +44,7 @@ actor FavoritesService: FavoritesServiceProtocol, StarredBrowsing {
     }
 
     private func change(itemType: FavoriteType, itemId: String, isFavorite: Bool) async throws {
-        guard let serverID = await server.state.activeServer?.id else { throw MinidiscError.serverNotConfigured }
+        guard let serverID = await server.state.activeServer?.id else { throw SoulStreamError.serverNotConfigured }
         let id = ServerItemIdentity.key(serverID: serverID, type: itemType.rawValue, itemID: itemId)
         let record = try context.fetch(FetchDescriptor<FavoriteRecord>(predicate: #Predicate { $0.id == id })).first
         if isFavorite, record == nil {
@@ -61,7 +61,7 @@ actor FavoritesService: FavoritesServiceProtocol, StarredBrowsing {
         try save()
         revision &+= 1
         await MainActor.run {
-            NotificationCenter.default.post(name: .minidiscFavoritesChanged, object: nil)
+            NotificationCenter.default.post(name: .soulStreamFavoritesChanged, object: nil)
             postOfflineLibraryChanged()
         }
         guard await server.state.isOnline,
@@ -79,7 +79,7 @@ actor FavoritesService: FavoritesServiceProtocol, StarredBrowsing {
     }
 
     func getStarred2() async throws -> Starred2 {
-        guard let serverID = await server.state.activeServer?.id else { throw MinidiscError.serverNotConfigured }
+        guard let serverID = await server.state.activeServer?.id else { throw SoulStreamError.serverNotConfigured }
         if await !server.state.isOnline { return try await cachedFavorites(serverID: serverID) }
         do { return try await refreshedFavorites(for: server.activeConnection()) }
         catch {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 private final class SettingsKeychain: KeychainServiceProtocol {

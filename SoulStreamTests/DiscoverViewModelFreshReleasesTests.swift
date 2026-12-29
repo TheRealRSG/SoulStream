@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 private struct DVMockProvider: RecommendationProvider {
     let releases: [AlbumRecommendation]

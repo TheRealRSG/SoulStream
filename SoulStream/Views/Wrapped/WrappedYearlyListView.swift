@@ -31,17 +31,17 @@ struct WrappedYearlyListView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.l) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
                 if isLoading && container?.serverState.isOnline != false {
                     ProgressView()
                         .frame(maxWidth: .infinity)
-                        .padding(.top, MinidiscSpacing.xxxxl)
+                        .padding(.top, SoulStreamSpacing.xxxxl)
                 } else if playlists.isEmpty && hasCurrentYearPlaylist {
                     emptyState
                 } else {
                     LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 140, maximum: 200), spacing: MinidiscSpacing.s)],
-                        spacing: MinidiscSpacing.s
+                        columns: [GridItem(.adaptive(minimum: 140, maximum: 200), spacing: SoulStreamSpacing.s)],
+                        spacing: SoulStreamSpacing.s
                     ) {
                         if !hasCurrentYearPlaylist {
                             WrappedRecapMonthCard(period: .year(currentYear))
@@ -59,16 +59,16 @@ struct WrappedYearlyListView: View {
                     NavigationLink {
                         WrappedView()
                     } label: {
-                        HStack(spacing: MinidiscSpacing.s) {
+                        HStack(spacing: SoulStreamSpacing.s) {
                             Image(systemName: "chart.bar.fill")
                                 .font(.title2)
-                                .foregroundStyle(Color.minidiscAccent)
+                                .foregroundStyle(Color.soulStreamAccent)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("View Listening Stats")
-                                    .font(.minidiscCellTitle)
+                                    .font(.soulStreamCellTitle)
                                     .foregroundStyle(.primary)
                                 Text("Monthly and annual breakdowns")
-                                    .font(.minidiscCaption)
+                                    .font(.soulStreamCaption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
@@ -76,16 +76,16 @@ struct WrappedYearlyListView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        .padding(MinidiscSpacing.m)
-                        .background(Color.minidiscAccent.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                        .padding(SoulStreamSpacing.m)
+                        .background(Color.soulStreamAccent.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Wrapped")
         .task(id: container?.serverState.accessSnapshot) {
             guard let container,
@@ -100,18 +100,18 @@ struct WrappedYearlyListView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: MinidiscSpacing.s) {
+        VStack(spacing: SoulStreamSpacing.s) {
             Image(systemName: "waveform")
                 .font(.largeTitle)
-                .foregroundStyle(Color.minidiscAccent.opacity(0.5))
+                .foregroundStyle(Color.soulStreamAccent.opacity(0.5))
             Text("No Wrapped playlists yet.")
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
             Text("Your Wrapped \(currentYear) will be available on December 28.")
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, MinidiscSpacing.xxxxl)
+        .padding(.top, SoulStreamSpacing.xxxxl)
     }
 }

@@ -45,24 +45,24 @@ struct AurralPlaylistDiscoveryView: View {
         if let categories = discovery.editorial?.browse, !categories.isEmpty {
             let title = LocalizedStringResource("Browse", table: "Aurral")
             let previewLimit = 12
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-                MinidiscCarouselHeaderLink(title, itemCount: categories.count, visibleLimit: previewLimit) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+                SoulStreamCarouselHeaderLink(title, itemCount: categories.count, visibleLimit: previewLimit) {
                     AurralCatalogGrid(items: categories, width: cardWidth) { categoryCard($0, asRow: false) }
                         .navigationTitle(Text(title))
                         .navigationBarTitleDisplayModeInline()
                 }
-                MinidiscPagedRows(items: Array(categories.prefix(previewLimit))) { categoryCard($0, asRow: true) }
+                SoulStreamPagedRows(items: Array(categories.prefix(previewLimit))) { categoryCard($0, asRow: true) }
             }
             .buttonStyle(.plain)
         }
         if discovery.isLoading {
             ProgressView().frame(maxWidth: .infinity)
         } else if let error = discovery.error {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 Text(verbatim: error).foregroundStyle(.secondary)
                 Button("Retry") { Task { await discovery.load(using: client) } }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 
@@ -70,14 +70,14 @@ struct AurralPlaylistDiscoveryView: View {
     private func shelf<Item: Identifiable, Card: View>(_ title: LocalizedStringResource, items: [Item],
                                                         @ViewBuilder card: @escaping (Item) -> Card) -> some View {
         if !items.isEmpty {
-            MinidiscShelf {
-                MinidiscCarouselHeaderLink(title, itemCount: items.count) {
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink(title, itemCount: items.count) {
                     AurralCatalogGrid(items: items, width: cardWidth, card: card)
                         .navigationTitle(Text(title))
                         .navigationBarTitleDisplayModeInline()
                 }
             } content: {
-                ForEach(items.prefix(MinidiscCarouselMetrics.previewLimit)) { item in
+                ForEach(items.prefix(SoulStreamCarouselMetrics.previewLimit)) { item in
                     card(item).frame(width: cardWidth, alignment: .leading)
                 }
             }
@@ -93,7 +93,7 @@ struct AurralPlaylistDiscoveryView: View {
         } label: {
             let cover = AurralCatalogArtwork(source: category.playlists.first?.artworkUrl, symbol: "square.grid.2x2", client: client)
             if asRow {
-                MinidiscShelfRowLabel(title: category.name, subtitle: nil) { cover }
+                SoulStreamShelfRowLabel(title: category.name, subtitle: nil) { cover }
             } else {
                 AurralCatalogCell(grid: true, name: category.name, detail: nil) { cover }
             }

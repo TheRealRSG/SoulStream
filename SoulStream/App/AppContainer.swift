@@ -68,7 +68,7 @@ final class AppContainer {
         userDefaults: UserDefaults = .standard
     ) throws {
         let localStore = LocalMusicStore(directory: inMemory
-            ? URL.temporaryDirectory.appendingPathComponent("minidisc-local-\(UUID())")
+            ? URL.temporaryDirectory.appendingPathComponent("soulstream-local-\(UUID())")
             : URL.applicationSupportDirectory.appendingPathComponent("minidisc-local-music"))
         localMusic = LocalMusicLibrary(store: localStore)
         serverState = ServerState(defaults: userDefaults)
@@ -83,7 +83,7 @@ final class AppContainer {
         lyricsSettings = LyricsSettings(defaults: userDefaults)
         self.playbackDiagnostics = playbackDiagnostics
         networkMonitor = NetworkMonitor(playbackDiagnostics: playbackDiagnostics)
-        modelContainer = try ModelContainer.minidisc(inMemory: inMemory)
+        modelContainer = try ModelContainer.soulstream(inMemory: inMemory)
         let libraryIndexContainer = try ModelContainer.libraryIndex(inMemory: inMemory)
         let indexStore = LibraryIndexStore(modelContainer: libraryIndexContainer)
         libraryIndexStore = indexStore
@@ -97,7 +97,7 @@ final class AppContainer {
         collaborativeSession = CollaborativeSessionService(defaults: userDefaults)
 
         let favoritesStore = OfflineFavoritesStore(directory: inMemory
-            ? URL.temporaryDirectory.appendingPathComponent("minidisc-favorites-\(UUID())")
+            ? URL.temporaryDirectory.appendingPathComponent("soulstream-favorites-\(UUID())")
             : URL.applicationSupportDirectory.appendingPathComponent("minidisc-offline-favorites"))
         offlineFavoritesStore = favoritesStore
         let cache = AudioStreamCache(modelContainer: modelContainer, maxBytes: cacheSettings.capacityBytes, offlineFavorites: favoritesStore)
@@ -216,7 +216,7 @@ final class AppContainer {
         lastFMService = lastFM
 
         // Allows selecting AVPlayer for playback diagnostics.
-        let audioEngine: AudioEngine = ProcessInfo.processInfo.environment["MINIDISC_AUDIO_ENGINE"] == "avplayer"
+        let audioEngine: AudioEngine = ProcessInfo.processInfo.environment["SOULSTREAM_AUDIO_ENGINE"] == "avplayer"
             ? AVPlayerEngine(diagnostics: playbackDiagnostics)
             : AudioStreamingEngine(diagnostics: playbackDiagnostics)
         let player = PlayerService(
@@ -308,7 +308,7 @@ final class AppContainer {
         networkMonitor.stop()
     }
 
-    /// Awaited by MinidiscApp's `.task` before the UI appears, ensuring
+    /// Awaited by SoulStreamApp's `.task` before the UI appears, ensuring
     /// PlayerService→NowPlayingService wiring is complete before any user
     /// interaction is possible.
     func setup() async {
@@ -371,7 +371,7 @@ extension ModelContainer {
     /// Creates the SoulStream ModelContainer.
     /// - Parameter inMemory: Pass `true` in tests — Swift Testing parallelises tests,
     ///   so each test must create its own in-memory container (never shared).
-    static func minidisc(inMemory: Bool = false) throws -> ModelContainer {
+    static func soulstream(inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema([
             ServerConfig.self,
             CachedTrack.self,

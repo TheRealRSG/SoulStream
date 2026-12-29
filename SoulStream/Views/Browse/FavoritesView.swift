@@ -21,7 +21,7 @@ struct FavoritesView: View {
                 LoadingStateView()
             }
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Favorites")
         .toolbarTitleDisplayMode(.inline)
         .task(id: Request(access: container?.serverState.accessSnapshot, revision: revision)) {
@@ -29,7 +29,7 @@ struct FavoritesView: View {
             if viewModel == nil { viewModel = FavoritesViewModel(libraryService: svc) }
             if container?.serverState.isOnline == true { await viewModel?.load() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscFavoritesChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamFavoritesChanged)) { _ in
             revision += 1
         }
     }
@@ -84,7 +84,7 @@ struct FavoritesView: View {
     private func songsSection(_ songs: [DisplayableSong]) -> some View {
         if !songs.isEmpty {
             Section {
-                HStack(spacing: MinidiscSpacing.m) {
+                HStack(spacing: SoulStreamSpacing.m) {
                     Button {
                         HapticFeedback.medium.trigger()
                         Task {
@@ -93,7 +93,7 @@ struct FavoritesView: View {
                     } label: {
                         Label("Play", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, MinidiscSpacing.s)
+                            .padding(.vertical, SoulStreamSpacing.s)
                     }
 
                     Button {
@@ -108,11 +108,11 @@ struct FavoritesView: View {
                     } label: {
                         Label("Shuffle", systemImage: "shuffle")
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, MinidiscSpacing.s)
+                            .padding(.vertical, SoulStreamSpacing.s)
                     }
                 }
                 .buttonStyle(.bordered)
-                .tint(.minidiscAccent)
+                .tint(.soulStreamAccent)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
                 .padding(.vertical, 4)

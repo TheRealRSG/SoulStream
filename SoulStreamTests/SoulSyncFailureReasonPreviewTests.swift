@@ -1,5 +1,5 @@
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 struct SoulSyncFailureReasonPreviewTests {
     @Test func leavesShortReasonsUnchanged() {

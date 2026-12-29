@@ -70,10 +70,10 @@ struct SoulSyncSettingsView: View {
     private var aboutSection: some View {
         Section {
             Text("SoulSync searches external catalogs and downloads requested music into your library. Connect it to request tracks from SoulStream.")
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
             Link("Learn about SoulSync →", destination: URL(string: "https://github.com/Nezreka/SoulSync")!)
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
         }
     }
 
@@ -120,7 +120,7 @@ struct SoulSyncSettingsView: View {
                 switch signInResult {
                 case .success:
                     Label("Signed in.", systemImage: "checkmark.circle")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.green)
                 case .failure(let message):
                     SoulSyncExpandableMessage(text: message)
@@ -185,7 +185,7 @@ struct SoulSyncSettingsView: View {
                 switch testResult {
                 case .success:
                     Label("Connected.", systemImage: "checkmark.circle")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.green)
                 case .failure(let message):
                     SoulSyncExpandableMessage(text: message)

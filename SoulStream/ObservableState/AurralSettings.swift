@@ -61,8 +61,8 @@ final class AurralSettings {
         let apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !apiKey.isEmpty else { throw URLError(.userAuthenticationRequired) }
         for (name, value) in headers {
-            guard HeaderValidator.isValidName(name) else { throw MinidiscError.invalidHeaderName(key: name) }
-            guard HeaderValidator.isValidValue(value) else { throw MinidiscError.invalidHeaderValue(key: name) }
+            guard HeaderValidator.isValidName(name) else { throw SoulStreamError.invalidHeaderName(key: name) }
+            guard HeaderValidator.isValidValue(value) else { throw SoulStreamError.invalidHeaderValue(key: name) }
         }
         let client = AurralClient(baseURL: address, credential: .apiKey(apiKey), headers: headers)
         _ = try await client.user()

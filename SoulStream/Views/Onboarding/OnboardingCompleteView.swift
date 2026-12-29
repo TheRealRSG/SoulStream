@@ -8,24 +8,24 @@ struct OnboardingCompleteView: View {
 
     var body: some View {
         ZStack {
-            MinidiscColors.backgroundPrimary.ignoresSafeArea()
+            SoulStreamColors.backgroundPrimary.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer()
 
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 80))
-                    .foregroundStyle(MinidiscColors.accent)
+                    .foregroundStyle(SoulStreamColors.accent)
                     .scaleEffect(appeared ? 1 : 0.3)
                     .opacity(appeared ? 1 : 0)
                     .animation(.spring(duration: 0.6, bounce: 0.4), value: appeared)
 
-                Spacer().frame(height: MinidiscSpacing.xxxxl)
+                Spacer().frame(height: SoulStreamSpacing.xxxxl)
 
-                VStack(spacing: MinidiscSpacing.m) {
+                VStack(spacing: SoulStreamSpacing.m) {
                     Text("You're all set.")
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .foregroundStyle(MinidiscColors.textPrimary)
+                        .foregroundStyle(SoulStreamColors.textPrimary)
                         .multilineTextAlignment(.center)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 24)
@@ -33,7 +33,7 @@ struct OnboardingCompleteView: View {
 
                     Text("Your library is waiting.\nTime to press play.")
                         .font(.system(.body, design: .rounded))
-                        .foregroundStyle(MinidiscColors.textSecondary)
+                        .foregroundStyle(SoulStreamColors.textSecondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .opacity(appeared ? 1 : 0)
@@ -42,13 +42,13 @@ struct OnboardingCompleteView: View {
 
                     Text("You can adjust everything anytime in Settings.")
                         .font(.system(.footnote, design: .rounded))
-                        .foregroundStyle(MinidiscColors.textTertiary)
+                        .foregroundStyle(SoulStreamColors.textTertiary)
                         .multilineTextAlignment(.center)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 24)
                         .animation(.spring(duration: 0.5, bounce: 0.3).delay(0.4), value: appeared)
                 }
-                .padding(.horizontal, MinidiscSpacing.xxxl)
+                .padding(.horizontal, SoulStreamSpacing.xxxl)
 
                 Spacer()
 
@@ -61,9 +61,9 @@ struct OnboardingCompleteView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .tint(MinidiscColors.accent)
-                .padding(.horizontal, MinidiscSpacing.xxxl)
-                .padding(.bottom, MinidiscSpacing.xxxl)
+                .tint(SoulStreamColors.accent)
+                .padding(.horizontal, SoulStreamSpacing.xxxl)
+                .padding(.bottom, SoulStreamSpacing.xxxl)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : 30)
                 .animation(.spring(duration: 0.5, bounce: 0.3).delay(0.5), value: appeared)

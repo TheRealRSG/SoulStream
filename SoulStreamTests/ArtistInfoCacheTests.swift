@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("LibraryService artist info cache")
 @MainActor
@@ -99,7 +99,7 @@ struct ArtistInfoCacheTests {
             server.connection = first
             let firstTransport = ArtistInfoTransport(label: "A", holdFirstRequest: holdFirstRequest)
             let secondTransport = ArtistInfoTransport(label: "B")
-            let models = try ModelContainer.minidisc(inMemory: true)
+            let models = try ModelContainer.soulstream(inMemory: true)
             let index = LibraryIndexStore(modelContainer: try ModelContainer.libraryIndex(inMemory: true))
             let source = SwiftSonicLibrarySource(serverService: server)
             let catalog = LibraryCatalog(source: source, store: index,

@@ -93,7 +93,7 @@ nonisolated final class AVPlayerEngine: AudioEngine, @unchecked Sendable {
     private var overlapStartedAt: Date?
     private var overlapAwaitingStandbyPlayback = false
     private var isOverlapping = false
-    private let rampQueue = DispatchQueue(label: "minidisc.engine.crossfade")
+    private let rampQueue = DispatchQueue(label: "soulstream.engine.crossfade")
     private var overlapBoundaryToken: Any?
     private var overlapBoundaryOwner: AVPlayer?
     /// Authoritative track length from the library metadata. AVPlayer's own `item.duration` is an

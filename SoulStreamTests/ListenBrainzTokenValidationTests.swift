@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 private struct TokenMockTransport: ListenBrainzTransport {
     let handler: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)

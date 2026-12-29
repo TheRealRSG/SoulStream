@@ -8,10 +8,10 @@ struct HomeFavoriteSongsSection: View {
 
     var body: some View {
         if !songs.isEmpty {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 NavigationLink(value: HomeDestination.libraryFavorites) {
                     HStack {
-                        Text("Your Favorite Songs").font(.minidiscShelfTitle)
+                        Text("Your Favorite Songs").font(.soulStreamShelfTitle)
                         Spacer()
                         Image(systemName: "chevron.right").font(.headline).foregroundStyle(.secondary)
                     }
@@ -30,7 +30,7 @@ struct HomeFavoriteSongsSection: View {
                     })
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
             .accessibilityIdentifier("home.favoriteSongs")
         }
     }
@@ -43,12 +43,12 @@ struct HomeAlbumSection: View {
 
     var body: some View {
         if !albums.isEmpty {
-            MinidiscShelf {
-                MinidiscCarouselHeaderLink(title, itemCount: albums.count) {
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink(title, itemCount: albums.count) {
                     AlbumCarouselCollectionView(title, albums: albums)
                 }
             } content: {
-                ForEach(Array(albums.prefix(MinidiscCarouselMetrics.previewLimit))) { album in
+                ForEach(Array(albums.prefix(SoulStreamCarouselMetrics.previewLimit))) { album in
                     AlbumShelfCard(album: album)
                 }
             }

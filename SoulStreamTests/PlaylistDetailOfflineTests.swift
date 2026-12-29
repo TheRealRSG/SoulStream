@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftData
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 private final class PDLibraryStub: PlaylistBrowsing {
@@ -330,7 +330,7 @@ struct PlaylistMutationSafetyTests {
 @Suite @MainActor
 struct PlaylistPersistenceIntegrationTests {
     @Test func mutationsReconcileDownloadedMembershipWithoutWarmingAServiceCache() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let index = LibraryIndexStore(modelContainer: try ModelContainer.libraryIndex(inMemory: true))
         let server = ServerService(state: ServerState(), keychain: MockKeychain(), modelContainer: models, audioStreamCache: MockAudioStreamCache())
         try await server.addServer(displayName: "Test", baseURL: "https://example.invalid", username: "u", password: "p", customHeaders: [:])

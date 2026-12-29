@@ -1,6 +1,6 @@
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Album recommendations")
 struct AlbumRecommendationTests {

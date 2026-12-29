@@ -19,9 +19,9 @@ struct HomeView: View {
                     MusicLibraryEmptyView()
                 } else {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: MinidiscSpacing.xxl) { LocalMusicHomeSections() }
-                            .padding(.top, MinidiscSpacing.m)
-                            .padding(.bottom, MinidiscSpacing.xl)
+                        VStack(alignment: .leading, spacing: SoulStreamSpacing.xxl) { LocalMusicHomeSections() }
+                            .padding(.top, SoulStreamSpacing.m)
+                            .padding(.bottom, SoulStreamSpacing.xl)
                     }
                     .refreshable { await container?.localMusic.refresh() }
                 }
@@ -45,7 +45,7 @@ struct HomeView: View {
             }
             await viewModel?.load(isOnline: isOnline)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscPlaylistsChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistsChanged)) { _ in
             Task { await viewModel?.load(isOnline: isOnline, preserveLayout: true) }
         }
     }
@@ -60,7 +60,7 @@ struct HomeView: View {
         }
         if !vm.isLoading, vm.isEmpty, !isOnline {
             ScrollView {
-                VStack(alignment: .leading, spacing: MinidiscSpacing.xxl) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.xxl) {
                     OfflineHomeInfo()
                     HomeFavoriteSongsSection(songs: favorites.songs)
                     HomeAlbumSection(title: "Albums", albums: (container?.offlineLibrary.snapshot.albums ?? []) + (container?.localMusic.catalog.albums ?? []), identifier: "home.offlineAlbums")
@@ -82,7 +82,7 @@ struct HomeView: View {
         } else {
             ScrollView {
                 // A stable VStack height avoids lazy-height estimates leaving the refresh inset open.
-                VStack(alignment: .leading, spacing: MinidiscSpacing.xxl) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.xxl) {
                     if !isOnline {
                         OfflineHomeInfo()
                     } else if vm.hasPartialFailure {
@@ -93,14 +93,14 @@ struct HomeView: View {
                             Button("Retry") { Task { await vm.load(isOnline: isOnline, preserveLayout: true) } }
                                 .frame(minHeight: 44)
                         }
-                        .padding(.horizontal, MinidiscSpacing.l)
+                        .padding(.horizontal, SoulStreamSpacing.l)
                     }
                     if isOnline, picks.isEmpty, vm.pendingSections.contains(.playlists) {
                         HomeShelfPlaceholder(title: "Your Playlists", side: 250)
                     }
                     if !picks.isEmpty {
-                        MinidiscShelf {
-                            MinidiscCarouselHeaderLink(
+                        SoulStreamShelf {
+                            SoulStreamCarouselHeaderLink(
                                 "Your Playlists",
                                 itemCount: picks.count
                             ) {
@@ -110,7 +110,7 @@ struct HomeView: View {
                                 )
                             }
                         } content: {
-                            ForEach(Array(picks.prefix(MinidiscCarouselMetrics.previewLimit))) { playlist in
+                            ForEach(Array(picks.prefix(SoulStreamCarouselMetrics.previewLimit))) { playlist in
                                 TopPickCard(playlist: playlist, namespace: homeZoomNamespace)
                             }
                         }
@@ -130,8 +130,8 @@ struct HomeView: View {
                     }
                     HomeAlbumSection(title: "Recently Added", albums: AlbumSort.recentlyAdded.sorted((container?.visibleAlbums(vm.otherAdditions) ?? []) + (container?.localMusic.catalog.albums ?? [])), identifier: "home.recentlyAdded")
                     ForEach(genres) { shelf in
-                        MinidiscShelf {
-                            MinidiscCarouselHeaderLink(
+                        SoulStreamShelf {
+                            SoulStreamCarouselHeaderLink(
                                 verbatim: shelf.name,
                                 itemCount: shelf.albums.count
                             ) {
@@ -141,16 +141,16 @@ struct HomeView: View {
                                 )
                             }
                         } content: {
-                            ForEach(Array(shelf.albums.prefix(MinidiscCarouselMetrics.previewLimit))) { album in
+                            ForEach(Array(shelf.albums.prefix(SoulStreamCarouselMetrics.previewLimit))) { album in
                                 AlbumShelfCard(album: album)
                             }
                         }
                     }
                 }
-                .padding(.top, MinidiscSpacing.m)
-                .padding(.bottom, MinidiscSpacing.xl)
+                .padding(.top, SoulStreamSpacing.m)
+                .padding(.bottom, SoulStreamSpacing.xl)
             }
-            .minidiscSongSwipeContainer()
+            .soulStreamSongSwipeContainer()
             .refreshable {
                 await vm.load(isOnline: isOnline, preserveLayout: true)
                 await container?.localMusic.refresh()
@@ -218,7 +218,7 @@ private struct TopPickCard: View {
 
     var body: some View {
         NavigationLink(value: HomeDestination.playlist(playlist)) {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 PlaylistCoverThumbnail(
                     playlistId: playlist.id,
                     serverId: nil,
@@ -226,7 +226,7 @@ private struct TopPickCard: View {
                     title: playlist.name,
                     size: side
                 )
-                .minidiscMatchedTransitionSource(id: playlist.id, in: namespace)
+                .soulStreamMatchedTransitionSource(id: playlist.id, in: namespace)
                 CoverCardMetadata(
                     title: playlist.name,
                     subtitle: playlist.changed.map { String(localized: "Updated \($0.formatted(.relative(presentation: .named)))") },
@@ -244,7 +244,7 @@ private struct OfflineHomeInfo: View {
     @Environment(\.appContainer) private var container
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             OfflineHomeCard(
                 isManual: container?.serverState.isOfflineModeEnabled == true,
                 songCount: container?.offlineLibrary.snapshot.songs.count ?? 0,
@@ -255,9 +255,9 @@ private struct OfflineHomeInfo: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, MinidiscSpacing.m)
+                .padding(.horizontal, SoulStreamSpacing.m)
         }
-        .padding(.horizontal, MinidiscSpacing.l)
+        .padding(.horizontal, SoulStreamSpacing.l)
     }
 }
 
@@ -265,12 +265,12 @@ private struct HomeShelfPlaceholder: View {
     let title: LocalizedStringResource
     let side: CGFloat
     var body: some View {
-        MinidiscShelf {
-            MinidiscCarouselHeader(title, showsChevron: false)
+        SoulStreamShelf {
+            SoulStreamCarouselHeader(title, showsChevron: false)
         } content: {
             ForEach(0..<3) { _ in
-                VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-                    RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+                    RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                         .fill(.quaternary).frame(width: side, height: side)
                     Text("Loading…").font(.subheadline)
                     Text("Loading…").font(.caption)

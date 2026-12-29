@@ -77,8 +77,8 @@ struct LocalMusicFoldersView: View {
             }
         }
         .scrollContentBackground(isOnboarding ? .hidden : .visible)
-        .background(isOnboarding ? MinidiscColors.backgroundPrimary : Color(uiColor: .systemGroupedBackground))
-        .tint(isOnboarding ? MinidiscColors.accent : .minidiscAccent)
+        .background(isOnboarding ? SoulStreamColors.backgroundPrimary : Color(uiColor: .systemGroupedBackground))
+        .tint(isOnboarding ? SoulStreamColors.accent : .soulStreamAccent)
         .navigationTitle(Text("Music Folders", tableName: "LocalMusic"))
         .modifier(LocalMusicFolderPicker(isPresented: $choosingFolder))
     }

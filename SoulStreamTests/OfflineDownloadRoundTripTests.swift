@@ -2,14 +2,14 @@ import Testing
 import Foundation
 import SwiftData
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Offline downloads — real localPlaylistData round-trip")
 @MainActor
 struct OfflineDownloadRoundTripTests {
 
     private func makeService() throws -> (service: DownloadService, container: ModelContainer, serverId: UUID) {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let service = DownloadService(
             serverService: MockServerService(),
             modelContainer: container,

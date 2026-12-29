@@ -86,10 +86,10 @@ struct LocalMusicHomeSections: View {
     var body: some View {
         if let catalog = container?.localMusic.catalog, !catalog.songs.isEmpty {
             HomeAlbumSection(title: "Recently Added", albums: AlbumSort.recentlyAdded.sorted(catalog.albums), identifier: "home.localAlbums")
-            MinidiscShelf {
-                MinidiscCarouselHeaderLink("Artists", itemCount: catalog.artists.count) { ArtistListView() }
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink("Artists", itemCount: catalog.artists.count) { ArtistListView() }
             } content: {
-                ForEach(Array(catalog.artists.prefix(MinidiscCarouselMetrics.previewLimit))) { artist in
+                ForEach(Array(catalog.artists.prefix(SoulStreamCarouselMetrics.previewLimit))) { artist in
                     MusicArtistLink(artist: artist) { ArtistGridCard(artist: artist).frame(width: 160) }
                         .buttonStyle(.plain)
                 }

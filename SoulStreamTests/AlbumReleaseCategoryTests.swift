@@ -1,6 +1,6 @@
 import Testing
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 struct AlbumReleaseCategoryTests {
     @Test("OpenSubsonic singles and EPs use the dedicated artist shelf", arguments: [
@@ -10,7 +10,7 @@ struct AlbumReleaseCategoryTests {
         ["Album", "Single"]
     ])
     func singlesAndEPs(releaseTypes: [String]) {
-        #expect(album(releaseTypes: releaseTypes).minidiscReleaseCategory == .singleOrEP)
+        #expect(album(releaseTypes: releaseTypes).soulStreamReleaseCategory == .singleOrEP)
     }
 
     @Test("Albums and missing release metadata stay in the album shelf", arguments: [
@@ -20,7 +20,7 @@ struct AlbumReleaseCategoryTests {
         ["Live"]
     ] as [[String]?])
     func albums(releaseTypes: [String]?) {
-        #expect(album(releaseTypes: releaseTypes).minidiscReleaseCategory == .album)
+        #expect(album(releaseTypes: releaseTypes).soulStreamReleaseCategory == .album)
     }
 
     private func album(releaseTypes: [String]?) -> AlbumID3 {

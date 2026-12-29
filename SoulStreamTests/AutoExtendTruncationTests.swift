@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Auto-extend — queue truncation on disable")
 struct AutoExtendTruncationTests {

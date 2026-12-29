@@ -3,23 +3,23 @@ import SwiftUI
 
 extension Font {
 
-    static let minidiscPlayerTitle = Font.system(.title, design: .rounded, weight: .bold)
+    static let soulStreamPlayerTitle = Font.system(.title, design: .rounded, weight: .bold)
 
-    static let minidiscDetailTitle = Font.system(.title2, design: .rounded, weight: .semibold)
+    static let soulStreamDetailTitle = Font.system(.title2, design: .rounded, weight: .semibold)
 
-    static let minidiscSectionTitle = Font.system(.headline, design: .rounded, weight: .semibold)
+    static let soulStreamSectionTitle = Font.system(.headline, design: .rounded, weight: .semibold)
 
-    static let minidiscShelfTitle = Font.system(.title2, design: .rounded, weight: .bold)
+    static let soulStreamShelfTitle = Font.system(.title2, design: .rounded, weight: .bold)
 
-    static let minidiscBody = Font.system(.body, design: .default, weight: .regular)
+    static let soulStreamBody = Font.system(.body, design: .default, weight: .regular)
 
-    static let minidiscCellTitle = Font.system(.callout, design: .default, weight: .semibold)
+    static let soulStreamCellTitle = Font.system(.callout, design: .default, weight: .semibold)
 
-    static let minidiscCellSubtitle = Font.system(.subheadline, design: .default, weight: .regular)
+    static let soulStreamCellSubtitle = Font.system(.subheadline, design: .default, weight: .regular)
 
-    static let minidiscCaption = Font.system(.caption, design: .default, weight: .regular)
+    static let soulStreamCaption = Font.system(.caption, design: .default, weight: .regular)
 
-    static let minidiscCaption2 = Font.system(.caption2, design: .default, weight: .regular)
+    static let soulStreamCaption2 = Font.system(.caption2, design: .default, weight: .regular)
 
-    static let minidiscLyricsLine = Font.system(.title, design: .rounded, weight: .semibold)
+    static let soulStreamLyricsLine = Font.system(.title, design: .rounded, weight: .semibold)
 }

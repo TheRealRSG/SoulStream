@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated final class SyncEventRecorder: @unchecked Sendable {
     private let events = Mutex<[String]>([])

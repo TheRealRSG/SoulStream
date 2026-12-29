@@ -45,7 +45,7 @@ struct AllFreshReleasesView: View {
                                 release: release,
                                 providers: container?.externalProvidersStore.load() ?? []
                             )
-                            .minidiscZoomTransition(
+                            .soulStreamZoomTransition(
                                 sourceID: release.id ?? "\(release.artistName)-\(release.title)",
                                 in: releaseZoomNamespace
                             )
@@ -76,7 +76,7 @@ struct AllFreshReleasesView: View {
         }()
 
         var body: some View {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 Color.clear
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
@@ -84,21 +84,21 @@ struct AllFreshReleasesView: View {
                             Color.secondary.opacity(0.2)
                         }
                     }
-                    .minidiscCoverStyle()
+                    .soulStreamCoverStyle()
                     .frame(width: 52, height: 52)
-                    .minidiscMatchedTransitionSource(id: zoomSourceId, in: zoomNamespace)
+                    .soulStreamMatchedTransitionSource(id: zoomSourceId, in: zoomNamespace)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(release.title)
-                        .font(.minidiscCellTitle)
+                        .font(.soulStreamCellTitle)
                         .lineLimit(1)
                     Text(release.artistName)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     if let date = release.releaseDate {
                         Text(Self.relativeFormatter.localizedString(for: date, relativeTo: Date()))
-                            .font(.minidiscCaption2)
+                            .font(.soulStreamCaption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }

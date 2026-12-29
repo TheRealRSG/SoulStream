@@ -13,7 +13,7 @@ struct WrappedIntroSlide: View {
             VStack(spacing: 0) {
                 Spacer()
 
-                VStack(spacing: MinidiscSpacing.xs) {
+                VStack(spacing: SoulStreamSpacing.xs) {
                     Text("YOUR")
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
                         .tracking(4)
@@ -38,9 +38,9 @@ struct WrappedIntroSlide: View {
                 Text("Your year in music.")
                     .font(.system(size: 18, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.75))
-                    .padding(.bottom, MinidiscSpacing.xxxxl)
+                    .padding(.bottom, SoulStreamSpacing.xxxxl)
             }
-            .padding(.horizontal, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.xl)
             .wrappedSlideEntrance()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

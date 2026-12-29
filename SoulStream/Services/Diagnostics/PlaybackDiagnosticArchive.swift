@@ -12,7 +12,7 @@ nonisolated final class PlaybackDiagnosticArchive: @unchecked Sendable {
     static let maximumFileBytes = 2 * 1_024 * 1_024
     private let directory: URL
     private let sessionID: UUID
-    private let queue = DispatchQueue(label: "minidisc.diagnostics.archive", qos: .utility)
+    private let queue = DispatchQueue(label: "soulstream.diagnostics.archive", qos: .utility)
     // The following state is confined to queue.
     private var pending: (@Sendable () -> Session?)?
     private var scheduled = false

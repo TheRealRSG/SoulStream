@@ -5,16 +5,16 @@ struct ToastView: View {
     var onDismiss: (() -> Void)? = nil
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.s) {
+        HStack(spacing: SoulStreamSpacing.s) {
             leading
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(LocalizedStringKey(toast.message))
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .lineLimit(toast.style == .error ? 3 : 4)
                 if let subtitle = toast.subtitle {
                     Text(subtitle)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -23,19 +23,19 @@ struct ToastView: View {
 
             if case .undoQueueRemoval = toast.action {
                 Text("Undo").font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.minidiscAccent)
-                    .padding(.leading, MinidiscSpacing.s)
+                    .foregroundStyle(Color.soulStreamAccent)
+                    .padding(.leading, SoulStreamSpacing.s)
             } else if toast.action != nil {
                 Image(systemName: "chevron.forward")
-                    .font(.minidiscCaption.weight(.semibold))
+                    .font(.soulStreamCaption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .padding(.leading, MinidiscSpacing.s)
+                    .padding(.leading, SoulStreamSpacing.s)
             }
 
             if toast.style == .error, let onDismiss {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
-                        .font(.minidiscCaption.weight(.semibold))
+                        .font(.soulStreamCaption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 28, height: 28)
                 }
@@ -44,13 +44,13 @@ struct ToastView: View {
                 .accessibilityIdentifier("toast.dismiss")
             }
         }
-        .padding(.horizontal, MinidiscSpacing.m)
-        .padding(.vertical, MinidiscSpacing.s)
+        .padding(.horizontal, SoulStreamSpacing.m)
+        .padding(.vertical, SoulStreamSpacing.s)
         .background(
-            RoundedRectangle(cornerRadius: MinidiscCornerRadius.large)
+            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large)
                 .fill(.regularMaterial)
         )
-        .padding(.horizontal, MinidiscSpacing.l)
+        .padding(.horizontal, SoulStreamSpacing.l)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -59,7 +59,7 @@ struct ToastView: View {
         if let coverArtId = toast.coverArtId {
             CoverArtView(id: coverArtId, size: 120)
                 .frame(width: 34, height: 34)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
         } else {
             Image(systemName: toast.style.systemImage)
                 .foregroundStyle(toast.style.tint)
@@ -76,7 +76,7 @@ struct FullMessageSheet: View {
         NavigationStack {
             ScrollView {
                 Text(text)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                     .textSelection(.enabled)
@@ -107,7 +107,7 @@ struct ToastOverlay: ViewModifier {
     }
 
     private var bottomInset: CGFloat {
-        reservesMiniPlayerSpace && miniPlayerVisible ? MinidiscSpacing.miniPlayerBottomMargin + MinidiscSpacing.s : MinidiscSpacing.l
+        reservesMiniPlayerSpace && miniPlayerVisible ? SoulStreamSpacing.miniPlayerBottomMargin + SoulStreamSpacing.s : SoulStreamSpacing.l
     }
 
     func body(content: Content) -> some View {
@@ -186,7 +186,7 @@ struct ToastOverlay: ViewModifier {
                 }
             }
         case .navigateToDownloads:
-            NotificationCenter.default.post(name: .minidiscNavigateToDownloads, object: nil)
+            NotificationCenter.default.post(name: .soulStreamNavigateToDownloads, object: nil)
         case let .navigateToPlaylist(id, name, coverArtId):
             postNavigateToPlaylist(playlistId: id, name: name, coverArtId: coverArtId)
         }

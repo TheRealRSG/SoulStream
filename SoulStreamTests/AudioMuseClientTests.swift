@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Synchronization
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated final class StubProtocol: URLProtocol, @unchecked Sendable {
     private struct StubbedResponse: Sendable {

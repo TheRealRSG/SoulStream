@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Media availability")
 @MainActor
@@ -19,7 +19,7 @@ struct MediaAvailabilityTests {
         )
         do {
             _ = try await client.getSong(id: "deleted")
-            throw MinidiscError.notImplemented
+            throw SoulStreamError.notImplemented
         } catch { return error }
     }
 
@@ -47,7 +47,7 @@ struct MediaAvailabilityTests {
     }
 
     @Test func cachedSongRemainsAvailableAfterServerDeletionEvenOffline() async throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         server.state.isOnline = false
         let cache = MockAudioStreamCache()
@@ -65,7 +65,7 @@ struct MediaAvailabilityTests {
     }
 
     @Test func authoritativeLookupUsesTheRequestedServer() async throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))
         server.connection = try ServerConnection(
@@ -84,7 +84,7 @@ struct MediaAvailabilityTests {
     }
     @Test(arguments: StreamQuality.allCases)
     func streamPreservesQualityWithoutInventingHTTPContentLength(quality: StreamQuality) async throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         server.state.isOnline = true
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))
@@ -114,7 +114,7 @@ struct MediaAvailabilityTests {
 
     @Test(arguments: [(StreamQuality.opus_128, "128"), (.opus_192, "192")])
     func originalOnWiFiAndOpusOnCellular(quality: StreamQuality, expectedBitrate: String) async throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let server = MockServerService()
         server.state.isOnline = true
         let snapshot = ServerSnapshot(from: ServerConfig(displayName: "Test", baseURL: "https://example.invalid", username: "test"))

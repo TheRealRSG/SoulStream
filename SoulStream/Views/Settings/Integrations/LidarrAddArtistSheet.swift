@@ -54,12 +54,12 @@ struct LidarrAddArtistForm: View {
         VStack(spacing: 0) {
             Form {
                 Section {
-                    HStack(spacing: MinidiscSpacing.m) {
+                    HStack(spacing: SoulStreamSpacing.m) {
                         poster
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(artist.artistName).font(.minidiscCellTitle).lineLimit(2)
+                            Text(artist.artistName).font(.soulStreamCellTitle).lineLimit(2)
                             if let disambiguation = artist.disambiguation, !disambiguation.isEmpty {
-                                Text(disambiguation).font(.minidiscCaption).foregroundStyle(.secondary).lineLimit(1)
+                                Text(disambiguation).font(.soulStreamCaption).foregroundStyle(.secondary).lineLimit(1)
                             }
                         }
                     }
@@ -71,7 +71,7 @@ struct LidarrAddArtistForm: View {
                     Section {
                         Label("Couldn't Load Artist Options", systemImage: "exclamationmark.triangle")
                         Text(optionsError)
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(.secondary)
                         Button("Retry") { loadAttempt += 1 }
                             .accessibilityIdentifier("lidarr.options.retry")
@@ -108,7 +108,7 @@ struct LidarrAddArtistForm: View {
                 if let errorMessage {
                     Section {
                         Label(errorMessage, systemImage: "exclamationmark.triangle")
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(.orange)
                     }
                 }
@@ -136,12 +136,12 @@ struct LidarrAddArtistForm: View {
         AsyncImage(url: artist.posterURL) { image in
             image.resizable().scaledToFill()
         } placeholder: {
-            RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                 .fill(Color.secondary.opacity(0.15))
                 .overlay { Image(systemName: "music.mic").foregroundStyle(.secondary) }
         }
         .frame(width: 56, height: 56)
-        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
     }
 
     private func loadOptions() async {

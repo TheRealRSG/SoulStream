@@ -115,7 +115,7 @@ actor ServerService: ServerServiceProtocol {
                 predicate: #Predicate { $0.id == id }
             )
             guard let config = try context.fetch(descriptor).first else {
-                throw MinidiscError.serverNotFound(id: id)
+                throw SoulStreamError.serverNotFound(id: id)
             }
             context.delete(config)
             try context.delete(model: PendingFavoriteChange.self, where: #Predicate { $0.serverId == id })
@@ -158,7 +158,7 @@ actor ServerService: ServerServiceProtocol {
             let context = ModelContext(modelContainer)
             let all = try context.fetch(FetchDescriptor<ServerConfig>())
             guard let target = all.first(where: { $0.id == id }) else {
-                throw MinidiscError.serverNotFound(id: id)
+                throw SoulStreamError.serverNotFound(id: id)
             }
             for config in all { config.isActive = false }
             target.isActive = true
@@ -191,7 +191,7 @@ actor ServerService: ServerServiceProtocol {
         try validateHeaders(headers)
         let credKey = ServerCredentials.keychainKey(for: id)
         guard let existing = try await keychain.retrieve(ServerCredentials.self, forKey: credKey) else {
-            throw MinidiscError.serverNotFound(id: id)
+            throw SoulStreamError.serverNotFound(id: id)
         }
         let updated = ServerCredentials(
             password: existing.password,
@@ -218,7 +218,7 @@ actor ServerService: ServerServiceProtocol {
         let selection = try await MainActor.run {
             let context = ModelContext(modelContainer)
             guard let config = try context.fetch(FetchDescriptor<ServerConfig>(predicate: #Predicate { $0.id == id })).first else {
-                throw MinidiscError.serverNotFound(id: id)
+                throw SoulStreamError.serverNotFound(id: id)
             }
             return try ServerLibraryScopes.select(currentID: id, currentURL: config.baseURL,
                 currentUser: config.username, saved: config.libraryScopesData, url: baseURL, user: username)
@@ -236,7 +236,7 @@ actor ServerService: ServerServiceProtocol {
                 let context = ModelContext(modelContainer)
                 context.autosaveEnabled = false
                 guard let config = try context.fetch(FetchDescriptor<ServerConfig>(predicate: #Predicate { $0.id == id })).first else {
-                    throw MinidiscError.serverNotFound(id: id)
+                    throw SoulStreamError.serverNotFound(id: id)
                 }
                 config.id = selection.id
                 config.libraryScopesData = selection.data
@@ -328,7 +328,7 @@ actor ServerService: ServerServiceProtocol {
             configuration: ServerConfiguration(serverURL: serverURL, username: username, password: password),
             transport: transport,
             retryPolicy: .none,
-            logSubsystem: "app.minidisc.server"
+            logSubsystem: "app.soulstream.server"
         )
         do {
             try await client.ping()
@@ -348,7 +348,7 @@ actor ServerService: ServerServiceProtocol {
 
     func activeConnection() async throws -> ServerConnection {
         guard let activeConnectionSnapshot else {
-            throw MinidiscError.serverNotConfigured
+            throw SoulStreamError.serverNotConfigured
         }
         return activeConnectionSnapshot
     }
@@ -366,7 +366,7 @@ actor ServerService: ServerServiceProtocol {
 
         let credKey = ServerCredentials.keychainKey(for: serverId)
         guard let existing = try await keychain.retrieve(ServerCredentials.self, forKey: credKey) else {
-            throw MinidiscError.serverNotConfigured
+            throw SoulStreamError.serverNotConfigured
         }
         // Keychain first, mirroring updateServer's rollback strategy: a failure here leaves both
         // stores on the old value rather than the URL pointing at an instance with no token.
@@ -380,7 +380,7 @@ actor ServerService: ServerServiceProtocol {
                 let context = ModelContext(modelContainer)
                 let descriptor = FetchDescriptor<ServerConfig>(predicate: #Predicate { $0.id == serverId })
                 guard let config = try context.fetch(descriptor).first else {
-                    throw MinidiscError.serverNotFound(id: serverId)
+                    throw SoulStreamError.serverNotFound(id: serverId)
                 }
                 config.audioMuseURL = resolvedURL
                 try context.save()
@@ -527,10 +527,10 @@ actor ServerService: ServerServiceProtocol {
     private func validateHeaders(_ headers: [String: String]) throws {
         for (key, value) in headers {
             guard HeaderValidator.isValidName(key) else {
-                throw MinidiscError.invalidHeaderName(key: key)
+                throw SoulStreamError.invalidHeaderName(key: key)
             }
             guard HeaderValidator.isValidValue(value) else {
-                throw MinidiscError.invalidHeaderValue(key: key)
+                throw SoulStreamError.invalidHeaderValue(key: key)
             }
         }
     }

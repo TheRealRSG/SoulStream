@@ -61,7 +61,7 @@ struct ArtistDetailView: View {
     }
 
     private let columns = [
-        GridItem(.adaptive(minimum: 150, maximum: 200), spacing: MinidiscSpacing.l)
+        GridItem(.adaptive(minimum: 150, maximum: 200), spacing: SoulStreamSpacing.l)
     ]
 
     var body: some View {
@@ -94,7 +94,7 @@ struct ArtistDetailView: View {
                     } else {
                         ScrollView {
                             artistHero(vm: vm)
-                            VStack(alignment: .leading, spacing: MinidiscSpacing.xl) {
+                            VStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
                                 if !isOnline && albums.isEmpty {
                                     ForEach(Array(localTracks.enumerated()), id: \.element.id) { index, song in
                                         SongRow(song: song, index: index + 1, showCoverArt: true)
@@ -152,15 +152,15 @@ struct ArtistDetailView: View {
                                     )
                                 }
                             }
-                            .padding(.vertical, MinidiscSpacing.l)
+                            .padding(.vertical, SoulStreamSpacing.l)
                             .frame(maxWidth: .infinity)
                             .background(bodyColor)
                             // Force the themed scheme so the shared cells contrast the tinted body.
                             .environment(\.colorScheme, theme.isThemed ? (theme.isLight ? .light : .dark) : colorScheme)
                         }
                         .ignoresSafeArea(.container, edges: .top)
-                        .minidiscHideTopScrollEdgeEffect()
-                        .minidiscSongSwipeContainer()
+                        .soulStreamHideTopScrollEdgeEffect()
+                        .soulStreamSongSwipeContainer()
                         .background(bodyColor.ignoresSafeArea())
                         .refreshable {
                             await vm.load()
@@ -278,18 +278,18 @@ struct ArtistDetailView: View {
             heroHeight: heroCoverHeight
         ) {
             heroContent(vm: vm, albums: albums)
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 
     private func heroContent(vm: ArtistDetailViewModel, albums: [AlbumID3]) -> some View {
-        VStack(spacing: MinidiscSpacing.xl) {
+        VStack(spacing: SoulStreamSpacing.xl) {
             Text(artist.name)
                 .font(.system(size: 30, weight: .semibold, design: .rounded))
                 .foregroundStyle(headerTextColor)
                 .multilineTextAlignment(.center)
 
-            HStack(spacing: MinidiscSpacing.xxl) {
+            HStack(spacing: SoulStreamSpacing.xxl) {
                 Button {
                     isShowingArtistInformation = true
                 } label: {
@@ -386,39 +386,39 @@ struct ArtistDetailView: View {
 
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.minidiscSectionTitle)
+            .font(.soulStreamSectionTitle)
             .foregroundStyle(headerTextColor)
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
     }
 
     private func featuredReleaseSection(_ album: AlbumID3) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            MinidiscCarouselHeader("Latest Release", showsChevron: false)
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeader("Latest Release", showsChevron: false)
             NavigationLink(value: HomeDestination.album(album)) {
-                HStack(spacing: MinidiscSpacing.m) {
+                HStack(spacing: SoulStreamSpacing.m) {
                     CoverArtView(id: album.coverArt ?? album.id, size: 200)
                         .frame(width: 88, height: 88)
-                        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
                         if let year = album.year {
                             Text(verbatim: "\(year)")
-                                .font(.minidiscCaption)
+                                .font(.soulStreamCaption)
                                 .foregroundStyle(headerSecondaryColor)
                         }
                         Text(album.name)
-                            .font(.minidiscCellTitle)
+                            .font(.soulStreamCellTitle)
                             .foregroundStyle(headerTextColor)
                             .lineLimit(2)
                         Text("\(album.songCount) songs")
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(headerSecondaryColor)
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(MinidiscSpacing.m)
-                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.m)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .padding(.horizontal, SoulStreamSpacing.l)
             }
             .buttonStyle(.plain)
             .lazyCollectionContextMenu(
@@ -438,58 +438,58 @@ struct ArtistDetailView: View {
     }
 
     private func bestOfSection(_ songs: [DisplayableSong]) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             sectionHeader("Made For You")
             NavigationLink(value: HomeDestination.artistBestOf(
                 artistId: artist.id,
                 artistName: artist.name,
                 coverArtId: viewModel?.artist?.coverArt ?? artist.coverArt
             )) {
-                HStack(spacing: MinidiscSpacing.m) {
+                HStack(spacing: SoulStreamSpacing.m) {
                     CoverArtView(id: heroCoverArtId, size: 200)
                         .frame(width: 88, height: 88)
-                        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Playlist")
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(headerSecondaryColor)
                         Text("The best of \(artist.name)")
-                            .font(.minidiscCellTitle)
+                            .font(.soulStreamCellTitle)
                             .foregroundStyle(headerTextColor)
                             .lineLimit(2)
                         Text("\(songs.count) songs")
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(headerSecondaryColor)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(headerSecondaryColor)
                 }
-                .padding(MinidiscSpacing.m)
-                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.large, style: .continuous))
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.m)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .padding(.horizontal, SoulStreamSpacing.l)
             }
             .buttonStyle(.plain)
         }
     }
 
     private func likedSongsSection(_ songs: [DisplayableSong]) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            HStack(spacing: MinidiscSpacing.m) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 sectionHeader("Liked Songs")
                 Spacer()
                 Button {
                     Task { await container?.toastService.perform { try await container?.playerService.play(tracks: songs.shuffled(), startIndex: 0) } }
                 } label: {
                     Image(systemName: "shuffle")
-                        .font(.minidiscSectionTitle)
+                        .font(.soulStreamSectionTitle)
                         .foregroundStyle(headerTextColor)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Shuffle liked songs")
-                .padding(.trailing, MinidiscSpacing.l)
+                .padding(.trailing, SoulStreamSpacing.l)
             }
             VStack(spacing: 0) {
                 ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
@@ -509,17 +509,17 @@ struct ArtistDetailView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 
     private var likedSongsSkeleton: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             sectionHeader("Liked Songs")
-            VStack(spacing: MinidiscSpacing.m) {
+            VStack(spacing: SoulStreamSpacing.m) {
                 ForEach(0..<3, id: \.self) { _ in
-                    HStack(spacing: MinidiscSpacing.m) {
-                        SkeletonBlock(width: 44, height: 44, cornerRadius: MinidiscCornerRadius.standard)
+                    HStack(spacing: SoulStreamSpacing.m) {
+                        SkeletonBlock(width: 44, height: 44, cornerRadius: SoulStreamCornerRadius.standard)
                         VStack(alignment: .leading, spacing: 6) {
                             SkeletonBlock(width: 180, height: 13, cornerRadius: 4)
                             SkeletonBlock(width: 120, height: 11, cornerRadius: 4)
@@ -528,7 +528,7 @@ struct ArtistDetailView: View {
                     }
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
         .allowsHitTesting(false)
     }
@@ -549,7 +549,7 @@ struct ArtistDetailView: View {
         do {
             let tracks = try await c.libraryService.fetchAllTracks(forArtistID: artist.id)
             try await c.playerService.play(tracks: tracks.shuffled(), startIndex: 0)
-        } catch MinidiscError.artistTracksUnavailable {
+        } catch SoulStreamError.artistTracksUnavailable {
             c.toastService.showError("Unable to load artist tracks. Please check your connection and try again.")
         } catch {
             c.toastService.showError("Playback failed. Please try again.")
@@ -558,10 +558,10 @@ struct ArtistDetailView: View {
 
     private var skeletonGrid: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: columns, spacing: SoulStreamSpacing.l) {
                 ForEach(0..<6, id: \.self) { _ in SkeletonAlbumCard() }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
     }
 
@@ -576,12 +576,12 @@ private struct ArtistAlbumShelf: View {
     let albums: [AlbumID3]
 
     var body: some View {
-        MinidiscShelf {
-            MinidiscCarouselHeaderLink(title, itemCount: albums.count) {
+        SoulStreamShelf {
+            SoulStreamCarouselHeaderLink(title, itemCount: albums.count) {
                 AlbumCarouselCollectionView(title, albums: albums)
             }
         } content: {
-            ForEach(Array(albums.prefix(MinidiscCarouselMetrics.previewLimit))) { album in
+            ForEach(Array(albums.prefix(SoulStreamCarouselMetrics.previewLimit))) { album in
                 AlbumShelfCard(
                     album: album,
                     metadataSubtitle: album.year.map(String.init) ?? ""
@@ -598,8 +598,8 @@ private struct ArtistTopSongsSection: View {
     let secondaryColor: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            MinidiscCarouselHeaderLink(
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeaderLink(
                 "Top Songs",
                 itemCount: songs.count,
                 visibleLimit: 5
@@ -613,22 +613,22 @@ private struct ArtistTopSongsSection: View {
                 titleColor: titleColor,
                 secondaryColor: secondaryColor
             )
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 }
 
 private struct ArtistTopSongsSkeleton: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            MinidiscCarouselHeader("Top Songs", showsChevron: false)
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeader("Top Songs", showsChevron: false)
             VStack(spacing: 0) {
                 ForEach(0..<5, id: \.self) { _ in
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         SkeletonBlock(
                             width: ArtistDetailMetrics.topSongArtwork,
                             height: ArtistDetailMetrics.topSongArtwork,
-                            cornerRadius: MinidiscCornerRadius.xs
+                            cornerRadius: SoulStreamCornerRadius.xs
                         )
                         VStack(alignment: .leading, spacing: 6) {
                             SkeletonBlock(width: 180, height: 14, cornerRadius: 4)
@@ -637,10 +637,10 @@ private struct ArtistTopSongsSkeleton: View {
                         Spacer(minLength: 0)
                         SkeletonBlock(width: 28, height: 10, cornerRadius: 4)
                     }
-                    .padding(.vertical, MinidiscSpacing.xs)
+                    .padding(.vertical, SoulStreamSpacing.xs)
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
         .allowsHitTesting(false)
     }
@@ -680,8 +680,8 @@ private struct ArtistTopSongsList: View {
                         showArtist: false,
                         secondaryText: song.albumName ?? artistName,
                         coverArtSize: ArtistDetailMetrics.topSongArtwork,
-                        coverArtCornerRadius: MinidiscCornerRadius.xs,
-                        primaryContentSpacing: MinidiscSpacing.m,
+                        coverArtCornerRadius: SoulStreamCornerRadius.xs,
+                        primaryContentSpacing: SoulStreamSpacing.m,
                         isFavorite: favoriteSongIDs.contains(song.id),
                         titleColor: titleColor,
                         secondaryColor: secondaryColor,
@@ -690,12 +690,12 @@ private struct ArtistTopSongsList: View {
                         onGoToAlbum: { presentAlbum(for: song) },
                         onTap: { play(song) }
                     )
-                    .padding(.vertical, MinidiscSpacing.xs)
+                    .padding(.vertical, SoulStreamSpacing.xs)
 
                     if song.id != displayedSongs.last?.id {
                         Divider()
                             .overlay(secondaryColor.opacity(0.26))
-                            .padding(.leading, ArtistDetailMetrics.topSongArtwork + MinidiscSpacing.s)
+                            .padding(.leading, ArtistDetailMetrics.topSongArtwork + SoulStreamSpacing.s)
                     }
                 }
             }
@@ -739,9 +739,9 @@ private struct ArtistTopSongsCollectionView: View {
                 displayedSongs: songs,
                 playbackSongs: songs
             )
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Top Songs")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -755,29 +755,29 @@ private struct ArtistSimilarArtistsShelf: View {
 
     var body: some View {
         if isLoading {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-                MinidiscCarouselHeader("Similar Artists", showsChevron: false)
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+                SoulStreamCarouselHeader("Similar Artists", showsChevron: false)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: MinidiscSpacing.m) {
+                    LazyHStack(alignment: .top, spacing: SoulStreamSpacing.m) {
                         ForEach(0..<6, id: \.self) { _ in
-                            VStack(spacing: MinidiscSpacing.xs) {
+                            VStack(spacing: SoulStreamSpacing.xs) {
                                 SkeletonBlock(
-                                    width: MinidiscCarouselMetrics.artistArtwork,
-                                    height: MinidiscCarouselMetrics.artistArtwork,
-                                    cornerRadius: MinidiscCarouselMetrics.artistArtwork / 2
+                                    width: SoulStreamCarouselMetrics.artistArtwork,
+                                    height: SoulStreamCarouselMetrics.artistArtwork,
+                                    cornerRadius: SoulStreamCarouselMetrics.artistArtwork / 2
                                 )
                                 SkeletonBlock(width: 96, height: 11, cornerRadius: 4)
                             }
-                            .frame(width: MinidiscCarouselMetrics.artistArtwork)
+                            .frame(width: SoulStreamCarouselMetrics.artistArtwork)
                         }
                     }
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 }
             }
             .allowsHitTesting(false)
         } else {
-            MinidiscShelf {
-                MinidiscCarouselHeaderLink(
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink(
                     "Similar Artists",
                     itemCount: recommendations.count
                 ) {
@@ -787,11 +787,11 @@ private struct ArtistSimilarArtistsShelf: View {
                     )
                 }
             } content: {
-                ForEach(Array(recommendations.prefix(MinidiscCarouselMetrics.previewLimit))) { recommendation in
+                ForEach(Array(recommendations.prefix(SoulStreamCarouselMetrics.previewLimit))) { recommendation in
                     ArtistRecommendationCard(
                         recommendation: recommendation,
                         imageURL: imageURLs[recommendation.id] ?? nil,
-                        size: MinidiscCarouselMetrics.artistArtwork,
+                        size: SoulStreamCarouselMetrics.artistArtwork,
                         onOutOfLibraryTap: { onOutOfLibraryTap(recommendation) }
                     )
                 }
@@ -844,12 +844,12 @@ private struct SimilarArtistsCollectionView: View {
     @State private var selectedArtist: SimilarArtistRecommendation?
 
     private let columns = [
-        GridItem(.adaptive(minimum: 140, maximum: 170), spacing: MinidiscSpacing.l)
+        GridItem(.adaptive(minimum: 140, maximum: 170), spacing: SoulStreamSpacing.l)
     ]
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, alignment: .center, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: columns, alignment: .center, spacing: SoulStreamSpacing.l) {
                 ForEach(recommendations) { recommendation in
                     ArtistRecommendationCard(
                         recommendation: recommendation,
@@ -859,9 +859,9 @@ private struct SimilarArtistsCollectionView: View {
                     )
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle("Similar Artists")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedArtist) { recommendation in
@@ -884,28 +884,28 @@ struct OutOfLibraryArtistSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: MinidiscSpacing.l) {
+                VStack(spacing: SoulStreamSpacing.l) {
                     ExternalCoverView(url: imageURL) {
                         ArtistPlaceholderView(name: artist.name, size: 120)
                     }
                     .frame(width: 120, height: 120)
                     .clipShape(Circle())
-                    .padding(.top, MinidiscSpacing.l)
+                    .padding(.top, SoulStreamSpacing.l)
 
-                    VStack(spacing: MinidiscSpacing.xs) {
+                    VStack(spacing: SoulStreamSpacing.xs) {
                         Text(artist.name)
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
 
                         Text("Not in your library")
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(.secondary)
                     }
 
                     RecommendationLinks(target: .artist(artist), providers: providers)
-                        .padding(.horizontal, MinidiscSpacing.l)
+                        .padding(.horizontal, SoulStreamSpacing.l)
                 }
-                .padding(MinidiscSpacing.l)
+                .padding(SoulStreamSpacing.l)
             }
             .navigationTitle(artist.name)
             .navigationBarTitleDisplayMode(.inline)

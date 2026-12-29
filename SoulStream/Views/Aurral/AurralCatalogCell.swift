@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AurralArtwork {
-    static let columns = [GridItem(.adaptive(minimum: 140, maximum: 180), spacing: MinidiscSpacing.m)]
+    static let columns = [GridItem(.adaptive(minimum: 140, maximum: 180), spacing: SoulStreamSpacing.m)]
 
     static func placeholder(_ symbol: String) -> some View {
         Color.secondary.opacity(0.15)
@@ -18,14 +18,14 @@ struct AurralCatalogCell<Cover: View>: View {
 
     var body: some View {
         if grid {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 Color.clear.aspectRatio(1, contentMode: .fit)
                     .overlay { cover() }
-                    .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                    .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
                 CoverCardMetadata(title: name, subtitle: detail, inLibrary: inLibrary)
             }
         } else {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 cover().frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 8))
                 CoverCardMetadata(title: name, subtitle: detail, inLibrary: inLibrary)
             }

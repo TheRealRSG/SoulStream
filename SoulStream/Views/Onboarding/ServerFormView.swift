@@ -70,7 +70,7 @@ struct ServerFormView: View {
         if let error = viewModel.connectionError, error != .invalidURL {
             Section {
                 ConnectionErrorView(error: error)
-                    .padding(.vertical, MinidiscSpacing.xs)
+                    .padding(.vertical, SoulStreamSpacing.xs)
             }
         }
     }
@@ -119,7 +119,7 @@ struct CustomHeaderRowView: View {
             Text("Value")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.top, MinidiscSpacing.xs)
+                .padding(.top, SoulStreamSpacing.xs)
             HStack(spacing: 0) {
                 valueField
                     .textFieldStyle(.roundedBorder)
@@ -131,7 +131,7 @@ struct CustomHeaderRowView: View {
                     isRevealed.toggle()
                 } label: {
                     Image(systemName: isRevealed ? "eye.slash" : "eye")
-                        .foregroundStyle(isRevealed ? MinidiscColors.accent : MinidiscColors.textTertiary)
+                        .foregroundStyle(isRevealed ? SoulStreamColors.accent : SoulStreamColors.textTertiary)
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: 44, height: 44)
                 }
@@ -142,7 +142,7 @@ struct CustomHeaderRowView: View {
                     copyValueToClipboard()
                 } label: {
                     Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
-                        .foregroundStyle(value.isEmpty ? MinidiscColors.textTertiary : MinidiscColors.accent)
+                        .foregroundStyle(value.isEmpty ? SoulStreamColors.textTertiary : SoulStreamColors.accent)
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: 44, height: 44)
                 }
@@ -172,7 +172,7 @@ struct CustomHeaderRowView: View {
             }
         }
         .labelsHidden()
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .onDisappear {
             isRevealed = false
             copyFeedbackTask?.cancel()

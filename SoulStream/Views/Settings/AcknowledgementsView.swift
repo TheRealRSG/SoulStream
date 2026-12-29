@@ -25,7 +25,7 @@ struct AcknowledgementsView: View {
                     }
                 }
                 Button {
-                    ExternalLinkOpener.open(MinidiscURLs.swiftSonic)
+                    ExternalLinkOpener.open(SoulStreamURLs.swiftSonic)
                 } label: {
                     LabeledContent("SwiftSonic") {
                         Text("MIT License")
@@ -36,25 +36,25 @@ struct AcknowledgementsView: View {
 
             Section {
                 Button {
-                    ExternalLinkOpener.open(MinidiscURLs.minidisc)
+                    ExternalLinkOpener.open(SoulStreamURLs.minidisc)
                 } label: {
                     Text("Minidisc")
                 }
                 .foregroundStyle(.primary)
                 Button {
-                    ExternalLinkOpener.open(MinidiscURLs.cassette)
+                    ExternalLinkOpener.open(SoulStreamURLs.cassette)
                 } label: {
                     Text("Cassette")
                 }
                 .foregroundStyle(.primary)
                 Button {
-                    ExternalLinkOpener.open(MinidiscURLs.navidrome)
+                    ExternalLinkOpener.open(SoulStreamURLs.navidrome)
                 } label: {
                     Text("Navidrome")
                 }
                 .foregroundStyle(.primary)
                 Button {
-                    ExternalLinkOpener.open(MinidiscURLs.openSubsonic)
+                    ExternalLinkOpener.open(SoulStreamURLs.openSubsonic)
                 } label: {
                     Text("OpenSubsonic")
                 }

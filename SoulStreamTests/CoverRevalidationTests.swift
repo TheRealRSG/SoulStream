@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Cover art revalidation — decision")
 struct CoverRevalidationOutcomeTests {

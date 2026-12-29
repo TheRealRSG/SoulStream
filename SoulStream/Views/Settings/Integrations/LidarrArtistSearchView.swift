@@ -33,7 +33,7 @@ struct LidarrArtistSearchContent: View {
         _query = State(initialValue: query)
     }
 
-    private let columns = [GridItem(.adaptive(minimum: 140, maximum: 180), spacing: MinidiscSpacing.m)]
+    private let columns = [GridItem(.adaptive(minimum: 140, maximum: 180), spacing: SoulStreamSpacing.m)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -93,7 +93,7 @@ struct LidarrArtistSearchContent: View {
 
     private var resultsGrid: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: columns, spacing: SoulStreamSpacing.l) {
                 ForEach(results) { artist in
                     Button { selected = artist } label: {
                         LidarrArtistResultCell(artist: artist)
@@ -101,7 +101,7 @@ struct LidarrArtistSearchContent: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
     }
 
@@ -152,22 +152,22 @@ private struct LidarrArtistResultCell: View {
     let artist: LidarrArtistLookup
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             AsyncImage(url: artist.posterURL) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
-                RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+                RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                     .fill(Color.secondary.opacity(0.15))
                     .overlay { Image(systemName: "music.mic").font(.title).foregroundStyle(.secondary) }
             }
             .frame(maxWidth: .infinity)
             .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+            .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
             .overlay(alignment: .topTrailing) {
                 if artist.isAlreadyAdded {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.white, Color(.systemGreen))
-                        .padding(MinidiscSpacing.xs)
+                        .padding(SoulStreamSpacing.xs)
                 }
             }
 

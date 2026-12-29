@@ -27,7 +27,7 @@ struct DiscoverView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: MinidiscSpacing.xxl) {
+            LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.xxl) {
                 if let vm {
                     if isOnline {
                         freshReleasesSection(vm: vm)
@@ -47,12 +47,12 @@ struct DiscoverView: View {
                     if isOnline { internetRadioSection }
                 }
             }
-            .padding(.top, MinidiscSpacing.m)
-            .padding(.bottom, MinidiscSpacing.miniPlayerBottomMargin)
+            .padding(.top, SoulStreamSpacing.m)
+            .padding(.bottom, SoulStreamSpacing.miniPlayerBottomMargin)
         }
         .navigationTitle("Discover")
         .toolbarTitleDisplayMode(.inlineLarge)
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .task(id: container?.serverState.accessSnapshot) {
             guard let container else { return }
             let serverID = container.serverState.activeServer?.id
@@ -73,10 +73,10 @@ struct DiscoverView: View {
             await refreshDiscover(forceRefresh: true)
             await container?.localMusic.refresh()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscMoodPlaylistsChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamMoodPlaylistsChanged)) { _ in
             moodReloadID += 1
         }
-        .onReceive(NotificationCenter.default.publisher(for: .minidiscPlaylistsChanged)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistsChanged)) { _ in
             moodReloadID += 1
         }
         .task(id: moodReloadID) {
@@ -88,7 +88,7 @@ struct DiscoverView: View {
                 release: release,
                 providers: container?.externalProvidersStore.load() ?? []
             )
-            .minidiscZoomTransition(
+            .soulStreamZoomTransition(
                 sourceID: release.id ?? "\(release.artistName)-\(release.title)",
                 in: freshReleaseZoomNamespace
             )
@@ -103,18 +103,18 @@ struct DiscoverView: View {
     @ViewBuilder
     private var moodsSection: some View {
         if !visibleMoods.isEmpty {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                 Text("Moods")
-                    .font(.minidiscShelfTitle)
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .font(.soulStreamShelfTitle)
+                    .padding(.horizontal, SoulStreamSpacing.l)
 
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: MinidiscSpacing.s) {
+                    LazyHStack(spacing: SoulStreamSpacing.s) {
                         ForEach(visibleMoods, id: \.mood) { entry in
                             MoodCard(mood: entry.mood, playlistId: entry.id, coverArtId: entry.coverArtId)
                         }
                     }
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 }
             }
         }
@@ -167,8 +167,8 @@ struct DiscoverView: View {
     @ViewBuilder
     private func stationsSection(_ vm: DiscoverViewModel) -> some View {
         if !vm.stations.isEmpty {
-            MinidiscShelf {
-                MinidiscCarouselHeader("Stations for You", showsChevron: false)
+            SoulStreamShelf {
+                SoulStreamCarouselHeader("Stations for You", showsChevron: false)
                     .accessibilityIdentifier("discover.stations")
             } content: {
                 ForEach(vm.stations) { station in
@@ -237,15 +237,15 @@ struct DiscoverView: View {
     }
 
     private func smartShuffleErrorMessage(from error: Error) -> String {
-        if case MinidiscError.smartShuffleEmpty = error {
+        if case SoulStreamError.smartShuffleEmpty = error {
             return String(localized: "Smart Shuffle unavailable — try playing some tracks first or download more music for offline use.")
         }
         return String(localized: "Smart Shuffle failed. Please try again.")
     }
 
     private var wrappedSection: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            MinidiscCarouselHeaderLink(
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeaderLink(
                 "Wrapped",
                 itemCount: wrappedItems.count,
                 hasMore: true
@@ -254,8 +254,8 @@ struct DiscoverView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: MinidiscSpacing.s) {
-                    ForEach(Array(wrappedItems.prefix(MinidiscCarouselMetrics.previewLimit))) { item in
+                LazyHStack(spacing: SoulStreamSpacing.s) {
+                    ForEach(Array(wrappedItems.prefix(SoulStreamCarouselMetrics.previewLimit))) { item in
                         switch item {
                         case .yearly(let playlist):
                             WrappedYearlyCard(playlist: playlist)
@@ -266,7 +266,7 @@ struct DiscoverView: View {
                         }
                     }
                 }
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
             }
         }
     }
@@ -297,8 +297,8 @@ struct DiscoverView: View {
     }
 
     private var internetRadioSection: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
-            MinidiscCarouselHeaderLink(
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeaderLink(
                 "Internet Radio",
                 itemCount: radioStations.count,
                 hasMore: true
@@ -310,36 +310,36 @@ struct DiscoverView: View {
                 NavigationLink {
                     RadioListView()
                 } label: {
-                    HStack(spacing: MinidiscSpacing.s) {
+                    HStack(spacing: SoulStreamSpacing.s) {
                         Image(systemName: "antenna.radiowaves.left.and.right")
                             .font(.title2)
-                            .foregroundStyle(Color.minidiscAccent)
+                            .foregroundStyle(Color.soulStreamAccent)
                         Text("Browse Stations")
-                            .font(.minidiscCellTitle)
+                            .font(.soulStreamCellTitle)
                             .foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    .padding(MinidiscSpacing.l)
+                    .padding(SoulStreamSpacing.l)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.minidiscAccent.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
+                    .background(Color.soulStreamAccent.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: MinidiscSpacing.s) {
+                    LazyHStack(spacing: SoulStreamSpacing.s) {
                         ForEach(
-                            Array(radioStations.prefix(MinidiscCarouselMetrics.previewLimit)),
+                            Array(radioStations.prefix(SoulStreamCarouselMetrics.previewLimit)),
                             id: \.id
                         ) { station in
                             RadioCard(station: station)
                         }
                     }
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
                 }
             }
         }

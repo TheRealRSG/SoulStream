@@ -82,8 +82,8 @@ nonisolated enum UserFacingError: LocalizedError, Identifiable, Sendable, Codabl
                 return .serverUnreachable
             }
         }
-        if let minidiscError = error as? MinidiscError {
-            switch minidiscError {
+        if let soulStreamError = error as? SoulStreamError {
+            switch soulStreamError {
             case .offlineUnavailable:
                 return .contentUnavailableOffline
             case .downloadFailed:

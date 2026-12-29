@@ -1,30 +1,30 @@
 import SwiftUI
 
-enum MinidiscCarouselMetrics {
+enum SoulStreamCarouselMetrics {
     static let previewLimit = 10
     static let artistArtwork: CGFloat = 104
 }
 
-struct MinidiscShelf<Header: View, Content: View>: View {
+struct SoulStreamShelf<Header: View, Content: View>: View {
     @ViewBuilder let header: () -> Header
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             header()
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: MinidiscSpacing.m) {
+                LazyHStack(alignment: .top, spacing: SoulStreamSpacing.m) {
                     content()
                 }
                 .scrollTargetLayout()
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
             }
             .scrollTargetBehavior(.viewAligned)
         }
     }
 }
 
-struct MinidiscCarouselHeader: View {
+struct SoulStreamCarouselHeader: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let title: Text
     private let showsChevron: Bool
@@ -33,7 +33,7 @@ struct MinidiscCarouselHeader: View {
     init(
         _ title: LocalizedStringResource,
         showsChevron: Bool,
-        horizontalPadding: CGFloat = MinidiscSpacing.l
+        horizontalPadding: CGFloat = SoulStreamSpacing.l
     ) {
         self.title = Text(title)
         self.showsChevron = showsChevron
@@ -51,14 +51,14 @@ struct MinidiscCarouselHeader: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: MinidiscSpacing.s) {
+        HStack(alignment: .center, spacing: SoulStreamSpacing.s) {
             title
-                .font(.minidiscShelfTitle)
+                .font(.soulStreamShelfTitle)
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
 
-            Spacer(minLength: MinidiscSpacing.s)
+            Spacer(minLength: SoulStreamSpacing.s)
 
             if showsChevron {
                 Image(systemName: "chevron.forward")
@@ -70,11 +70,11 @@ struct MinidiscCarouselHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .padding(.horizontal, horizontalPadding)
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
     }
 }
 
-struct MinidiscCarouselHeaderLink<Destination: View>: View {
+struct SoulStreamCarouselHeaderLink<Destination: View>: View {
     private let title: Text
     private let horizontalPadding: CGFloat
     private let destination: Destination
@@ -83,9 +83,9 @@ struct MinidiscCarouselHeaderLink<Destination: View>: View {
     init(
         _ title: LocalizedStringResource,
         itemCount: Int,
-        visibleLimit: Int = MinidiscCarouselMetrics.previewLimit,
+        visibleLimit: Int = SoulStreamCarouselMetrics.previewLimit,
         hasMore: Bool = false,
-        horizontalPadding: CGFloat = MinidiscSpacing.l,
+        horizontalPadding: CGFloat = SoulStreamSpacing.l,
         @ViewBuilder destination: () -> Destination
     ) {
         self.title = Text(title)
@@ -97,9 +97,9 @@ struct MinidiscCarouselHeaderLink<Destination: View>: View {
     init(
         verbatim title: String,
         itemCount: Int,
-        visibleLimit: Int = MinidiscCarouselMetrics.previewLimit,
+        visibleLimit: Int = SoulStreamCarouselMetrics.previewLimit,
         hasMore: Bool = false,
-        horizontalPadding: CGFloat = MinidiscSpacing.l,
+        horizontalPadding: CGFloat = SoulStreamSpacing.l,
         @ViewBuilder destination: () -> Destination
     ) {
         self.title = Text(verbatim: title)
@@ -126,7 +126,7 @@ struct MinidiscCarouselHeaderLink<Destination: View>: View {
     }
 
     private func header(showsChevron: Bool) -> some View {
-        MinidiscCarouselHeader(
+        SoulStreamCarouselHeader(
             title: title,
             showsChevron: showsChevron,
             horizontalPadding: horizontalPadding

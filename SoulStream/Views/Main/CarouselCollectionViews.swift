@@ -6,7 +6,7 @@ struct AlbumCarouselCollectionView: View {
     private let title: Text
     private let albums: [AlbumID3]
     private let columns = [
-        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: MinidiscSpacing.l)
+        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: SoulStreamSpacing.l)
     ]
 
     init(_ title: LocalizedStringResource, albums: [AlbumID3]) {
@@ -21,7 +21,7 @@ struct AlbumCarouselCollectionView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: SoulStreamSpacing.l) {
                 ForEach(container?.visibleAlbums(albums) ?? []) { album in
                     if let group = container?.localMusic.catalog.groups[album.id] {
                         NavigationLink { LocalMusicCollectionView(group: group, category: .albums) } label: {
@@ -34,9 +34,9 @@ struct AlbumCarouselCollectionView: View {
                     }
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -47,7 +47,7 @@ struct PlaylistCarouselCollectionView: View {
     private let title: Text
     private let playlists: [Playlist]
     private let columns = [
-        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: MinidiscSpacing.l)
+        GridItem(.adaptive(minimum: 140, maximum: 180), spacing: SoulStreamSpacing.l)
     ]
 
     init(_ title: LocalizedStringResource, playlists: [Playlist]) {
@@ -57,7 +57,7 @@ struct PlaylistCarouselCollectionView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: SoulStreamSpacing.l) {
                 ForEach(container?.visiblePlaylists(playlists) ?? []) { playlist in
                     NavigationLink {
                         PlaylistDetailView(
@@ -70,9 +70,9 @@ struct PlaylistCarouselCollectionView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(MinidiscSpacing.l)
+            .padding(SoulStreamSpacing.l)
         }
-        .minidiscContentWidth()
+        .soulStreamContentWidth()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -82,7 +82,7 @@ private struct PlaylistCarouselGridCell: View {
     let playlist: Playlist
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             GeometryReader { geometry in
                 PlaylistCoverThumbnail(
                     playlistId: playlist.id,

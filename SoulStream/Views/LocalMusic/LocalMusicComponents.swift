@@ -6,7 +6,7 @@ struct LocalMusicGrid: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 240 : 140), spacing: MinidiscSpacing.l)], spacing: MinidiscSpacing.l) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 240 : 140), spacing: SoulStreamSpacing.l)], spacing: SoulStreamSpacing.l) {
             ForEach(groups) { group in
                 NavigationLink {
                     LocalMusicCollectionView(group: group, category: category)
@@ -26,13 +26,13 @@ struct LocalMusicCard: View {
     var artworkSize: CGFloat? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             LocalMusicArtwork(id: group.artworkID, isArtist: category == .artists)
                 .aspectRatio(1, contentMode: .fit)
                 .frame(width: artworkSize, height: artworkSize)
             if category == .artists {
                 Text(group.name)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
@@ -52,7 +52,7 @@ struct LocalMusicArtwork: View {
         GeometryReader { geometry in
             CoverArtView(id: id, size: Int(geometry.size.width * 2), cornerRadius: 0)
                 .frame(width: geometry.size.width, height: geometry.size.width)
-                .clipShape(RoundedRectangle(cornerRadius: isArtist ? geometry.size.width / 2 : MinidiscCornerRadius.standard))
+                .clipShape(RoundedRectangle(cornerRadius: isArtist ? geometry.size.width / 2 : SoulStreamCornerRadius.standard))
         }
         .accessibilityHidden(true)
     }

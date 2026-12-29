@@ -23,10 +23,10 @@ struct AurralSettingsView: View {
         Form {
             Section {
                 Text("Add Aurral as a music server to use its requests and Flows automatically. To use a separate Aurral instance, connect it here with a personal API key.", tableName: "Aurral")
-                    .font(.minidiscCaption).foregroundStyle(.secondary)
+                    .font(.soulStreamCaption).foregroundStyle(.secondary)
                 Link(destination: URL(string: "https://aurral.org")!) {
                     Text("Learn about Aurral →", tableName: "Aurral")
-                }.font(.minidiscCaption)
+                }.font(.soulStreamCaption)
             }
             instanceSection
             if !automatic || editingExternal { headersSection }
@@ -90,9 +90,9 @@ struct AurralSettingsView: View {
                 .accessibilityIdentifier("aurral.settings.connect")
             }
             if let feedback {
-                Label(feedback, systemImage: "exclamationmark.triangle").font(.minidiscCaption).foregroundStyle(.orange)
+                Label(feedback, systemImage: "exclamationmark.triangle").font(.soulStreamCaption).foregroundStyle(.orange)
             } else if connected {
-                Label("Connected.", systemImage: "checkmark.circle").font(.minidiscCaption).foregroundStyle(.green)
+                Label("Connected.", systemImage: "checkmark.circle").font(.soulStreamCaption).foregroundStyle(.green)
             }
         } header: { Text("Instance") }
     }
@@ -112,7 +112,7 @@ struct AurralSettingsView: View {
         Section("Status") {
             LabeledContent("Version", value: version ?? "—")
             LabeledContent("Username", value: username ?? "—")
-            if let statusError { Label(statusError, systemImage: "exclamationmark.triangle").font(.minidiscCaption).foregroundStyle(.orange) }
+            if let statusError { Label(statusError, systemImage: "exclamationmark.triangle").font(.soulStreamCaption).foregroundStyle(.orange) }
             NavigationLink {
                 AurralView(client: client).id(ObjectIdentifier(client)).navigationBarTitleDisplayModeInline()
             } label: {

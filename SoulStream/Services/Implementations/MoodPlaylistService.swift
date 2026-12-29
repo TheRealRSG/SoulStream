@@ -398,7 +398,7 @@ actor MoodPlaylistService {
         isSyncing = false
         revision += 1
         Task { @MainActor in
-            NotificationCenter.default.post(name: .minidiscMoodPlaylistsChanged, object: serverId)
+            NotificationCenter.default.post(name: .soulStreamMoodPlaylistsChanged, object: serverId)
         }
     }
 

@@ -1,10 +1,10 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import Minidisc
+@testable import SoulStream
 
 private func makeService() throws -> StatsService {
-    let container = try ModelContainer.minidisc(inMemory: true)
+    let container = try ModelContainer.soulstream(inMemory: true)
     return StatsService(modelContainer: container)
 }
 

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Minidisc
+@testable import SoulStream
 
 private func makeDate(
     year: Int, month: Int, day: Int,

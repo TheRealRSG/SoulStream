@@ -7,12 +7,12 @@ struct ArtistDiscographyHeader<Cover: View, Details: View>: View {
     @ViewBuilder let details: () -> Details
 
     var body: some View {
-        HStack(alignment: .top, spacing: MinidiscSpacing.m) {
+        HStack(alignment: .top, spacing: SoulStreamSpacing.m) {
             cover()
                 .frame(width: 120, height: 120)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                Text(verbatim: name).font(.minidiscDetailTitle).lineLimit(3)
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                Text(verbatim: name).font(.soulStreamDetailTitle).lineLimit(3)
                 if let monitored {
                     Label(monitored ? "Monitored" : "Not monitored",
                           systemImage: monitored ? "bookmark.fill" : "bookmark")
@@ -20,7 +20,7 @@ struct ArtistDiscographyHeader<Cover: View, Details: View>: View {
                 }
                 details().foregroundStyle(.secondary)
             }
-            .font(.minidiscCaption)
+            .font(.soulStreamCaption)
             Spacer(minLength: 0)
         }
     }
@@ -33,20 +33,20 @@ struct DiscographyAlbumLabel<Cover: View>: View {
     @ViewBuilder let cover: () -> Cover
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             cover()
                 .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.minidiscCellTitle).lineLimit(1)
-                HStack(spacing: MinidiscSpacing.xs) {
+                Text(verbatim: title).font(.soulStreamCellTitle).lineLimit(1)
+                HStack(spacing: SoulStreamSpacing.xs) {
                     if let year { Text(verbatim: year) }
                     if let trackProgress {
                         if year != nil { Text("·") }
                         Text("\(trackProgress) tracks")
                     }
                 }
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

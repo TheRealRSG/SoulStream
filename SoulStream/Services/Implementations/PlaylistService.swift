@@ -213,7 +213,7 @@ enum DownloadedPlaylistReconciler {
         record.totalTracksCount = record.songIds.count
         record.tracksCount = record.songIds.filter { downloaded.contains($0) }.count
         try context.save()
-        NotificationCenter.default.post(name: .minidiscOfflineLibraryChanged, object: nil)
+        NotificationCenter.default.post(name: .soulStreamOfflineLibraryChanged, object: nil)
         return true
     }
 }

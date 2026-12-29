@@ -461,10 +461,10 @@ actor PlayerService: PlayerServiceProtocol {
             return .localFile(access)
         }
         if let file = song.aurralFile {
-            guard let client = await aurralClient() else { throw MinidiscError.serverNotConfigured }
+            guard let client = await aurralClient() else { throw SoulStreamError.serverNotConfigured }
             return try await client.stream(for: file)
         }
-        guard let serverId else { throw MinidiscError.serverNotConfigured }
+        guard let serverId else { throw SoulStreamError.serverNotConfigured }
         return try await mediaResolver.resolve(songId: song.id, serverId: serverId)
     }
 
@@ -565,7 +565,7 @@ actor PlayerService: PlayerServiceProtocol {
         let serverId = tracks[startIndex].usesSubsonicID ? activeServerID : nil
         guard serverId != nil || !tracks[startIndex].usesSubsonicID else {
             await MainActor.run { state.playbackState = .error(.serverNotConfigured) }
-            throw MinidiscError.serverNotConfigured
+            throw SoulStreamError.serverNotConfigured
         }
 
         let previousPlaybackState = await MainActor.run { state.playbackState }
@@ -604,7 +604,7 @@ actor PlayerService: PlayerServiceProtocol {
         } else {
             do {
                 source = try await resolveSource(song, serverId: serverId)
-            } catch let e as MinidiscError {
+            } catch let e as SoulStreamError {
                 playbackDiagnostics.record(.operationFailed(item: nil, failure: PlaybackDiagnosticFailure(e)), media: media)
                 guard isCurrentPlaybackIntent(
                     playbackGeneration: generation,
@@ -1179,7 +1179,7 @@ actor PlayerService: PlayerServiceProtocol {
         guard requestGeneration == queueBuildGeneration else { return }
         guard !tracks.isEmpty else {
             Logger.player.info("Smart shuffle returned empty — library too small or no downloads offline")
-            throw MinidiscError.smartShuffleEmpty
+            throw SoulStreamError.smartShuffleEmpty
         }
 
         // play(tracks:) resets isSmartShuffleActive via the new-queue check, so set the flag after.
@@ -1373,7 +1373,7 @@ actor PlayerService: PlayerServiceProtocol {
         let buildMs = Int(Date().timeIntervalSince(tStart) * 1000)
         guard !tracks.isEmpty else {
             Logger.player.info("Instant Mix returned empty — no similarity data for seed")
-            throw MinidiscError.instantMixEmpty
+            throw SoulStreamError.instantMixEmpty
         }
         let tPlay = Date()
         let expectedPlayGeneration = playbackGeneration &+ 1
@@ -2079,7 +2079,7 @@ actor PlayerService: PlayerServiceProtocol {
             playbackDiagnostics.record(.seekCompleted(item: originalToken, target: target, position: engine.progress, succeeded: false, stale: false))
             preparingSeek = nil
             seekPreparation = nil
-            await MainActor.run { toastService.showError(MinidiscError.playbackPositionUnavailable.localizedDescription) }
+            await MainActor.run { toastService.showError(SoulStreamError.playbackPositionUnavailable.localizedDescription) }
             if activeEngineState != .playing, let token = activeEnginePlayback?.token {
                 await armRecoveryForUnexpectedEngineStall(playbackToken: token)
             }
@@ -3287,7 +3287,7 @@ actor PlayerService: PlayerServiceProtocol {
     /// Serializes terminal failure against an in-flight play/skip commit. Stale timeouts can
     /// never stop a newer track or overwrite a user pause.
     private func finishFailedPlayback(
-        error: MinidiscError,
+        error: SoulStreamError,
         resume: PlaybackDiagnosticFailure.Resume? = nil,
         expectedPlaybackGeneration: UInt64,
         expectedTransportGeneration: UInt64

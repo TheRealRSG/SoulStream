@@ -9,14 +9,14 @@ struct ActivityDetailSheetContent<Subtitle: View, Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.l) {
-                HStack(alignment: .top, spacing: MinidiscSpacing.m) {
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.l) {
+                HStack(alignment: .top, spacing: SoulStreamSpacing.m) {
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                         Text(verbatim: title)
-                            .font(.minidiscDetailTitle)
+                            .font(.soulStreamDetailTitle)
                             .fixedSize(horizontal: false, vertical: true)
                         subtitle()
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
@@ -32,9 +32,9 @@ struct ActivityDetailSheetContent<Subtitle: View, Content: View>: View {
                 }
                 content()
             }
-            .padding(.horizontal, MinidiscSpacing.l)
-            .padding(.top, MinidiscSpacing.xl)
-            .padding(.bottom, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
+            .padding(.top, SoulStreamSpacing.xl)
+            .padding(.bottom, SoulStreamSpacing.l)
         }
     }
 }
@@ -45,23 +45,23 @@ struct ActivityStatusBanner: View {
     var isWarning = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
             Label { title } icon: {
                 Image(systemName: isWarning ? "exclamationmark.triangle.fill" : "info.circle.fill")
             }
-            .font(.minidiscCellTitle.bold())
+            .font(.soulStreamCellTitle.bold())
             .foregroundStyle(isWarning ? Color.orange : .secondary)
 
             ForEach(messages, id: \.self) { message in
                 Text(verbatim: message)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(MinidiscSpacing.m)
+        .padding(SoulStreamSpacing.m)
         .background((isWarning ? Color.orange : .secondary).opacity(0.15),
-                    in: RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                    in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
     }
 }

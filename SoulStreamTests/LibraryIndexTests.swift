@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private enum LibrarySourceStubError: Error, Equatable {
     case unavailable

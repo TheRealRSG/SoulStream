@@ -31,14 +31,14 @@ struct AurralView: View {
                     ScrollView {
                         Group {
                             if grid {
-                                LazyVGrid(columns: AurralArtwork.columns, spacing: MinidiscSpacing.l) {
+                                LazyVGrid(columns: AurralArtwork.columns, spacing: SoulStreamSpacing.l) {
                                     artistLinks(ordered)
                                 }
                             } else {
-                                LazyVStack(alignment: .leading, spacing: MinidiscSpacing.s) { artistLinks(ordered) }
+                                LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.s) { artistLinks(ordered) }
                             }
                         }
-                        .padding(MinidiscSpacing.l)
+                        .padding(SoulStreamSpacing.l)
                     }
                 }
                 .disabled(!online)

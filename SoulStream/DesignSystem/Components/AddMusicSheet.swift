@@ -105,10 +105,10 @@ struct AddMusicSheet: View {
 
     private var libraryRoot: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xl) {
-                VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                     Text("Library")
-                        .font(.minidiscShelfTitle)
+                        .font(.soulStreamShelfTitle)
                     VStack(spacing: 0) {
                         AddMusicLibraryRow(title: "Playlists", systemImage: "music.note.list", route: .allPlaylists)
                         Divider().padding(.leading, 52)
@@ -121,12 +121,12 @@ struct AddMusicSheet: View {
                         AddMusicLibraryRow(title: "Downloads", systemImage: "arrow.down.circle.fill", route: .downloads)
                     }
                 }
-                .padding(.horizontal, MinidiscSpacing.l)
+                .padding(.horizontal, SoulStreamSpacing.l)
 
                 AddMusicSongShelf(feed: .recentlyAdded, title: "Recently Added")
                 AddMusicSongShelf(feed: .recentlyPlayed, title: "Recently Played")
             }
-            .padding(.vertical, MinidiscSpacing.m)
+            .padding(.vertical, SoulStreamSpacing.m)
         }
     }
 
@@ -178,17 +178,17 @@ private struct AddMusicLibraryRow: View {
 
     var body: some View {
         NavigationLink(value: route) {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(Color.minidiscAccent)
+                        .fill(Color.soulStreamAccent)
                         .frame(width: 30, height: 30)
                     Image(systemName: systemImage)
                         .font(.caption).fontWeight(.semibold)
                         .foregroundStyle(.white)
                 }
                 Text(title)
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(.primary)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
@@ -196,7 +196,7 @@ private struct AddMusicLibraryRow: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(.tertiary)
             }
-            .padding(.vertical, MinidiscSpacing.m)
+            .padding(.vertical, SoulStreamSpacing.m)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -211,9 +211,9 @@ private struct AddMusicSongRow: View {
         Button {
             selection.toggle(song)
         } label: {
-            HStack(spacing: MinidiscSpacing.s) {
-                MinidiscShelfRowLabel(title: song.title, subtitle: song.artist) {
-                    CoverArtView(id: song.coverArtId ?? song.id, size: 120, cornerRadius: MinidiscCornerRadius.standard)
+            HStack(spacing: SoulStreamSpacing.s) {
+                SoulStreamShelfRowLabel(title: song.title, subtitle: song.artist) {
+                    CoverArtView(id: song.coverArtId ?? song.id, size: 120, cornerRadius: SoulStreamCornerRadius.standard)
                 }
                 trailingIcon
             }
@@ -232,11 +232,11 @@ private struct AddMusicSongRow: View {
         } else if selection.isSelected(song) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 18))
-                .foregroundStyle(Color.minidiscAccent)
+                .foregroundStyle(Color.soulStreamAccent)
         } else {
             Image(systemName: "plus.circle")
                 .font(.system(size: 18))
-                .foregroundStyle(Color.minidiscAccent)
+                .foregroundStyle(Color.soulStreamAccent)
         }
     }
 }
@@ -345,15 +345,15 @@ private struct AddMusicSongShelf: View {
     private static let songLimit = 24
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
             Text(title)
-                .font(.minidiscShelfTitle)
-                .padding(.horizontal, MinidiscSpacing.l)
+                .font(.soulStreamShelfTitle)
+                .padding(.horizontal, SoulStreamSpacing.l)
             if songs.isEmpty {
                 AddMusicPhaseView(phase: phase, emptyText: "No songs")
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.horizontal, SoulStreamSpacing.l)
             } else {
-                MinidiscPagedRows(items: songs) { AddMusicSongRow(song: $0) }
+                SoulStreamPagedRows(items: songs) { AddMusicSongRow(song: $0) }
             }
         }
         .task { await load() }
@@ -606,14 +606,14 @@ private struct AddMusicCoverRow: View {
     let subtitle: String?
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.l) {
-            CoverArtView(id: coverArtId, size: 120, cornerRadius: MinidiscCornerRadius.standard)
+        HStack(spacing: SoulStreamSpacing.l) {
+            CoverArtView(id: coverArtId, size: 120, cornerRadius: SoulStreamCornerRadius.standard)
                 .frame(width: 52, height: 52)
-                .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.standard)
+                .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.standard)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.minidiscCellTitle).lineLimit(1)
+                Text(title).font(.soulStreamCellTitle).lineLimit(1)
                 if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle).font(.minidiscCellSubtitle).foregroundStyle(.secondary).lineLimit(1)
+                    Text(subtitle).font(.soulStreamCellSubtitle).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
         }
@@ -633,12 +633,12 @@ private struct AddMusicPhaseView: View {
                 .listRowSeparator(.hidden)
         case .empty, .loaded:
             Text(emptyText)
-                .font(.minidiscCellSubtitle).foregroundStyle(.secondary)
+                .font(.soulStreamCellSubtitle).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .listRowSeparator(.hidden)
         case .failed:
             Text("Couldn't load")
-                .font(.minidiscCellSubtitle).foregroundStyle(.secondary)
+                .font(.soulStreamCellSubtitle).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .listRowSeparator(.hidden)
         }

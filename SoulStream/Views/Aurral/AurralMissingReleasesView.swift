@@ -25,7 +25,7 @@ struct AurralMissingReleasesView: View {
                     Button { selected = release } label: {
                         HStack {
                             CoverCardMetadata(title: release.title, subtitle: release.date.map { String($0.prefix(4)) })
-                            Image(systemName: "plus.circle").foregroundStyle(Color.minidiscAccent)
+                            Image(systemName: "plus.circle").foregroundStyle(Color.soulStreamAccent)
                         }
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)

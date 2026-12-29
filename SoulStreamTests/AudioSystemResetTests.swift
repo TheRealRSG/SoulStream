@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private nonisolated final class ResetTestPlayer: AVQueuePlayer, @unchecked Sendable {
     private let forcedFailure = Mutex(false)

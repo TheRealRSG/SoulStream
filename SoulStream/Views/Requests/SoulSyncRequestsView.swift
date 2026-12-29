@@ -119,12 +119,12 @@ struct SoulSyncRequestsView: View {
         Section {
             if case .denied = model.reviewAccess, let reviewAccessMessage = model.reviewAccessMessage {
                 Text(reviewAccessMessage)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
             }
             if model.needsSoulSyncSignIn {
                 Text(SoulSyncRequestsViewModel.signInToApproveMessage)
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.secondary)
                 Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
                     .accessibilityIdentifier("soulsync.requests.sign-in")
@@ -135,7 +135,7 @@ struct SoulSyncRequestsView: View {
             } else {
                 if case .allowed = model.reviewAccess, let reviewAccessMessage = model.reviewAccessMessage {
                     Text(reviewAccessMessage)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(model.reviewItems) { item in
@@ -176,7 +176,7 @@ struct SoulSyncRequestsView: View {
                 Spacer()
                 if model.reviewCount > 0 {
                     Text("\(model.reviewCount)")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(.orange.opacity(0.2), in: Capsule())
@@ -194,10 +194,10 @@ struct SoulSyncRequestsView: View {
             } else {
                 ForEach(model.wishlist) { track in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(track.trackName).font(.minidiscCellTitle)
-                        Text(track.artistName).font(.minidiscCaption).foregroundStyle(.secondary)
+                        Text(track.trackName).font(.soulStreamCellTitle)
+                        Text(track.artistName).font(.soulStreamCaption).foregroundStyle(.secondary)
                         if let album = track.albumName, !album.isEmpty {
-                            Text(album).font(.minidiscCaption2).foregroundStyle(.secondary)
+                            Text(album).font(.soulStreamCaption2).foregroundStyle(.secondary)
                         }
                         if let reason = track.failureReason, !reason.isEmpty {
                             SoulSyncExpandableMessage(text: reason)
@@ -220,11 +220,11 @@ struct SoulSyncRequestsView: View {
             } else {
                 ForEach(model.downloads) { task in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(task.trackName ?? task.filename ?? task.id).font(.minidiscCellTitle)
+                        Text(task.trackName ?? task.filename ?? task.id).font(.soulStreamCellTitle)
                         Text([task.artistName, task.status, task.progress.map { "\($0)%" }]
                             .compactMap { $0 }
                             .joined(separator: " · "))
-                            .font(.minidiscCaption)
+                            .font(.soulStreamCaption)
                             .foregroundStyle(.secondary)
                         if let error = task.error, !error.isEmpty {
                             SoulSyncExpandableMessage(text: error)
@@ -283,9 +283,9 @@ private struct SoulSyncReviewRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(item.title).font(.minidiscCellTitle)
+            Text(item.title).font(.soulStreamCellTitle)
             if !item.subtitle.isEmpty {
-                Text(item.subtitle).font(.minidiscCaption).foregroundStyle(.secondary)
+                Text(item.subtitle).font(.soulStreamCaption).foregroundStyle(.secondary)
             }
             SoulSyncExpandableMessage(text: item.reason)
         }
@@ -306,12 +306,12 @@ private struct SoulSyncReviewDetailSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Text(item.title).font(.minidiscCellTitle)
+                    Text(item.title).font(.soulStreamCellTitle)
                     if !item.subtitle.isEmpty {
                         Text(item.subtitle).foregroundStyle(.secondary)
                     }
                     Text(item.reason)
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.orange)
                         .textSelection(.enabled)
                 }
@@ -367,13 +367,13 @@ struct SoulSyncExpandableMessage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(SoulSyncFailureReasonPreview.text(text, expanded: false))
-                .font(.minidiscCaption2)
+                .font(.soulStreamCaption2)
                 .foregroundStyle(.orange)
             if canExpand {
                 Button("Show more") {
                     showFullText = true
                 }
-                .font(.minidiscCaption2)
+                .font(.soulStreamCaption2)
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
             }
@@ -391,9 +391,9 @@ struct SoulSyncReauthBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("SoulSync sign-in needed")
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
             Text(reason)
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
             Button("Sign in again", action: onSignIn)
                 .accessibilityIdentifier("soulsync.reauth.sign-in")
@@ -414,7 +414,7 @@ struct SoulSyncDismissibleErrorBanner: View {
                 showFullText = true
             } label: {
                 Text(SoulSyncFailureReasonPreview.text(text, expanded: false))
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .multilineTextAlignment(.leading)
@@ -422,7 +422,7 @@ struct SoulSyncDismissibleErrorBanner: View {
             .buttonStyle(.plain)
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.minidiscCaption.weight(.semibold))
+                    .font(.soulStreamCaption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)

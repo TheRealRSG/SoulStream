@@ -38,7 +38,7 @@ struct RecommendationLinks: View {
     }
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.s) {
+        VStack(spacing: SoulStreamSpacing.s) {
             ForEach(providers) { provider in
                 if let url = provider.buildURL(artistName: target.artistName, albumTitle: albumTitle) {
                     externalLink("View on \(provider.name)", url: url)
@@ -127,11 +127,11 @@ struct RecommendationLinks: View {
             Spacer(minLength: 0)
             Image(systemName: symbol)
         }
-        .font(.minidiscCellTitle)
-        .padding(MinidiscSpacing.m)
+        .font(.soulStreamCellTitle)
+        .padding(SoulStreamSpacing.m)
         .frame(maxWidth: .infinity)
-        .background(secondary ? Color.secondary.opacity(0.08) : Color.minidiscAccent.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard, style: .continuous))
-        .foregroundStyle(secondary ? Color.secondary : Color.minidiscAccent)
+        .background(secondary ? Color.secondary.opacity(0.08) : Color.soulStreamAccent.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
+        .foregroundStyle(secondary ? Color.secondary : Color.soulStreamAccent)
     }
 }

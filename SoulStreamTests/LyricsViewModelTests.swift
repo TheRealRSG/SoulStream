@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftData
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 final class MockPlayerService: PlayerServiceProtocol {

@@ -2,7 +2,7 @@ import Foundation
 import Intents
 import Testing
 import Synchronization
-@testable import Minidisc
+@testable import SoulStream
 
 nonisolated final class SoulSyncAuthStubProtocol: URLProtocol, @unchecked Sendable {
     struct Stub: Sendable {
@@ -568,7 +568,7 @@ struct SiriSettingsEntitlementTests {
             #expect(SiriAuthorization.isAvailable == false)
             #expect(SiriAuthorization.currentStatus() == .denied)
         }
-        #expect(ProcessEntitlements.hasSiri == MinidiscSiriEntitlementAvailable())
+        #expect(ProcessEntitlements.hasSiri == SoulStreamSiriEntitlementAvailable())
     }
 
     @Test func groupSessionAndBluetoothProbesAreStable() {

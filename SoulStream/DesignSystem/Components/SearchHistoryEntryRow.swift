@@ -23,24 +23,24 @@ struct SearchHistoryEntryRow: View, Equatable {
     let data: SearchHistoryRowData
 
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
+        HStack(spacing: SoulStreamSpacing.m) {
             CoverArtView(id: data.coverArtId ?? data.itemId, size: 88)
                 .frame(width: 44, height: 44)
                 .clipShape(
                     data.itemType == "artist"
                         ? AnyShape(Circle())
-                        : AnyShape(RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard))
+                        : AnyShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
                 )
             Text(data.displayName)
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
                 .lineLimit(1)
             Spacer(minLength: 0)
             Image(systemName: "arrow.up.left")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
-        .padding(.horizontal, MinidiscSpacing.m)
+        .padding(.vertical, SoulStreamSpacing.xs)
+        .padding(.horizontal, SoulStreamSpacing.m)
         .contentShape(Rectangle())
     }
 }

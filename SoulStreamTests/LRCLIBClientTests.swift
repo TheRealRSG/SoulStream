@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 actor LRCLIBTransportRecorder: LRCLIBTransport {
     private let payload: Data
@@ -54,7 +54,7 @@ struct LRCLIBClientTests {
         let client = LRCLIBClient(
             transport: transport,
             endpoint: endpoint,
-            clientIdentifier: "MinidiscTests/1.0"
+            clientIdentifier: "SoulStreamTests/1.0"
         )
 
         let record = try await client.lyrics(for: LRCLIBTrackSignature(
@@ -77,7 +77,7 @@ struct LRCLIBClientTests {
         #expect(query["artist_name"] == "Woodkid")
         #expect(query["album_name"] == "The Golden Age")
         #expect(query["duration"] == "213.420")
-        #expect(request.value(forHTTPHeaderField: "User-Agent") == "MinidiscTests/1.0")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == "SoulStreamTests/1.0")
         #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
     }
 

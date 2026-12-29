@@ -34,20 +34,20 @@ struct CollaborativeSessionView: View {
                             }
                             if session.showsAppPairingQR, let url = session.joinURL {
                                 Text(url.absoluteString)
-                                    .font(.minidiscCaption2)
+                                    .font(.soulStreamCaption2)
                                     .foregroundStyle(.secondary)
                                     .textSelection(.enabled)
                             } else if let url = session.browserJoinURL {
                                 Text(url.absoluteString)
-                                    .font(.minidiscCaption2)
+                                    .font(.soulStreamCaption2)
                                     .foregroundStyle(.secondary)
                                     .textSelection(.enabled)
                             }
                             Text("The QR code opens a passenger web page in any phone’s browser, including Android. SoulStream guests can scan the same code with the in-app scanner.")
-                                .font(.minidiscCaption)
+                                .font(.soulStreamCaption)
                                 .foregroundStyle(.secondary)
                             Text("Passengers must be on the same Wi-Fi or your Personal Hotspot.")
-                                .font(.minidiscCaption)
+                                .font(.soulStreamCaption)
                                 .foregroundStyle(.secondary)
                             Toggle("Show SoulStream app pairing code", isOn: Binding(
                                 get: { session.showsAppPairingQR },
@@ -79,7 +79,7 @@ struct CollaborativeSessionView: View {
 
                         Section("Optional Hotspot Wi-Fi Code") {
                             Text("iOS does not let apps read the Personal Hotspot password. If you want a second QR that joins the hotspot, type the network name and password yourself.")
-                                .font(.minidiscCaption)
+                                .font(.soulStreamCaption)
                                 .foregroundStyle(.secondary)
                             TextField("Hotspot name", text: Binding(
                                 get: { session.hotspotSSID },
@@ -108,7 +108,7 @@ struct CollaborativeSessionView: View {
                                     Text(guest.displayName)
                                     if guest.isBrowserGuest {
                                         Text("Browser")
-                                            .font(.minidiscCaption)
+                                            .font(.soulStreamCaption)
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer()
@@ -126,7 +126,7 @@ struct CollaborativeSessionView: View {
                                     Text(guest.displayName)
                                     if guest.isBrowserGuest {
                                         Text("Browser")
-                                            .font(.minidiscCaption)
+                                            .font(.soulStreamCaption)
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer()

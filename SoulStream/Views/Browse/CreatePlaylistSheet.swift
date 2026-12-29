@@ -138,13 +138,13 @@ struct CreatePlaylistSheet: View {
     @ViewBuilder
     private func content(_ vm: CreatePlaylistViewModel) -> some View {
         ScrollView {
-            VStack(spacing: MinidiscSpacing.xl) {
+            VStack(spacing: SoulStreamSpacing.xl) {
                 TextField("Playlist Title", text: Bindable(vm).name)
                     .disabled(vm.createdPlaylist != nil || isCommitting)
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .submitLabel(.done)
-                    .padding(.vertical, MinidiscSpacing.s)
-                    .padding(.horizontal, MinidiscSpacing.l)
+                    .padding(.vertical, SoulStreamSpacing.s)
+                    .padding(.horizontal, SoulStreamSpacing.l)
 
                 coverCarousel(vm)
 
@@ -152,7 +152,7 @@ struct CreatePlaylistSheet: View {
 
                 addSongsRow
             }
-            .padding(.top, MinidiscSpacing.m)
+            .padding(.top, SoulStreamSpacing.m)
         }
         .scrollDismissesKeyboard(.interactively)
     }
@@ -162,39 +162,39 @@ struct CreatePlaylistSheet: View {
         if !pendingSongs.isEmpty {
             VStack(spacing: 0) {
                 ForEach(pendingSongs) { song in
-                    HStack(spacing: MinidiscSpacing.l) {
-                        CoverArtView(id: song.coverArtId ?? song.id, size: 120, cornerRadius: MinidiscCornerRadius.standard)
+                    HStack(spacing: SoulStreamSpacing.l) {
+                        CoverArtView(id: song.coverArtId ?? song.id, size: 120, cornerRadius: SoulStreamCornerRadius.standard)
                             .frame(width: 52, height: 52)
-                            .minidiscCoverStyle(cornerRadius: MinidiscCornerRadius.standard)
+                            .soulStreamCoverStyle(cornerRadius: SoulStreamCornerRadius.standard)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(song.title)
-                                .font(.minidiscCellTitle)
+                                .font(.soulStreamCellTitle)
                                 .lineLimit(1)
                             if let artist = song.artist {
                                 Text(artist)
-                                    .font(.minidiscCellSubtitle)
+                                    .font(.soulStreamCellSubtitle)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                             }
                         }
-                        Spacer(minLength: MinidiscSpacing.s)
+                        Spacer(minLength: SoulStreamSpacing.s)
                         Button {
                             pendingSongs.removeAll { $0.id == song.id }
                         } label: {
                             Image(systemName: "minus.circle")
                                 .font(.system(size: 18))
-                                .foregroundStyle(Color.minidiscAccent)
+                                .foregroundStyle(Color.soulStreamAccent)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove \(song.title)")
                     }
-                    .padding(.vertical, MinidiscSpacing.xs)
+                    .padding(.vertical, SoulStreamSpacing.xs)
                     if song.id != pendingSongs.last?.id {
                         Divider().padding(.leading, 68)
                     }
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
+            .padding(.horizontal, SoulStreamSpacing.l)
         }
     }
 
@@ -202,7 +202,7 @@ struct CreatePlaylistSheet: View {
         Button {
             showAddMusic = true
         } label: {
-            HStack(spacing: MinidiscSpacing.m) {
+            HStack(spacing: SoulStreamSpacing.m) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(Color.secondary.opacity(0.18))
                     .frame(width: 48, height: 48)
@@ -212,12 +212,12 @@ struct CreatePlaylistSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 Text("Add Songs")
-                    .font(.minidiscCellTitle)
+                    .font(.soulStreamCellTitle)
                     .foregroundStyle(.primary)
                 Spacer(minLength: 0)
                 if !pendingSongs.isEmpty {
                     Text("\(pendingSongs.count)")
-                        .font(.minidiscCellSubtitle)
+                        .font(.soulStreamCellSubtitle)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -225,7 +225,7 @@ struct CreatePlaylistSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(container?.serverState.isOnline != true)
-        .padding(.horizontal, MinidiscSpacing.l)
+        .padding(.horizontal, SoulStreamSpacing.l)
     }
 
     private var addMusicPlaylistName: String {

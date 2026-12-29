@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Offline library removal coordinator")
 @MainActor
@@ -12,9 +12,9 @@ struct OfflineLibraryRemovalCoordinatorTests {
         downloadsDirectory: URL,
         serverId: UUID
     ) {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let downloadsDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("minidisc-offline-removal-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("soulstream-offline-removal-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(
             at: downloadsDirectory,
             withIntermediateDirectories: true

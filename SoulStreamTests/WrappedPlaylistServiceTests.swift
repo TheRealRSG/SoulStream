@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftData
 import SwiftSonic
-@testable import Minidisc
+@testable import SoulStream
 
 enum WrappedTestError: Error { case generic }
 
@@ -54,7 +54,7 @@ private func wDate(year: Int, month: Int, day: Int, hour: Int = 12) -> Date {
 }
 
 private func makeStats() throws -> StatsService {
-    let container = try ModelContainer.minidisc(inMemory: true)
+    let container = try ModelContainer.soulstream(inMemory: true)
     return StatsService(modelContainer: container)
 }
 

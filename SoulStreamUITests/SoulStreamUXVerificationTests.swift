@@ -4,7 +4,7 @@ import AppIntentsTesting
 #endif
 
 @MainActor
-final class MinidiscUXVerificationTests: XCTestCase {
+final class SoulStreamUXVerificationTests: XCTestCase {
     private let app = XCUIApplication()
     private let firstTitle = "Matin tranquille"
     private let secondTitle = "Une très longue promenade au bord de la mer pour vérifier la lisibilité"
@@ -18,31 +18,31 @@ final class MinidiscUXVerificationTests: XCTestCase {
     @available(iOS 27.0, *)
     func testFixtureMusicShortcutsColdStart() async throws {
         try await launchFixtureApp()
-        let definitions = IntentDefinitions(bundleIdentifier: "com.nohitdev.minidisc")
+        let definitions = IntentDefinitions(bundleIdentifier: "com.limitless.soulstream")
         app.terminate()
 
-        let songs = try await definitions.entities["MinidiscMusicEntity"].entities(matching: firstTitle)
+        let songs = try await definitions.entities["SoulStreamMusicEntity"].entities(matching: firstTitle)
         let song = try XCTUnwrap(songs.first)
         let title: String = try song.title
         XCTAssertEqual(title, firstTitle)
         let songID = try XCTUnwrap(song.identifier.instanceIdentifier)
-        let restored = try await definitions.entities["MinidiscMusicEntity"].entities(identifiers: [songID])
+        let restored = try await definitions.entities["SoulStreamMusicEntity"].entities(identifiers: [songID])
         XCTAssertEqual(restored.count, 1)
 
         let siriMatches = try await definitions.entities["SiriSongEntity"].entities(matching: firstTitle)
         XCTAssertEqual(siriMatches.count, 1)
         XCTAssertEqual(try siriMatches[0].title, firstTitle)
 
-        try await definitions.intents["PlayMinidiscMusicIntent"].makeIntent(music: song, shuffle: false).run()
+        try await definitions.intents["PlaySoulStreamMusicIntent"].makeIntent(music: song, shuffle: false).run()
         app.activate()
         try require(app.buttons["Pause"].firstMatch, timeout: 10)
         XCTAssertEqual(try miniPlayerTitle().label, firstTitle)
-        try await definitions.intents["PauseMinidiscIntent"].makeIntent().run()
+        try await definitions.intents["PauseSoulStreamIntent"].makeIntent().run()
         try require(app.buttons["Lecture"].firstMatch)
-        try await definitions.intents["ResumeMinidiscIntent"].makeIntent().run()
+        try await definitions.intents["ResumeSoulStreamIntent"].makeIntent().run()
         try require(app.buttons["Pause"].firstMatch)
         XCTAssertEqual(try miniPlayerTitle().label, firstTitle)
-        try await definitions.intents["PauseMinidiscIntent"].makeIntent().run()
+        try await definitions.intents["PauseSoulStreamIntent"].makeIntent().run()
         captureHierarchy("shortcuts-cold-start-and-resume")
     }
 
@@ -52,17 +52,17 @@ final class MinidiscUXVerificationTests: XCTestCase {
         _ = try await fixturePlaylistMutation("createPlaylist", parameters: [
             URLQueryItem(name: "name", value: "Discover Weekly"), URLQueryItem(name: "songId", value: "ux-song-1")
         ])
-        let definitions = IntentDefinitions(bundleIdentifier: "com.nohitdev.minidisc")
+        let definitions = IntentDefinitions(bundleIdentifier: "com.limitless.soulstream")
         let playlists = try await definitions.entities["SiriPlaylistEntity"].entities(matching: "Discover Weekly")
         XCTAssertEqual(playlists.count, 1)
         XCTAssertEqual(try playlists[0].title, "Discover Weekly")
-        let music = try await definitions.entities["MinidiscMusicEntity"].entities(matching: "Discover Weekly")
+        let music = try await definitions.entities["SoulStreamMusicEntity"].entities(matching: "Discover Weekly")
         let playlist = try XCTUnwrap(music.first)
         XCTAssertEqual(try playlist.title, "Discover Weekly")
-        try await definitions.intents["PlayMinidiscMusicIntent"].makeIntent(music: playlist, shuffle: false).run()
+        try await definitions.intents["PlaySoulStreamMusicIntent"].makeIntent(music: playlist, shuffle: false).run()
         try require(app.buttons["Pause"].firstMatch)
         XCTAssertEqual(try miniPlayerTitle().label, firstTitle)
-        try await definitions.intents["PauseMinidiscIntent"].makeIntent().run()
+        try await definitions.intents["PauseSoulStreamIntent"].makeIntent().run()
         captureHierarchy("discover-weekly-shortcut-playing")
     }
     #endif
@@ -258,11 +258,11 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try tap(app.buttons["Fermer"], named: "mood-settings-close")
 
         let oldResponse = try await fixturePlaylistMutation("createPlaylist", parameters: [
-            URLQueryItem(name: "name", value: "Minidisc · Night"), URLQueryItem(name: "songId", value: "ux-song-1")
+            URLQueryItem(name: "name", value: "SoulStream · Night"), URLQueryItem(name: "songId", value: "ux-song-1")
         ])
         let oldID = try XCTUnwrap(oldResponse)
         let wrappedResponse = try await fixturePlaylistMutation("createPlaylist", parameters: [
-            URLQueryItem(name: "name", value: "Minidisc Wrapped 2025"), URLQueryItem(name: "songId", value: "ux-song-2")
+            URLQueryItem(name: "name", value: "SoulStream Wrapped 2025"), URLQueryItem(name: "songId", value: "ux-song-2")
         ])
         let wrappedID = try XCTUnwrap(wrappedResponse)
         try tapTab("Découvrir")
@@ -277,7 +277,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
 
         _ = try await fixturePlaylistMutation("deletePlaylist", parameters: [URLQueryItem(name: "id", value: oldID)])
         let replacementResponse = try await fixturePlaylistMutation("createPlaylist", parameters: [
-            URLQueryItem(name: "name", value: "Minidisc · Night"), URLQueryItem(name: "songId", value: "ux-song-2")
+            URLQueryItem(name: "name", value: "SoulStream · Night"), URLQueryItem(name: "songId", value: "ux-song-2")
         ])
         let replacementID = try XCTUnwrap(replacementResponse)
         try tapTab("Découvrir")
@@ -326,7 +326,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         defer { session.invalidateAndCancel() }
         let (data, response) = try await session.data(from: components.url!)
         let http = try XCTUnwrap(response as? HTTPURLResponse)
-        XCTAssertEqual(http.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture"), "1")
+        XCTAssertEqual(http.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture"), "1")
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let result = try XCTUnwrap(json["subsonic-response"] as? [String: Any])
         XCTAssertEqual(result["status"] as? String, "ok")
@@ -487,7 +487,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let (data, response) = try await session.data(from: url)
         let http = try XCTUnwrap(response as? HTTPURLResponse)
         XCTAssertEqual(http.statusCode, 200)
-        XCTAssertEqual(http.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture"), "1")
+        XCTAssertEqual(http.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture"), "1")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
@@ -529,7 +529,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
             }
             guard connect.isHittable,
                   !app.keyboards.firstMatch.exists || connect.frame.maxY < app.keyboards.firstMatch.frame.minY else {
-                throw NSError(domain: "MinidiscUXVerification", code: 4,
+                throw NSError(domain: "SoulStreamUXVerification", code: 4,
                               userInfo: [NSLocalizedDescriptionKey: "Connect button is still covered after scrolling the form."])
             }
             try tap(connect, named: "connect")
@@ -712,7 +712,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try tap(miniTitle, named: "container-open-first-time")
         try requireHittable(close)
         try requireHittable(app.buttons["File d'attente"])
-        capturePlayerScreenshot("Container-expanded-original-Minidisc-layout")
+        capturePlayerScreenshot("Container-expanded-original-SoulStream-layout")
 
         let position = searchElement("Position de lecture")
         try requireHittable(position)
@@ -762,7 +762,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try tap(app.buttons["File d'attente"], named: "container-show-queue")
         let queueTrack = searchElement("queue.track.ux-search-song-prefix.0")
         try requireHittable(queueTrack)
-        capturePlayerScreenshot("Container-queue-preserves-Minidisc-controls")
+        capturePlayerScreenshot("Container-queue-preserves-SoulStream-controls")
         captureHierarchy("container-before-queue-scroll")
         queueTrack.swipeUp()
         try requireHittable(close)
@@ -827,7 +827,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: element)
         guard XCTWaiter.wait(for: [ready], timeout: timeout) == .completed else {
             captureHierarchy("element-not-hittable")
-            throw NSError(domain: "MinidiscUXVerification", code: 8,
+            throw NSError(domain: "SoulStreamUXVerification", code: 8,
                           userInfo: [NSLocalizedDescriptionKey: "UI element did not become hittable: \(element.description)"])
         }
     }
@@ -883,7 +883,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         captureHierarchy("queue-edit-after-native-reorder")
         let reordered = [expected[0], expected[2], expected[1]]
         guard orderedQueueIdentifiers() == reordered else {
-            throw NSError(domain: "MinidiscUXVerification", code: 6,
+            throw NSError(domain: "SoulStreamUXVerification", code: 6,
                           userInfo: [NSLocalizedDescriptionKey: "Native drag did not produce the expected queue order."])
         }
         XCTAssertTrue(app.buttons["Pause"].firstMatch.exists)
@@ -1125,7 +1125,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try tap(app.buttons["Informations"], named: "playlist-detail-song-information")
         try require(app.navigationBars["Informations"])
         // LabeledContent exposes its label and value as one accessibility element.
-        for label in ["Titre, \(firstTitle)", "Artiste, Atelier Minidisc"] {
+        for label in ["Titre, \(firstTitle)", "Artiste, Atelier SoulStream"] {
             let value = app.staticTexts[label]
             try require(value)
             XCTAssertTrue(value.isHittable, "The sheet must show the exact selected fixture track.")
@@ -1395,7 +1395,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
 
         let artist = app.buttons["playlist.featured.artist.ux-artist"]
         try scrollPlaylistTo(artist, named: "featured-artist")
-        XCTAssertTrue(artist.label.contains("Atelier Minidisc"))
+        XCTAssertTrue(artist.label.contains("Atelier SoulStream"))
         let heading = app.staticTexts["Artistes en vedette"]
         try require(heading)
         XCTAssertTrue(heading.isHittable)
@@ -1406,7 +1406,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try await setFixtureState(["reset_requests": true])
         try tap(artist, named: "playlist-detail-featured-artist-open")
         try require(app.buttons["Informations"].firstMatch, timeout: 10)
-        XCTAssertTrue(app.staticTexts.matching(identifier: "Atelier Minidisc").allElementsBoundByIndex.contains {
+        XCTAssertTrue(app.staticTexts.matching(identifier: "Atelier SoulStream").allElementsBoundByIndex.contains {
             $0.frame.intersects(app.frame) && $0.isHittable
         })
         let requests = try await fixtureRequests()
@@ -1552,7 +1552,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         try openBrowse("Favoris")
         // Neither initial belongs to a favorite song: the index must reach the other
         // typed sections even when their rows have never been materialized onscreen.
-        for (letter, label) in [("H", "Horizons de test, Atelier Minidisc, 2026"), ("I", "Iris Ensemble, 0 album")] {
+        for (letter, label) in [("H", "Horizons de test, Atelier SoulStream, 2026"), ("I", "Iris Ensemble, 0 album")] {
             try tap(searchElement("alphabet.jump.#"), named: "favorites-mixed-return-to-songs")
             try tap(searchElement("alphabet.jump.\(letter)"), named: "favorites-mixed-jump-\(letter)")
             let row = app.buttons[label]
@@ -1855,7 +1855,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         captureHierarchy("home-large-text-top")
         try await Task.sleep(for: .seconds(3))
         let favoriteShelf = app.scrollViews.matching(identifier: "home.favoriteAlbums").firstMatch
-        try scrollHomeTo(favoriteShelf.buttons["Horizons de test, Atelier Minidisc"], named: "home-large-album-card")
+        try scrollHomeTo(favoriteShelf.buttons["Horizons de test, Atelier SoulStream"], named: "home-large-album-card")
         captureHierarchy("home-large-text-album-card")
         try await Task.sleep(for: .seconds(3))
         try scrollHomeTo(searchElement("home.relevantAdditions"), named: "home-large-relevant-additions")
@@ -1880,7 +1880,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
             captureHierarchy("after-scroll-" + name)
         }
         guard element.frame.intersects(app.frame), element.isHittable else {
-            throw NSError(domain: "MinidiscUXVerification", code: 5,
+            throw NSError(domain: "SoulStreamUXVerification", code: 5,
                           userInfo: [NSLocalizedDescriptionKey: "Home element is not visible after bounded scrolling: \(name)"])
         }
     }
@@ -1911,7 +1911,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let (data, response) = try await session.data(for: request)
         let http = try XCTUnwrap(response as? HTTPURLResponse)
         XCTAssertEqual(http.statusCode, 200)
-        XCTAssertEqual(http.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture"), "1")
+        XCTAssertEqual(http.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture"), "1")
         return try JSONDecoder().decode([FixtureRequest].self, from: data)
     }
 
@@ -1929,7 +1929,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let (data, response) = try await session.data(for: request)
         let http = try XCTUnwrap(response as? HTTPURLResponse)
         XCTAssertEqual(http.statusCode, 200)
-        XCTAssertEqual(http.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture"), "1")
+        XCTAssertEqual(http.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture"), "1")
         return try JSONDecoder().decode([FixtureMutation].self, from: data)
     }
 
@@ -2026,7 +2026,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let value = try XCTUnwrap(element.value as? String)
         let components = value.split(separator: ":").compactMap { Int($0) }
         guard components.count == 2 else {
-            throw NSError(domain: "MinidiscUXVerification", code: 2,
+            throw NSError(domain: "SoulStreamUXVerification", code: 2,
                           userInfo: [NSLocalizedDescriptionKey: "Unexpected playback position: \(value)"])
         }
         return components[0] * 60 + components[1]
@@ -2057,14 +2057,14 @@ final class MinidiscUXVerificationTests: XCTestCase {
         let (data, response) = try await session.data(for: request)
         let http = try XCTUnwrap(response as? HTTPURLResponse)
         XCTAssertEqual(http.statusCode, 200)
-        XCTAssertEqual(http.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture"), "1")
+        XCTAssertEqual(http.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture"), "1")
         let appliedState = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Bool])
         for (key, value) in state { XCTAssertEqual(appliedState[key], value) }
     }
 
     private func requireLocalFixture() async throws {
-        guard ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "Minidisc UX Verification" else {
-            throw XCTSkip("Run only on the disposable simulator named Minidisc UX Verification.")
+        guard ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SoulStream UX Verification" else {
+            throw XCTSkip("Run only on the disposable simulator named SoulStream UX Verification.")
         }
         let url = try XCTUnwrap(URL(string: "http://127.0.0.1:18992/__state"))
         var request = URLRequest(url: url)
@@ -2080,7 +2080,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
             let (_, response) = try await session.data(for: request)
             guard let response = response as? HTTPURLResponse,
                   response.statusCode == 200,
-                  response.value(forHTTPHeaderField: "X-Minidisc-UX-Fixture") == "1" else {
+                  response.value(forHTTPHeaderField: "X-SoulStream-UX-Fixture") == "1" else {
                 throw XCTSkip("Start the local UX fixture server on port 18992 before this scenario.")
             }
         } catch {
@@ -2093,7 +2093,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
             captureHierarchy("missing-element")
             // Give the external simctl watcher time to capture before XCTest tears down the app.
             Thread.sleep(forTimeInterval: 2)
-            throw NSError(domain: "MinidiscUXVerification", code: 1,
+            throw NSError(domain: "SoulStreamUXVerification", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "Missing UI element: \(element.description)"])
         }
     }
@@ -2116,7 +2116,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
             captureHierarchy("settled-before-\(name)")
         }
         guard element.frame.intersects(app.frame), element.isHittable else {
-            throw NSError(domain: "MinidiscUXVerification", code: 7,
+            throw NSError(domain: "SoulStreamUXVerification", code: 7,
                           userInfo: [NSLocalizedDescriptionKey: "Refusing to tap a hidden UI element: \(name)"])
         }
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

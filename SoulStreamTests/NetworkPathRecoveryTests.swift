@@ -1,6 +1,6 @@
 import Testing
 import AVFAudio
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Network path generation")
 struct NetworkPathGenerationTests {

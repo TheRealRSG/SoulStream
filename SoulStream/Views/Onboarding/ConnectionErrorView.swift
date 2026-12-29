@@ -11,19 +11,19 @@ struct ConnectionErrorView: View {
         VStack(alignment: .leading, spacing: 0) {
             Image(systemName: iconName)
                 .font(.title2)
-                .foregroundStyle(MinidiscColors.accent)
-                .padding(.bottom, MinidiscSpacing.s)
+                .foregroundStyle(SoulStreamColors.accent)
+                .padding(.bottom, SoulStreamSpacing.s)
 
             Text(error.presentation.title)
                 .font(.headline)
-                .foregroundStyle(MinidiscColors.textPrimary)
-                .padding(.bottom, MinidiscSpacing.xs)
+                .foregroundStyle(SoulStreamColors.textPrimary)
+                .padding(.bottom, SoulStreamSpacing.xs)
 
             Text(error.presentation.description)
                 .font(.subheadline)
-                .foregroundStyle(MinidiscColors.textSecondary)
+                .foregroundStyle(SoulStreamColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, MinidiscSpacing.m)
+                .padding(.bottom, SoulStreamSpacing.m)
 
             CopyableCodeLabel(code: error.presentation.technicalCode)
         }

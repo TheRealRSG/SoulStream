@@ -55,5 +55,5 @@ nonisolated struct AurralExclusion: Decodable, Identifiable, Sendable {
 
 
 extension Notification.Name {
-    static let aurralLibraryDidChange = Notification.Name("minidisc.aurralLibraryDidChange")
+    static let aurralLibraryDidChange = Notification.Name("soulstream.aurralLibraryDidChange")
 }

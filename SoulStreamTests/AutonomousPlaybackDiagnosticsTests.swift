@@ -3,7 +3,7 @@ import AVFoundation
 import Foundation
 import Synchronization
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Autonomous playback diagnostics")
 struct AutonomousPlaybackDiagnosticsTests {

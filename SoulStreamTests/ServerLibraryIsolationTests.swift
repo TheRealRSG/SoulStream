@@ -2,12 +2,12 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite @MainActor
 struct ServerLibraryIsolationTests {
     @Test func changingLibraryKeepsOldMediaSeparateAndReturningRestoresItsScope() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let keychain = MockKeychain()
         let state = ServerState()
         let service = ServerService(state: state, keychain: keychain, modelContainer: models, audioStreamCache: MockAudioStreamCache())
@@ -42,14 +42,14 @@ struct ServerLibraryIsolationTests {
     }
 
     @Test func failedCredentialWriteDoesNotSwitchTheLibrary() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let keychain = MockKeychain()
         let state = ServerState()
         let service = ServerService(state: state, keychain: keychain, modelContainer: models, audioStreamCache: MockAudioStreamCache())
         try await service.addServer(displayName: "A", baseURL: "https://a.invalid", username: "u", password: "old", customHeaders: [:])
         let id = try #require(state.activeServer?.id)
         keychain.setShouldFailOnStore(true)
-        await #expect(throws: MinidiscError.self) {
+        await #expect(throws: SoulStreamError.self) {
             try await service.updateServer(id: id, displayName: "B", baseURL: "https://b.invalid", username: "other", password: "new", customHeaders: [:])
         }
         #expect(state.activeServer?.id == id)

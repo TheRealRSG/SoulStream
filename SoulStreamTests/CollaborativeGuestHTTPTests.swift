@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 struct CollaborativeGuestHTTPTests {
     @Test func parsesGETRequestWithQueryAndCookies() throws {

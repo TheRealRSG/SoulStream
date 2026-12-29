@@ -31,7 +31,7 @@ nonisolated final class TranscodedSeekFile: Sendable {
             fileAt: temporaryURL, response: response, songId: "seek-buffer", logger: Logger.player
         )
         let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent("minidisc-seek-\(UUID().uuidString).mp3")
+            .appendingPathComponent("soulstream-seek-\(UUID().uuidString).mp3")
         try FileManager.default.moveItem(at: temporaryURL, to: destination)
         return .seekBuffer(TranscodedSeekFile(url: destination))
     }

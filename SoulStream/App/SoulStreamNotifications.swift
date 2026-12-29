@@ -2,7 +2,7 @@ import Foundation
 
 func postNavigateToAlbum(_ album: PlayerAlbumDestination) {
     NotificationCenter.default.post(
-        name: .minidiscNavigateToAlbum,
+        name: .soulStreamNavigateToAlbum,
         object: album
     )
 }
@@ -14,7 +14,7 @@ func postNavigateToArtist(track: DisplayableSong) {
 
 func postNavigateToArtist(artistId: String, artistName: String, coverArtId: String?) {
     NotificationCenter.default.post(
-        name: .minidiscNavigateToArtist,
+        name: .soulStreamNavigateToArtist,
         object: nil,
         userInfo: [
             "artistId":   artistId,
@@ -26,7 +26,7 @@ func postNavigateToArtist(artistId: String, artistName: String, coverArtId: Stri
 
 func postNavigateToPlaylist(playlistId: String, name: String, coverArtId: String?) {
     NotificationCenter.default.post(
-        name: .minidiscNavigateToPlaylist,
+        name: .soulStreamNavigateToPlaylist,
         object: nil,
         userInfo: [
             "playlistId": playlistId,
@@ -39,25 +39,25 @@ func postNavigateToPlaylist(playlistId: String, name: String, coverArtId: String
 /// A playlist was deleted (server-confirmed) from a detail surface. The playlist list observes this to reload,
 /// so the deleted playlist disappears on return without a manual refresh — and without an `.onAppear` reload.
 func postPlaylistDeleted() {
-    NotificationCenter.default.post(name: .minidiscPlaylistDeleted, object: nil)
+    NotificationCenter.default.post(name: .soulStreamPlaylistDeleted, object: nil)
 }
 
 extension Notification.Name {
     static let soulSyncOpenSignIn = Notification.Name("soulSyncOpenSignIn")
-    static let minidiscNavigateToLibrary = Notification.Name("minidiscNavigateToLibrary")
-    static let minidiscNavigateToDownloads = Notification.Name("minidiscNavigateToDownloads")
-    static let minidiscNavigateToAlbum    = Notification.Name("minidiscNavigateToAlbum")
-    static let minidiscNavigateToArtist   = Notification.Name("minidiscNavigateToArtist")
-    static let minidiscNavigateToPlaylist = Notification.Name("minidiscNavigateToPlaylist")
-    static let minidiscPlaylistDeleted    = Notification.Name("minidisc.playlistDeleted")
-    static let minidiscOfflineLibraryChanged = Notification.Name("minidisc.offlineLibraryChanged")
-    static let minidiscFavoritesChanged = Notification.Name("minidisc.favoritesChanged")
-    static let minidiscPlaylistsChanged   = Notification.Name("minidisc.playlistsChanged")
-    static let minidiscMoodPlaylistsChanged = Notification.Name("minidisc.moodPlaylistsChanged")
-    static let lidarrLibraryDidChange     = Notification.Name("minidisc.lidarrLibraryDidChange")
-    static let lidarrQueueDidChange       = Notification.Name("minidisc.lidarrQueueDidChange")
+    static let soulStreamNavigateToLibrary = Notification.Name("soulStreamNavigateToLibrary")
+    static let soulStreamNavigateToDownloads = Notification.Name("soulStreamNavigateToDownloads")
+    static let soulStreamNavigateToAlbum    = Notification.Name("soulStreamNavigateToAlbum")
+    static let soulStreamNavigateToArtist   = Notification.Name("soulStreamNavigateToArtist")
+    static let soulStreamNavigateToPlaylist = Notification.Name("soulStreamNavigateToPlaylist")
+    static let soulStreamPlaylistDeleted    = Notification.Name("soulstream.playlistDeleted")
+    static let soulStreamOfflineLibraryChanged = Notification.Name("soulstream.offlineLibraryChanged")
+    static let soulStreamFavoritesChanged = Notification.Name("soulstream.favoritesChanged")
+    static let soulStreamPlaylistsChanged   = Notification.Name("soulstream.playlistsChanged")
+    static let soulStreamMoodPlaylistsChanged = Notification.Name("soulstream.moodPlaylistsChanged")
+    static let lidarrLibraryDidChange     = Notification.Name("soulstream.lidarrLibraryDidChange")
+    static let lidarrQueueDidChange       = Notification.Name("soulstream.lidarrQueueDidChange")
 }
 
 func postOfflineLibraryChanged() {
-    NotificationCenter.default.post(name: .minidiscOfflineLibraryChanged, object: nil)
+    NotificationCenter.default.post(name: .soulStreamOfflineLibraryChanged, object: nil)
 }

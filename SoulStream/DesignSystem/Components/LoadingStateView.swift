@@ -4,26 +4,26 @@ struct LoadingStateView: View {
     var message: LocalizedStringKey? = nil
 
     var body: some View {
-        VStack(spacing: MinidiscSpacing.m) {
+        VStack(spacing: SoulStreamSpacing.m) {
             ProgressView()
                 .controlSize(.large)
-                .tint(Color.minidiscAccent)
+                .tint(Color.soulStreamAccent)
 
             if let message {
                 Text(message)
-                    .font(.minidiscBody)
+                    .font(.soulStreamBody)
                     .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(MinidiscSpacing.xl)
+        .padding(SoulStreamSpacing.xl)
     }
 }
 
 struct SkeletonAlbumCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-            RoundedRectangle(cornerRadius: MinidiscCornerRadius.standard)
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard)
                 .fill(Color.primary.opacity(0.08))
                 .aspectRatio(1, contentMode: .fit)
 
@@ -43,12 +43,12 @@ struct SkeletonAlbumCard: View {
 
 struct SkeletonSongRow: View {
     var body: some View {
-        HStack(spacing: MinidiscSpacing.m) {
-            RoundedRectangle(cornerRadius: MinidiscCornerRadius.xs)
+        HStack(spacing: SoulStreamSpacing.m) {
+            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.xs)
                 .fill(Color.primary.opacity(0.08))
                 .frame(width: 44, height: 44)
 
-            VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.primary.opacity(0.08))
                     .frame(height: 13)
@@ -62,7 +62,7 @@ struct SkeletonSongRow: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .shimmer()
     }
 }

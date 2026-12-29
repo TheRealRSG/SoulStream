@@ -2,7 +2,7 @@ import CarPlay
 import Observation
 import OSLog
 
-/// Owns only the car's templates and tasks. Audio remains owned by MinidiscRuntime.
+/// Owns only the car's templates and tasks. Audio remains owned by SoulStreamRuntime.
 @MainActor
 final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarTemplateDelegate {
     private let container: AppContainer

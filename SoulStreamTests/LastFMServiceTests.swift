@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 final class LastFMServiceClientStub: LastFMServing {
@@ -81,7 +81,7 @@ final class LastFMServiceTests {
         let service = await restore()
         keychain.setShouldFailOnStore(true)
         let auth = try await service.beginAuthorization(keys: keys)
-        await #expect(throws: MinidiscError.self) { try await service.finishAuthorization(auth) }
+        await #expect(throws: SoulStreamError.self) { try await service.finishAuthorization(auth) }
         #expect(service.username == nil)
         #expect(!service.scrobblingEnabled)
     }

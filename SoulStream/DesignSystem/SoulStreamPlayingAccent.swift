@@ -1,13 +1,13 @@
 import SwiftUI
 
-private struct MinidiscPlayingAccentKey: EnvironmentKey {
-    static let defaultValue: Color = MinidiscColors.accent
+private struct SoulStreamPlayingAccentKey: EnvironmentKey {
+    static let defaultValue: Color = SoulStreamColors.accent
 }
 
 extension EnvironmentValues {
     /// Override with accentForeground(on:) when indicators sit on artwork-derived backgrounds.
-    var minidiscPlayingAccent: Color {
-        get { self[MinidiscPlayingAccentKey.self] }
-        set { self[MinidiscPlayingAccentKey.self] = newValue }
+    var soulStreamPlayingAccent: Color {
+        get { self[SoulStreamPlayingAccentKey.self] }
+        set { self[SoulStreamPlayingAccentKey.self] = newValue }
     }
 }

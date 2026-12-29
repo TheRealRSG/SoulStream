@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 @MainActor
 @Suite("Cover colour refresh")

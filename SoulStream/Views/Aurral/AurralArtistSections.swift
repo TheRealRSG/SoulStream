@@ -52,11 +52,11 @@ struct AurralArtistSections: View {
         }
         if let catalog {
             appearances(catalog)
-            shelf(.init("Fans also like", table: "Aurral"), items: catalog.similar, width: MinidiscCarouselMetrics.artistArtwork) { artist, _ in
+            shelf(.init("Fans also like", table: "Aurral"), items: catalog.similar, width: SoulStreamCarouselMetrics.artistArtwork) { artist, _ in
                 NavigationLink {
                     AurralArtistShortcut(name: artist.name, mbid: artist.id, client: client)
                 } label: {
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
                         Color.clear.aspectRatio(1, contentMode: .fit)
                             .overlay { AurralCatalogArtwork(source: artist.image, symbol: "music.mic", client: client) }
                             .clipShape(Circle())
@@ -121,8 +121,8 @@ struct AurralArtistSections: View {
                                           @ViewBuilder cover: @escaping () -> Cover) -> some View {
         let progress = libraryAlbum?.trackProgress.map { String(localized: "\($0) tracks") }
         let metadata = [subtitle, progress].compactMap { $0 }.joined(separator: " · ")
-        let layout = style == .covers ? AnyLayout(VStackLayout(alignment: .leading, spacing: MinidiscSpacing.xs))
-                          : AnyLayout(HStackLayout(spacing: MinidiscSpacing.s))
+        let layout = style == .covers ? AnyLayout(VStackLayout(alignment: .leading, spacing: SoulStreamSpacing.xs))
+                          : AnyLayout(HStackLayout(spacing: SoulStreamSpacing.s))
         return layout {
             NavigationLink {
                 AurralAlbumDetailView(source: source, client: client, canRequest: canRequestAlbums)
@@ -136,7 +136,7 @@ struct AurralArtistSections: View {
                     Label(monitored ? "Stop monitoring" : "Monitor", systemImage: monitored ? "bookmark.fill" : "bookmark")
                         .labelStyle(.iconOnly)
                         .font(.body.weight(.medium))
-                        .foregroundStyle(Color.minidiscAccent)
+                        .foregroundStyle(Color.soulStreamAccent)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -154,7 +154,7 @@ struct AurralArtistSections: View {
         if style == .covers {
             AurralCatalogCell(grid: true, name: title, detail: subtitle, inLibrary: inLibrary, cover: cover)
         } else {
-            MinidiscShelfRowLabel(title: title, subtitle: subtitle, inLibrary: inLibrary, cover: cover)
+            SoulStreamShelfRowLabel(title: title, subtitle: subtitle, inLibrary: inLibrary, cover: cover)
         }
     }
 
@@ -165,21 +165,21 @@ struct AurralArtistSections: View {
                                                        @ViewBuilder card: @escaping (Item, AurralShelfStyle) -> Card) -> some View {
         if !items.isEmpty {
             let width = width ?? side
-            let limit = style == .rows ? 12 : MinidiscCarouselMetrics.previewLimit
+            let limit = style == .rows ? 12 : SoulStreamCarouselMetrics.previewLimit
             let preview = Array(items.prefix(limit))
-            let header = MinidiscCarouselHeaderLink(title, itemCount: items.count, visibleLimit: limit, hasMore: nextPage != nil) {
+            let header = SoulStreamCarouselHeaderLink(title, itemCount: items.count, visibleLimit: limit, hasMore: nextPage != nil) {
                 AurralCatalogGrid(items: items, width: width, nextPage: nextPage) { card($0, .covers) }
                     .navigationTitle(Text(title))
                     .navigationBarTitleDisplayModeInline()
             }
             Group {
                 if style == .rows {
-                    VStack(alignment: .leading, spacing: MinidiscSpacing.s) {
+                    VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
                         header
-                        MinidiscPagedRows(items: preview) { card($0, .rows) }
+                        SoulStreamPagedRows(items: preview) { card($0, .rows) }
                     }
                 } else {
-                    MinidiscShelf { header } content: {
+                    SoulStreamShelf { header } content: {
                         ForEach(preview) { item in
                             card(item, .covers).frame(width: width, alignment: .leading)
                         }
@@ -193,12 +193,12 @@ struct AurralArtistSections: View {
     @ViewBuilder
     private func tags(_ genres: [String]) -> some View {
         if !genres.isEmpty {
-            MinidiscShelf {
-                MinidiscCarouselHeader("Tags", showsChevron: false)
+            SoulStreamShelf {
+                SoulStreamCarouselHeader("Tags", showsChevron: false)
             } content: {
                 ForEach(genres, id: \.self) { tag in
-                    Text(verbatim: tag).font(.minidiscCaption).padding(.horizontal, MinidiscSpacing.m)
-                        .padding(.vertical, MinidiscSpacing.s).background(.quaternary, in: Capsule())
+                    Text(verbatim: tag).font(.soulStreamCaption).padding(.horizontal, SoulStreamSpacing.m)
+                        .padding(.vertical, SoulStreamSpacing.s).background(.quaternary, in: Capsule())
                 }
             }
         }
@@ -226,8 +226,8 @@ struct AurralCatalogGrid<Item: Identifiable, Card: View>: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: MinidiscSpacing.m)],
-                      alignment: .leading, spacing: MinidiscSpacing.l) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: SoulStreamSpacing.m)],
+                      alignment: .leading, spacing: SoulStreamSpacing.l) {
                 ForEach(items + more) { card($0) }
             }
             if let nextPage, !finished {
@@ -249,7 +249,7 @@ struct AurralCatalogGrid<Item: Identifiable, Card: View>: View {
                 }
             }
         }
-        .contentMargins(.horizontal, MinidiscSpacing.l, for: .scrollContent)
+        .contentMargins(.horizontal, SoulStreamSpacing.l, for: .scrollContent)
         .buttonStyle(.plain)
     }
 

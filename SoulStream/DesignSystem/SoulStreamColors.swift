@@ -1,28 +1,28 @@
 import SwiftUI
 
-public enum MinidiscColors {
+public enum SoulStreamColors {
     
-    public static let accent = Color("MinidiscAccent")
+    public static let accent = Color("SoulStreamAccent")
 
-    public static let accentBackground = Color("MinidiscAccentBackground")
+    public static let accentBackground = Color("SoulStreamAccentBackground")
 
-    public static let accentForeground = Color("MinidiscAccentForeground")
+    public static let accentForeground = Color("SoulStreamAccentForeground")
 
-    public static let backgroundPrimary = Color("MinidiscBackgroundPrimary")
+    public static let backgroundPrimary = Color("SoulStreamBackgroundPrimary")
 
-    public static let backgroundSecondary = Color("MinidiscBackgroundSecondary")
+    public static let backgroundSecondary = Color("SoulStreamBackgroundSecondary")
 
-    public static let backgroundTertiary = Color("MinidiscBackgroundTertiary")
+    public static let backgroundTertiary = Color("SoulStreamBackgroundTertiary")
 
-    public static let textPrimary = Color("MinidiscTextPrimary")
+    public static let textPrimary = Color("SoulStreamTextPrimary")
 
-    public static let textSecondary = Color("MinidiscTextSecondary")
+    public static let textSecondary = Color("SoulStreamTextSecondary")
 
-    public static let textTertiary = Color("MinidiscTextTertiary")
+    public static let textTertiary = Color("SoulStreamTextTertiary")
 
-    public static let separator = Color("MinidiscSeparator")
+    public static let separator = Color("SoulStreamSeparator")
 
-    public static let border = Color("MinidiscBorder")
+    public static let border = Color("SoulStreamBorder")
     
     // MARK: — Accent Ramp (raw orange-red stops, light-mode only — gradients, artwork tints, brand chips).
     public enum AccentRamp {
@@ -51,5 +51,5 @@ extension Color {
     }
 }
 
-// AccentColor mirrors MinidiscAccent. Apply branded tints locally, not at WindowGroup,
+// AccentColor mirrors SoulStreamAccent. Apply branded tints locally, not at WindowGroup,
 // so secondary actions and alerts retain their contextual appearance.

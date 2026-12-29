@@ -74,10 +74,10 @@ struct AurralActivityView: View {
             actionError = nil
             selected = item
         } label: {
-            HStack(spacing: MinidiscSpacing.m) {
-                VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-                    Text(verbatim: item.title).font(.minidiscCellTitle).lineLimit(2)
-                    if !item.subtitle.isEmpty { Text(verbatim: item.subtitle).font(.minidiscCaption) }
+            HStack(spacing: SoulStreamSpacing.m) {
+                VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                    Text(verbatim: item.title).font(.soulStreamCellTitle).lineLimit(2)
+                    if !item.subtitle.isEmpty { Text(verbatim: item.subtitle).font(.soulStreamCaption) }
                     Label {
                         if item.jobs.count > 1 {
                             Text("\(item.jobs.count) tracks")
@@ -89,14 +89,14 @@ struct AurralActivityView: View {
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
                     }
-                    .font(.minidiscCaption)
+                    .font(.soulStreamCaption)
                     .foregroundStyle(.orange)
                     .lineLimit(2)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             }
-            .padding(.vertical, MinidiscSpacing.xs)
+            .padding(.vertical, SoulStreamSpacing.xs)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

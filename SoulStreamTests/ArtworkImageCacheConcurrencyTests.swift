@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 nonisolated private let artworkFixtureData = Data(
     base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg=="

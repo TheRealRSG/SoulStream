@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftSonic
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private actor FavoriteRequestGate {
     private var entered = false
@@ -99,7 +99,7 @@ private func selectFavoriteServer(_ snapshot: ServerSnapshot, on server: MockSer
 @Suite @MainActor
 struct FavoritesFailureTests {
     @Test func failedFirstRefreshDoesNotPresentAnEmptyFavoritesList() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let editor = FavoriteEditorFixture()
         await editor.fail(URLError(.timedOut))
@@ -110,7 +110,7 @@ struct FavoritesFailureTests {
     }
 
     @Test func connectionFailureKeepsTheLatestLocalIntentUntilRetry() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let editor = FavoriteEditorFixture()
         let directory = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -131,7 +131,7 @@ struct FavoritesFailureTests {
     }
 
     @Test func authenticationFailureIsReportedWithoutLosingTheIntent() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let editor = FavoriteEditorFixture()
         await editor.fail(URLError(.userAuthenticationRequired))
@@ -144,11 +144,11 @@ struct FavoritesFailureTests {
     }
 
     @Test func missingServerCannotReportFavoriteSuccess() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let service = FavoritesService(server: MockServerService(), modelContainer: models,
             offlineStore: OfflineFavoritesStore(directory: .temporaryDirectory.appendingPathComponent(UUID().uuidString)))
         do { try await service.star(itemType: .song, itemId: "track"); Issue.record("Expected missing server") }
-        catch MinidiscError.serverNotConfigured { }
+        catch SoulStreamError.serverNotConfigured { }
         #expect(try ModelContext(models).fetchCount(FetchDescriptor<FavoriteRecord>()) == 0)
         #expect(try ModelContext(models).fetchCount(FetchDescriptor<PendingFavoriteChange>()) == 0)
     }
@@ -157,7 +157,7 @@ struct FavoritesFailureTests {
 @Suite @MainActor
 struct OfflineFavoriteEditingTests {
     @Test func automaticDownloadsFlushEditsBeforeReconcilingTheCatalog() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         server.state.hasObservedNetworkPath = true
         let serverID = try #require(server.state.activeServer?.id)
@@ -204,7 +204,7 @@ struct OfflineFavoriteEditingTests {
     }
 
     @Test func offlineFavoritesListReflectsEditsWithoutRemovingPlayableAudio() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         server.state.isOnline = false
         let serverID = try #require(server.state.activeServer?.id)
@@ -282,7 +282,7 @@ struct OfflineFavoriteEditingTests {
     }
 
     @Test func editDuringAReadCannotBeOverwrittenByTheStaleResponse() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let editor = FavoriteEditorFixture()
         let root = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -305,7 +305,7 @@ struct OfflineFavoriteEditingTests {
 
     @Test(arguments: [false, true])
     func newerIntentIsNotAcknowledgedByAnOlderWrite(reconnect: Bool) async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let editor = FavoriteEditorFixture()
         let root = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -344,7 +344,7 @@ struct OfflineFavoriteEditingTests {
     }
 
     @Test func switchingAccountsDuringAWriteKeepsQueuesSeparate() async throws {
-        let models = try ModelContainer.minidisc(inMemory: true)
+        let models = try ModelContainer.soulstream(inMemory: true)
         let server = try favoriteServer()
         let first = try #require(server.state.activeServer)
         let second = ServerSnapshot(from: ServerConfig(displayName: "B", baseURL: first.baseURL, username: "other"))
@@ -379,7 +379,7 @@ struct OfflineFavoriteEditingTests {
 @Suite @MainActor
 struct FavoriteServerIsolationTests {
     @Test func pinsAndTheirLimitAreScopedToTheActiveServer() throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let state = ServerState()
         let a = ServerSnapshot(from: ServerConfig(displayName: "A", baseURL: "https://a.invalid", username: "u"))
         let b = ServerSnapshot(from: ServerConfig(displayName: "B", baseURL: "https://b.invalid", username: "u"))
@@ -399,7 +399,7 @@ struct FavoriteServerIsolationTests {
     }
 
     @Test func legacyKeysMigrateIdempotentlyWithoutLosingMetadata() throws {
-        let container = try ModelContainer.minidisc(inMemory: true)
+        let container = try ModelContainer.soulstream(inMemory: true)
         let serverID = UUID()
         let date = Date(timeIntervalSince1970: 123456)
         let context = ModelContext(container)

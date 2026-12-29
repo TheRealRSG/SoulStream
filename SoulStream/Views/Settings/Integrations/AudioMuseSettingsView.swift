@@ -29,7 +29,7 @@ struct AudioMuseSettingsView: View {
                 title: Text("About AudioMuse"),
                 summary: Text("AudioMuse-AI analyzes the sound of your music to help SoulStream build mood playlists. Without it, SoulStream uses your library’s genre, tempo and mood tags."),
                 linkLabel: Text("Learn about AudioMuse-AI →"),
-                url: MinidiscURLs.audioMuse
+                url: SoulStreamURLs.audioMuse
             )
             if activeServer == nil {
                 Section { Text("No server configured.").foregroundStyle(.secondary) }
@@ -77,11 +77,11 @@ struct AudioMuseSettingsView: View {
                 switch testResult {
                 case .success(let count):
                     Label("Connected — \(count) tracks matched a test search.", systemImage: "checkmark.circle")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.green)
                 case .failure(let message):
                     Label(message, systemImage: "exclamationmark.triangle")
-                        .font(.minidiscCaption)
+                        .font(.soulStreamCaption)
                         .foregroundStyle(.orange)
                 }
             }

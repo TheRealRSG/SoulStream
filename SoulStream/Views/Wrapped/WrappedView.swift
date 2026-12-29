@@ -38,13 +38,13 @@ struct WrappedView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: MinidiscSpacing.xl) {
+            LazyVStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
                 WrappedPeriodPicker(selectedPeriod: $selectedPeriod, availablePeriods: availablePeriods)
 
                 if isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity)
-                        .padding(.top, MinidiscSpacing.xxxxl)
+                        .padding(.top, SoulStreamSpacing.xxxxl)
                 } else if loadFailed {
                     EmptyStateView(
                         systemImage: "exclamationmark.triangle",
@@ -74,9 +74,9 @@ struct WrappedView: View {
                     emptyState
                 }
             }
-            .padding(.horizontal, MinidiscSpacing.l)
-            .padding(.top, MinidiscSpacing.l)
-            .padding(.bottom, MinidiscSpacing.xl)
+            .padding(.horizontal, SoulStreamSpacing.l)
+            .padding(.top, SoulStreamSpacing.l)
+            .padding(.bottom, SoulStreamSpacing.xl)
         }
         .refreshable { await loadData() }
         .navigationTitle("")
@@ -93,19 +93,19 @@ struct WrappedView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: MinidiscSpacing.s) {
+        VStack(spacing: SoulStreamSpacing.s) {
             Image(systemName: "waveform")
                 .font(.largeTitle)
-                .foregroundStyle(Color.minidiscAccent.opacity(0.5))
+                .foregroundStyle(Color.soulStreamAccent.opacity(0.5))
             Text("No listens for this period.")
-                .font(.minidiscCellTitle)
+                .font(.soulStreamCellTitle)
             Text("Listen up — we'll keep track of your activity.")
-                .font(.minidiscCaption)
+                .font(.soulStreamCaption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, MinidiscSpacing.xxxxl)
+        .padding(.top, SoulStreamSpacing.xxxxl)
     }
 
     private func refreshData() async {

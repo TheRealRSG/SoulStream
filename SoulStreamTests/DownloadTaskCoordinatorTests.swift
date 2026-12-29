@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Minidisc
+@testable import SoulStream
 
 private actor ControlledDownloadOperation {
     private var continuation: CheckedContinuation<Void, any Error>?

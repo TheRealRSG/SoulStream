@@ -58,7 +58,7 @@ struct AurralHistoryView: View {
 
     private func retry(_ failure: (offset: Int, message: String)) -> some View {
         HStack {
-            Text(verbatim: failure.message).font(.minidiscCaption).foregroundStyle(.secondary)
+            Text(verbatim: failure.message).font(.soulStreamCaption).foregroundStyle(.secondary)
             Spacer()
             if loading {
                 ProgressView()
@@ -69,12 +69,12 @@ struct AurralHistoryView: View {
     }
 
     private func historyRow(_ entry: AurralHistoryPage.Entry) -> some View {
-        VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
-            Text(verbatim: entry.displayTitle).font(.minidiscCellTitle).lineLimit(2)
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+            Text(verbatim: entry.displayTitle).font(.soulStreamCellTitle).lineLimit(2)
             if let subtitle = entry.displaySubtitle, !subtitle.isEmpty {
-                Text(verbatim: subtitle).font(.minidiscCaption).lineLimit(2)
+                Text(verbatim: subtitle).font(.soulStreamCaption).lineLimit(2)
             }
-            HStack(spacing: MinidiscSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.s) {
                 Label {
                     Text(LocalizedStringKey(entry.statusLabel ?? entry.status.capitalized), tableName: "Aurral")
                 } icon: {
@@ -90,10 +90,10 @@ struct AurralHistoryView: View {
                     Text(date.formatted(date: .abbreviated, time: .shortened))
                 }
             }
-            .font(.minidiscCaption)
+            .font(.soulStreamCaption)
             .foregroundStyle(.secondary)
         }
-        .padding(.vertical, MinidiscSpacing.xs)
+        .padding(.vertical, SoulStreamSpacing.xs)
         .accessibilityElement(children: .combine)
     }
 

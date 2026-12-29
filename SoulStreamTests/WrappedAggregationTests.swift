@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import Minidisc
+@testable import SoulStream
 
 /// UTC calendar for deterministic timezone-insensitive tests.
 private let utcCalendar: Calendar = {
@@ -18,7 +18,7 @@ private func utcDate(year: Int, month: Int, day: Int, hour: Int = 12, minute: In
 }
 
 private func makeService() throws -> StatsService {
-    let container = try ModelContainer.minidisc(inMemory: true)
+    let container = try ModelContainer.soulstream(inMemory: true)
     return StatsService(modelContainer: container)
 }
 

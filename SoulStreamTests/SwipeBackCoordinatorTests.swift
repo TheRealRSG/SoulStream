@@ -1,6 +1,6 @@
 import Testing
 import UIKit
-@testable import Minidisc
+@testable import SoulStream
 
 @Suite("Swipe back ownership")
 @MainActor
