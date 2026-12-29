@@ -7,6 +7,7 @@ actor SoulSyncClient {
     private let headers: [String: String]
     private let session: URLSession
     private let sessionManager: SoulSyncSessionManager?
+    private let beforeAdminAction: (@Sendable () async -> Void)?
 
     nonisolated static let requestTimeout: TimeInterval = 20
 
@@ -15,7 +16,8 @@ actor SoulSyncClient {
         apiKey: String,
         headers: [String: String] = [:],
         session: URLSession = .shared,
-        sessionManager: SoulSyncSessionManager? = nil
+        sessionManager: SoulSyncSessionManager? = nil,
+        beforeAdminAction: (@Sendable () async -> Void)? = nil
     ) {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: trimmed), url.scheme != nil, url.host != nil else { return nil }
@@ -24,6 +26,7 @@ actor SoulSyncClient {
         self.headers = headers
         self.session = session
         self.sessionManager = sessionManager
+        self.beforeAdminAction = beforeAdminAction
     }
 
     func systemStatus() async throws -> SoulSyncSystemStatus {
@@ -285,6 +288,9 @@ actor SoulSyncClient {
     private func sendSession(_ request: URLRequest) async throws -> Data {
         guard let sessionManager else {
             throw SoulSyncError.api(code: "LOGIN_REQUIRED", message: "Sign in to SoulSync to approve this")
+        }
+        if let beforeAdminAction {
+            await beforeAdminAction()
         }
         try await sessionManager.ensureSignedIn()
         var sessionRequest = request

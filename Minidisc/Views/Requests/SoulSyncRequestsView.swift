@@ -36,7 +36,11 @@ struct SoulSyncRequestsView: View {
                             model.dismissError()
                         }
                     }
-                    if model.needsSoulSyncSignIn {
+                    if let needsReauth = container?.soulSyncSettings.needsReauth {
+                        SoulSyncReauthBanner(reason: needsReauth.reason.shortMessage) {
+                            showSoulSyncSignIn = true
+                        }
+                    } else if model.needsSoulSyncSignIn {
                         Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
                             .accessibilityIdentifier("soulsync.requests.sign-in-banner")
                     }
@@ -106,6 +110,9 @@ struct SoulSyncRequestsView: View {
         }
         .task(id: container?.soulSyncSettings.connectionRevision) { await reload() }
         .refreshable { await reload() }
+        .onAppear {
+            Task { await container?.soulSyncSettings.evaluateSessionHealth(trigger: .requestsTab) }
+        }
     }
 
     private var needsReviewSection: some View {
@@ -236,6 +243,7 @@ struct SoulSyncRequestsView: View {
     }
 
     private func reload() async {
+        await container?.soulSyncSettings.evaluateSessionHealth(trigger: .requestsTab)
         await model.load(using: container?.soulSyncSettings)
     }
 
@@ -373,6 +381,24 @@ struct SoulSyncExpandableMessage: View {
         .sheet(isPresented: $showFullText) {
             FullMessageSheet(title: "Failure Reason", text: text)
         }
+    }
+}
+
+struct SoulSyncReauthBanner: View {
+    let reason: String
+    var onSignIn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("SoulSync sign-in needed")
+                .font(.minidiscCellTitle)
+            Text(reason)
+                .font(.minidiscCaption)
+                .foregroundStyle(.secondary)
+            Button("Sign in again", action: onSignIn)
+                .accessibilityIdentifier("soulsync.reauth.sign-in")
+        }
+        .accessibilityIdentifier("soulsync.reauth.banner")
     }
 }
 

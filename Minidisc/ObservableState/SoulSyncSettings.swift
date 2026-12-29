@@ -33,6 +33,9 @@ final class SoulSyncSettings {
     @ObservationIgnored private let keychain: any KeychainServiceProtocol
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored let sessionManager: SoulSyncSessionManager
+    @ObservationIgnored private let notifications: any SoulSyncNotificationScheduling
+    @ObservationIgnored private var lastForegroundCheck: Date?
+    @ObservationIgnored private var healthCheckInFlight = false
 
     @ObservationIgnored private var _baseURL: String
     private(set) var isConnected: Bool = false
@@ -41,6 +44,8 @@ final class SoulSyncSettings {
     private(set) var signedInIsAdmin: Bool = false
     private(set) var apiKeyAutoCreated: Bool = false
     private(set) var connectionRevision = 0
+    private(set) var needsReauth: SoulSyncNeedsReauth?
+    var presentSignInSheet = false
 
     var baseURL: String {
         access(keyPath: \.baseURL)
@@ -51,15 +56,20 @@ final class SoulSyncSettings {
     private static let credentialsKeychainKey = "app.soulstream.soulsync.credentials"
     private static let loginKeychainKey = "app.soulstream.soulsync.login"
     private static let sessionCookieKeychainKey = "app.soulstream.soulsync.session"
+    private static let reauthNotifiedKey = "app.soulstream.soulsync.reauthNotified"
+    private static let notificationPermissionAskedKey = "app.soulstream.soulsync.notificationPermissionAsked"
+    static let foregroundThrottle: TimeInterval = 5 * 60
 
     init(
         keychain: any KeychainServiceProtocol,
         defaults: UserDefaults = .standard,
-        sessionManager: SoulSyncSessionManager = SoulSyncSessionManager()
+        sessionManager: SoulSyncSessionManager = SoulSyncSessionManager(),
+        notifications: any SoulSyncNotificationScheduling = SoulSyncUserNotificationScheduler()
     ) {
         self.keychain = keychain
         self.defaults = defaults
         self.sessionManager = sessionManager
+        self.notifications = notifications
         self._baseURL = defaults.string(forKey: Self.baseURLKey) ?? ""
     }
 
@@ -90,6 +100,7 @@ final class SoulSyncSettings {
                 Logger.integrations.debug("SoulSync saved session could not be restored")
             }
         }
+        await evaluateSessionHealth(trigger: .launch)
         Logger.integrations.debug("SoulSync state loaded, connected=\(self.isConnected, privacy: .public)")
     }
 
@@ -165,6 +176,9 @@ final class SoulSyncSettings {
         withMutation(keyPath: \.apiKeyAutoCreated) { apiKeyAutoCreated = autoCreated }
         withMutation(keyPath: \.isConnected) { isConnected = true }
         connectionRevision += 1
+        await clearReauthState()
+        await notifications.requestAuthorizationIfNeeded()
+        defaults.set(true, forKey: Self.notificationPermissionAskedKey)
     }
 
     func signOut(removeAutoCreatedKey: Bool) async {
@@ -185,6 +199,7 @@ final class SoulSyncSettings {
         let hasKey = !(creds?.apiKey.isEmpty ?? true)
         withMutation(keyPath: \.isConnected) { isConnected = !_baseURL.isEmpty && hasKey }
         connectionRevision += 1
+        await clearReauthState()
     }
 
     func disconnect() async {
@@ -200,6 +215,7 @@ final class SoulSyncSettings {
         withMutation(keyPath: \.signedInIsAdmin) { signedInIsAdmin = false }
         withMutation(keyPath: \.apiKeyAutoCreated) { apiKeyAutoCreated = false }
         connectionRevision += 1
+        await clearReauthState()
     }
 
     func makeClient() async -> SoulSyncClient? {
@@ -219,8 +235,122 @@ final class SoulSyncSettings {
             urlString: _baseURL,
             apiKey: apiKey,
             headers: creds?.headers ?? [:],
-            sessionManager: sessionManager
+            sessionManager: sessionManager,
+            beforeAdminAction: { [weak self] in
+                await self?.evaluateSessionHealth(trigger: .adminAction)
+            }
         )
+    }
+
+    func evaluateSessionHealth(trigger: SoulSyncSessionCheckTrigger) async {
+        if trigger == .foreground {
+            if let lastForegroundCheck, Date().timeIntervalSince(lastForegroundCheck) < Self.foregroundThrottle {
+                return
+            }
+            lastForegroundCheck = Date()
+        }
+        guard !_baseURL.isEmpty else { return }
+        let login = await currentLogin()
+        let hasLogin = login.map { !$0.password.isEmpty || !$0.launchPIN.isEmpty || !$0.username.isEmpty } ?? false
+        let hasCookie = await sessionManager.hasSessionCookie()
+        guard hasLogin || hasCookie || isSignedIn else { return }
+        if healthCheckInFlight { return }
+        healthCheckInFlight = true
+        defer { healthCheckInFlight = false }
+
+        await configureSession(login: login, headers: (await currentCredentials())?.headers ?? [:])
+        if let storedCookie = try? await keychain.retrieve(String.self, forKey: Self.sessionCookieKeychainKey),
+           !storedCookie.isEmpty,
+           await sessionManager.hasSessionCookie() == false {
+            await sessionManager.restoreSessionCookie(storedCookie)
+        }
+
+        let health = await sessionManager.checkHealth()
+        switch health {
+        case .unreachable, .notRequired:
+            return
+        case .valid:
+            if trigger == .adminAction, await sessionManager.stepUpNeeded() {
+                do {
+                    try await sessionManager.confirmStepUp()
+                } catch {
+                    await markNeedsReauth(reason: .stepUpRequired, username: login?.username ?? signedInName)
+                }
+            } else if needsReauth != nil {
+                await clearReauthState()
+            }
+            if let profile = await sessionManager.currentProfile() {
+                applySignedIn(profile)
+            }
+            await persistSessionCookie()
+        case .expired(let reason):
+            if await sessionManager.hasStoredLoginSecret() {
+                do {
+                    try await sessionManager.relogin()
+                    if let profile = await sessionManager.currentProfile() {
+                        applySignedIn(profile)
+                    }
+                    await persistSessionCookie()
+                    await clearReauthState()
+                    return
+                } catch {
+                    let rejected: SoulSyncReauthReason = {
+                        if case .api = error as? SoulSyncError { return .credentialsRejected }
+                        return reason
+                    }()
+                    await markNeedsReauth(reason: rejected, username: login?.username ?? "")
+                    return
+                }
+            }
+            await markNeedsReauth(
+                reason: await sessionManager.hasStoredLoginSecret() ? reason : .noStoredCredentials,
+                username: login?.username ?? ""
+            )
+        }
+    }
+
+    func openSignInFromDeepLink() {
+        presentSignInSheet = true
+        if usernameForSignIn.isEmpty {
+            Task { await refreshPrefillUsername() }
+        }
+    }
+
+    func handleOpenURL(_ url: URL) -> Bool {
+        guard SoulSyncSignInLink.matches(url) else { return false }
+        openSignInFromDeepLink()
+        return true
+    }
+
+    var usernameForSignIn: String {
+        needsReauth?.username ?? signedInName
+    }
+
+    private func refreshPrefillUsername() async {
+        if let login = await currentLogin(), !login.username.isEmpty {
+            if var current = needsReauth {
+                current.username = login.username
+                withMutation(keyPath: \.needsReauth) { needsReauth = current }
+            }
+        }
+    }
+
+    private func markNeedsReauth(reason: SoulSyncReauthReason, username: String) async {
+        withMutation(keyPath: \.needsReauth) {
+            needsReauth = SoulSyncNeedsReauth(reason: reason, username: username)
+        }
+        withMutation(keyPath: \.isSignedIn) { isSignedIn = false }
+        let alreadyNotified = defaults.bool(forKey: Self.reauthNotifiedKey)
+        guard !alreadyNotified else { return }
+        defaults.set(true, forKey: Self.reauthNotifiedKey)
+        await notifications.postReauthNotification(reason: reason.shortMessage)
+    }
+
+    private func clearReauthState() async {
+        withMutation(keyPath: \.needsReauth) { needsReauth = nil }
+        presentSignInSheet = false
+        defaults.set(false, forKey: Self.reauthNotifiedKey)
+        await notifications.clearReauthNotifications()
     }
 
     private func configureSession(login: SoulSyncLoginCredentials?, headers: [String: String]) async {

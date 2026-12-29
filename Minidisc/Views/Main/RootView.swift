@@ -10,7 +10,23 @@ struct RootView: View {
     var body: some View {
         content
             .onOpenURL { url in
+                if container?.soulSyncSettings.handleOpenURL(url) == true { return }
                 container?.collaborativeSession.handleOpenURL(url)
+            }
+            .sheet(isPresented: Binding(
+                get: { container?.soulSyncSettings.presentSignInSheet == true },
+                set: { presented in
+                    container?.soulSyncSettings.presentSignInSheet = presented
+                }
+            )) {
+                NavigationStack {
+                    SoulSyncSettingsView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Close") { container?.soulSyncSettings.presentSignInSheet = false }
+                            }
+                        }
+                }
             }
             .sheet(isPresented: Binding(
                 get: { container?.collaborativeSession.isPresentingGuestExperience == true },
@@ -26,6 +42,9 @@ struct RootView: View {
                     await library.refresh()
                     do { try await Task.sleep(for: .seconds(30)) } catch { break }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .soulSyncOpenSignIn)) { _ in
+                container?.soulSyncSettings.openSignInFromDeepLink()
             }
     }
 

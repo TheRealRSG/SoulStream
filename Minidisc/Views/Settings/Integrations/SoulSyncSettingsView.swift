@@ -30,6 +30,15 @@ struct SoulSyncSettingsView: View {
 
     var body: some View {
         Form {
+            if let needsReauth = settings?.needsReauth {
+                Section {
+                    SoulSyncReauthBanner(reason: needsReauth.reason.shortMessage) {
+                        if !needsReauth.username.isEmpty {
+                            usernameInput = needsReauth.username
+                        }
+                    }
+                }
+            }
             aboutSection
             signInSection
             connectionSection
@@ -50,6 +59,9 @@ struct SoulSyncSettingsView: View {
             }
             if let login = await settings?.currentLogin() {
                 usernameInput = login.username
+            }
+            if let prefill = settings?.needsReauth?.username, !prefill.isEmpty {
+                usernameInput = prefill
             }
             if isConnected { await refreshStatus() }
         }

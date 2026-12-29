@@ -122,7 +122,11 @@ actor SoulSyncSessionManager {
                 return .signedIn(signed)
             }
         }
-        if http.statusCode == 401 {
+        if let flags = Self.sessionFlags(from: data) {
+            if flags.locked { return .launchPINRequired }
+            if flags.loginRequired || flags.signedOut { return .loginRequired }
+        }
+        if http.statusCode == 401 || http.statusCode == 403 {
             if SoulSyncRouteAuth.isSessionExpired(statusCode: http.statusCode, data: data) {
                 if credentials?.launchPIN.isEmpty == false, credentials?.username.isEmpty != false {
                     return .launchPINRequired
@@ -131,6 +135,109 @@ actor SoulSyncSessionManager {
             }
         }
         return .open
+    }
+
+    /// Cheap authenticated probe used by launch, foreground, Requests, and admin actions.
+    func checkHealth() async -> SoulSyncSessionHealth {
+        do {
+            let (data, http) = try await sendRaw(path: "/api/profiles/current", method: "GET", body: nil, attachCookie: true)
+            return classifyHealth(data: data, statusCode: http.statusCode)
+        } catch let error as SoulSyncError {
+            switch error {
+            case .offline, .transport, .cancelled:
+                return .unreachable
+            default:
+                return .unreachable
+            }
+        } catch {
+            return .unreachable
+        }
+    }
+
+    func classifyHealth(data: Data, statusCode: Int) -> SoulSyncSessionHealth {
+        if let current = try? JSONDecoder().decode(SoulSyncCurrentProfileResponse.self, from: data) {
+            if current.loginMode || current.loginRequired || current.launchPINRequired {
+                if current.launchPINRequired {
+                    return cookieMissingOrInvalid(.locked)
+                }
+                if current.loginRequired {
+                    return cookieMissingOrInvalid(.loginRequired)
+                }
+            }
+            if current.success, current.profile != nil, !current.loginRequired, !current.launchPINRequired {
+                if hasSessionCookie() {
+                    return .valid
+                }
+                if current.loginMode {
+                    return .expired(.missingCookie)
+                }
+                return .valid
+            }
+        }
+        if let flags = Self.sessionFlags(from: data) {
+            if flags.signedOut { return cookieMissingOrInvalid(.signedOut) }
+            if flags.locked { return cookieMissingOrInvalid(.locked) }
+            if flags.loginRequired { return cookieMissingOrInvalid(.loginRequired) }
+        }
+        if SoulSyncRouteAuth.isSessionExpired(statusCode: statusCode, data: data) {
+            return cookieMissingOrInvalid(.loginRequired)
+        }
+        if (200...299).contains(statusCode) {
+            return hasSessionCookie() ? .valid : .notRequired
+        }
+        return .notRequired
+    }
+
+    func hasStoredLoginSecret() -> Bool {
+        guard let credentials else { return false }
+        return !credentials.password.isEmpty || !credentials.launchPIN.isEmpty
+    }
+
+    func storedUsername() -> String {
+        credentials?.username ?? ""
+    }
+
+    func stepUpNeeded() async -> Bool {
+        do {
+            let (statusData, statusHTTP) = try await sendRaw(path: "/api/auth/reauth", method: "GET", body: nil, attachCookie: true)
+            if (200...299).contains(statusHTTP.statusCode),
+               let status = try? JSONDecoder().decode(SoulSyncReauthStatus.self, from: statusData) {
+                return status.needed && !status.fresh
+            }
+            return SoulSyncRouteAuth.isReauthRequired(statusCode: statusHTTP.statusCode, data: statusData)
+        } catch {
+            return false
+        }
+    }
+
+    private func cookieMissingOrInvalid(_ reason: SoulSyncReauthReason) -> SoulSyncSessionHealth {
+        if !hasSessionCookie(), reason == .loginRequired {
+            return .expired(.missingCookie)
+        }
+        return .expired(reason)
+    }
+
+    private struct ProbeFlags {
+        var loginRequired = false
+        var locked = false
+        var signedOut = false
+    }
+
+    private static func sessionFlags(from data: Data) -> ProbeFlags? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        var flags = ProbeFlags()
+        flags.loginRequired = object["login_required"] as? Bool ?? false
+        flags.locked = object["launch_pin_required"] as? Bool ?? false
+        flags.signedOut = object["signed_out"] as? Bool ?? false
+        if let error = object["error"] as? String {
+            if error == "login_required" { flags.loginRequired = true }
+            if error == "locked" { flags.locked = true }
+            if error == "signed_out" { flags.signedOut = true }
+        }
+        if flags.loginRequired || flags.locked || flags.signedOut {
+            return flags
+        }
+        return nil
     }
 
     @discardableResult

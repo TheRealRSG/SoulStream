@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import UIKit
+import UserNotifications
 
 nonisolated struct CompletedDownload: Codable, Sendable {
     let jobID: UUID
@@ -149,13 +150,25 @@ private nonisolated final class DownloadSessionDelegate: NSObject, URLSessionDow
 }
 
 @MainActor
-final class MinidiscAppDelegate: NSObject, UIApplicationDelegate {
+final class MinidiscAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     private static var completion: (() -> Void)?
     private static var eventsFinished = false
 
     override init() {
         super.init()
         _ = BackgroundDownloadTransport.shared
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let raw = response.notification.request.content.userInfo["url"] as? String
+        guard let raw, let url = URL(string: raw), SoulSyncSignInLink.matches(url) else { return }
+        await MainActor.run {
+            NotificationCenter.default.post(name: .soulSyncOpenSignIn, object: url)
+        }
     }
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,

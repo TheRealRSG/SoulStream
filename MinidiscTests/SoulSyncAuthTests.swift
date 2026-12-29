@@ -4,7 +4,7 @@ import Testing
 import Synchronization
 @testable import Minidisc
 
-private nonisolated final class SoulSyncAuthStubProtocol: URLProtocol, @unchecked Sendable {
+nonisolated final class SoulSyncAuthStubProtocol: URLProtocol, @unchecked Sendable {
     struct Stub: Sendable {
         var status: Int
         var body: String
