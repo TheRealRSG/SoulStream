@@ -42,7 +42,7 @@ nonisolated enum CollaborativeLANAddressSelector {
         while let iface = current {
             defer { current = iface.pointee.ifa_next }
             guard let addr = iface.pointee.ifa_addr, addr.pointee.sa_family == UInt8(AF_INET) else { continue }
-            let name = String(cString: iface.pointee.ifa_name)
+            let name = utf8CString(iface.pointee.ifa_name)
             var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             let result = getnameinfo(
                 addr,
@@ -54,7 +54,7 @@ nonisolated enum CollaborativeLANAddressSelector {
                 NI_NUMERICHOST
             )
             guard result == 0 else { continue }
-            let ipv4 = String(cString: hostname)
+            let ipv4 = utf8CString(hostname)
             addresses.append(CollaborativeNetworkInterface(name: name, ipv4: ipv4))
         }
         return addresses
@@ -98,6 +98,18 @@ nonisolated enum CollaborativeLANAddressSelector {
             return hotspot
         }
         return available.first
+    }
+
+    /// `String(cString:)` is deprecated; decode UTF-8 up to the terminating NUL.
+    private static func utf8CString(_ pointer: UnsafePointer<CChar>) -> String {
+        let length = strlen(pointer)
+        let bytes = UnsafeRawPointer(pointer).assumingMemoryBound(to: UInt8.self)
+        return String(decoding: UnsafeBufferPointer(start: bytes, count: length), as: UTF8.self)
+    }
+
+    private static func utf8CString(_ buffer: [CChar]) -> String {
+        let length = buffer.firstIndex(of: 0) ?? buffer.count
+        return String(decoding: buffer.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
     static func isPrivateIPv4(_ address: String) -> Bool {
