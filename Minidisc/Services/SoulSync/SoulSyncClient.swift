@@ -94,18 +94,18 @@ actor SoulSyncClient {
         )
     }
 
-    private func get<T: Decodable & Sendable>(path: String, query: [URLQueryItem] = []) async throws -> T {
+    func get<T: Decodable & Sendable>(path: String, query: [URLQueryItem] = []) async throws -> T {
         let envelope: (T, SoulSyncPagination?) = try await getEnvelope(path: path, query: query)
         return envelope.0
     }
 
-    private func getEnvelope<T: Decodable & Sendable>(path: String, query: [URLQueryItem] = []) async throws -> (T, SoulSyncPagination?) {
+    func getEnvelope<T: Decodable & Sendable>(path: String, query: [URLQueryItem] = []) async throws -> (T, SoulSyncPagination?) {
         let request = try makeRequest(path: path, query: query, method: "GET")
         let data = try await send(request)
         return try decodeEnvelope(data)
     }
 
-    private func post<Body: Encodable, T: Decodable & Sendable>(path: String, body: Body) async throws -> T {
+    func post<Body: Encodable, T: Decodable & Sendable>(path: String, body: Body) async throws -> T {
         var request = try makeRequest(path: path, query: [], method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(body)
@@ -114,7 +114,7 @@ actor SoulSyncClient {
         return decoded.0
     }
 
-    private func postIgnoringData<Body: Encodable>(path: String, body: Body) async throws {
+    func postIgnoringData<Body: Encodable>(path: String, body: Body) async throws {
         var request = try makeRequest(path: path, query: [], method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(body)
@@ -122,9 +122,55 @@ actor SoulSyncClient {
         try throwIfEnvelopeFailed(data)
     }
 
-    private func delete(path: String) async throws {
+    func delete(path: String) async throws {
         let request = try makeRequest(path: path, query: [], method: "DELETE")
         let data = try await send(request)
+        try throwIfEnvelopeFailed(data)
+    }
+
+    /// Web UI routes (`/api/...`, not `/api/v1`) return the payload at the top level.
+    func getWeb<T: Decodable & Sendable>(path: String, query: [URLQueryItem] = []) async throws -> T {
+        let request = try makeRequest(path: path, query: query, method: "GET")
+        let data = try await send(request)
+        try throwIfWebFailed(data)
+        return try decodeWeb(data)
+    }
+
+    func postWeb<Body: Encodable>(path: String, body: Body) async throws {
+        var request = try makeRequest(path: path, query: [], method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+        let data = try await send(request)
+        try throwIfWebFailed(data)
+    }
+
+    func postWebIgnoringBody(path: String) async throws {
+        try await postWeb(path: path, body: SoulSyncOptionalResponse(response: nil))
+    }
+
+    func deleteWeb(path: String, query: [URLQueryItem] = []) async throws {
+        let request = try makeRequest(path: path, query: query, method: "DELETE")
+        let data = try await send(request)
+        try throwIfWebFailed(data)
+    }
+
+    private func decodeWeb<T: Decodable & Sendable>(_ data: Data) throws -> T {
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            throw SoulSyncError.decoding(String(describing: error))
+        }
+    }
+
+    private func throwIfWebFailed(_ data: Data) throws {
+        guard !data.isEmpty else { return }
+        if let status = try? JSONDecoder().decode(SoulSyncWebStatus.self, from: data),
+           status.success == false {
+            throw SoulSyncError.api(
+                code: "ERROR",
+                message: status.errorMessage ?? "SoulSync request failed."
+            )
+        }
         try throwIfEnvelopeFailed(data)
     }
 
@@ -159,7 +205,7 @@ actor SoulSyncClient {
         }
     }
 
-    private func makeRequest(path: String, query: [URLQueryItem], method: String) throws -> URLRequest {
+    func makeRequest(path: String, query: [URLQueryItem], method: String) throws -> URLRequest {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { throw SoulSyncError.badURL }
         let basePath = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
         components.path = basePath + path
@@ -196,14 +242,28 @@ actor SoulSyncClient {
         case 200...299:
             return data
         case 401, 403:
+            if let message = Self.serverErrorMessage(from: data) {
+                throw SoulSyncError.api(code: "HTTP_\(http.statusCode)", message: message)
+            }
             throw SoulSyncError.unauthorized
         default:
-            if let envelope = try? JSONDecoder().decode(SoulSyncEnvelope<SoulSyncEmptyData>.self, from: data),
-               let message = envelope.error?.message {
-                throw SoulSyncError.api(code: envelope.error?.code ?? "HTTP_\(http.statusCode)", message: message)
+            if let message = Self.serverErrorMessage(from: data) {
+                throw SoulSyncError.api(code: "HTTP_\(http.statusCode)", message: message)
             }
             throw SoulSyncError.transport("HTTP \(http.statusCode)")
         }
+    }
+
+    static func serverErrorMessage(from data: Data) -> String? {
+        if let envelope = try? JSONDecoder().decode(SoulSyncEnvelope<SoulSyncEmptyData>.self, from: data),
+           let message = envelope.error?.message, !message.isEmpty {
+            return message
+        }
+        if let status = try? JSONDecoder().decode(SoulSyncWebStatus.self, from: data),
+           let message = status.errorMessage, !message.isEmpty {
+            return message
+        }
+        return nil
     }
 
     private static func looksLikeHTML(data: Data, response: HTTPURLResponse) -> Bool {
