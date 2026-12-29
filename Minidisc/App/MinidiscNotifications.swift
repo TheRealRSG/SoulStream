@@ -43,6 +43,7 @@ func postPlaylistDeleted() {
 }
 
 extension Notification.Name {
+    static let soulSyncOpenSignIn = Notification.Name("soulSyncOpenSignIn")
     static let minidiscNavigateToLibrary = Notification.Name("minidiscNavigateToLibrary")
     static let minidiscNavigateToDownloads = Notification.Name("minidiscNavigateToDownloads")
     static let minidiscNavigateToAlbum    = Notification.Name("minidiscNavigateToAlbum")

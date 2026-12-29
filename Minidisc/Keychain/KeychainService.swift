@@ -57,7 +57,14 @@ actor KeychainService: KeychainServiceProtocol {
         }
 
         guard let data = result as? Data else { return nil }
-        return try JSONDecoder().decode(type, from: data)
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            // A previous install can leave a blob this build cannot decode.
+            // Treat it as missing so Settings and launch keep working.
+            Logger.keychain.error("Keychain item '\(key, privacy: .public)' could not be decoded")
+            return nil
+        }
     }
 
     func delete(forKey key: String) async throws {

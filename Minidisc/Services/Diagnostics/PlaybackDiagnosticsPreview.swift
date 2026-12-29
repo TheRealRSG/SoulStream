@@ -69,7 +69,7 @@ extension PlaybackDiagnostics {
                     return "Playback was interrupted by the system."
                 case .operationFailed(_, let failure), .serverProbeCompleted(_, _, _, .some(let failure)):
                     switch failure.kind {
-                    case .mediaUnavailable: return "This music is unavailable. Check your connection or downloads in Minidisc."
+                    case .mediaUnavailable: return "This music is unavailable. Check your connection or downloads in SoulStream."
                     case .audioUnavailable: return "Audio output is unavailable."
                     case .decoding: return "The server returned an unexpected response."
                     case .subsonic: return "The server returned an API-level error."

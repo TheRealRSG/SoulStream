@@ -9,13 +9,14 @@ struct NavigationTabs {
     let visible: [MainTab]
     private let preferred: [MainTab]
 
-    init(preference: String, lidarr: Bool, aurral: Bool, compact: Bool = true) {
+    init(preference: String, lidarr: Bool, aurral: Bool, compact: Bool = true, soulSync: Bool = false) {
         maximum = compact ? 5 : MainTab.allCases.count
-        let available = MainTab.allCases.filter { ($0 != .lidarr || lidarr) && ($0 != .aurral || aurral) }
+        let requests = lidarr || soulSync
+        let available = MainTab.allCases.filter { ($0 != .requests || requests) && ($0 != .aurral || aurral) }
         self.available = available
         let saved = preference.split(separator: ",").compactMap { MainTab(rawValue: String($0)) }
         if saved.isEmpty {
-            preferred = compact && lidarr && aurral ? available.filter { $0 != .discover } : available
+            preferred = compact && requests && aurral ? available.filter { $0 != .discover } : available
         } else {
             preferred = saved
         }
@@ -41,7 +42,7 @@ extension MainTab {
         case .home: "Home"
         case .discover: "Discover"
         case .library: "Library"
-        case .lidarr: "Lidarr"
+        case .requests: "Requests"
         case .aurral: "Aurral"
         case .search: "Search"
         }
@@ -52,7 +53,7 @@ extension MainTab {
         case .home: "house.fill"
         case .discover: "square.grid.2x2.fill"
         case .library: "music.note.square.stack.fill"
-        case .lidarr: "opticaldisc.fill"
+        case .requests: "tray.and.arrow.down.fill"
         case .aurral: "waveform.path"
         case .search: "magnifyingglass"
         }
@@ -67,7 +68,8 @@ struct NavigationTabsSettingsView: View {
     var body: some View {
         let tabs = NavigationTabs(preference: preference, lidarr: container?.lidarrSettings.isConnected == true,
                                   aurral: container?.aurralSettings.client(for: container?.serverState.activeConnectionVersion) != nil,
-                                  compact: compact)
+                                  compact: compact,
+                                  soulSync: container?.soulSyncSettings.isConnected == true)
         Form {
             Section {
                 ForEach(tabs.available, id: \.self) { tab in

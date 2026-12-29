@@ -22,8 +22,31 @@ nonisolated struct PlayerAlbumDestination: Hashable, Sendable {
 /// Presentation bookkeeping only; the existing navigation paths still own the back stacks.
 @MainActor
 final class PlayerAlbumNavigation {
-    enum Tab: String, Hashable, CaseIterable {
-        case home, discover, library, lidarr, aurral, search
+    enum Tab: Hashable, CaseIterable, RawRepresentable {
+        case home, discover, library, requests, aurral, search
+
+        init?(rawValue: String) {
+            switch rawValue {
+            case "home": self = .home
+            case "discover": self = .discover
+            case "library": self = .library
+            case "requests", "lidarr": self = .requests
+            case "aurral": self = .aurral
+            case "search": self = .search
+            default: return nil
+            }
+        }
+
+        var rawValue: String {
+            switch self {
+            case .home: "home"
+            case .discover: "discover"
+            case .library: "library"
+            case .requests: "requests"
+            case .aurral: "aurral"
+            case .search: "search"
+            }
+        }
     }
     enum Action: Equatable { case reveal(Tab), push(Tab) }
 
@@ -46,7 +69,7 @@ final class PlayerAlbumNavigation {
 
     func action(for album: PlayerAlbumDestination, from tab: Tab, activeServerID: UUID?) -> Action? {
         guard album.serverID == activeServerID else { return nil }
-        let target: Tab = tab == .lidarr || tab == .aurral ? .home : tab
+        let target: Tab = tab == .requests || tab == .aurral ? .home : tab
         if let visible = visibleAlbums[target],
            visible.serverID == album.serverID, visible.albumID == album.albumID {
             return .reveal(target)

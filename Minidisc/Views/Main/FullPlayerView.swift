@@ -376,6 +376,7 @@ private struct TrackInfoSection: View {
     @State private var shareRequest: DisplayableSong?
     @State private var preparedShare: PreparedTrackShare?
     @State private var trackInformation: DisplayableSong?
+    @State private var showListenTogether = false
 
     init(
         playerState: PlayerState,
@@ -500,6 +501,10 @@ private struct TrackInfoSection: View {
                         }
                         .disabled(!isOnline || playerState.currentTrack == nil || playerState.currentTrack?.usesSubsonicID == false)
                         Divider()
+                        Button("Listen Together", systemImage: "person.2.wave.2") {
+                            showListenTogether = true
+                        }
+                        Divider()
                     }
                     if container?.serverState.activeServer != nil && playerState.currentTrack?.usesSubsonicID != false {
                         Button {
@@ -527,6 +532,9 @@ private struct TrackInfoSection: View {
         }
         .sheet(item: $trackInformation) { track in
             TrackInformationSheet(track: track)
+        }
+        .sheet(isPresented: $showListenTogether) {
+            CollaborativeSessionView()
         }
         .task(id: shareRequest?.id) {
             await prepareRequestedShare()

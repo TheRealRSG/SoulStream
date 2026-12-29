@@ -135,6 +135,7 @@ struct MinidiscApp: App {
                 activeContainer?.offlineFavoritesSync.revision += 1
                 activeContainer?.offlineLibrary.revision += 1
                 activeContainer?.offlineArtworkSync.revision += 1
+                Task { await activeContainer?.soulSyncSettings.evaluateSessionHealth(trigger: .foreground) }
             }
             if newPhase == .inactive, let container = activeContainer {
                 Task { await container.playerService.saveCurrentPosition() }
@@ -313,6 +314,10 @@ private struct AppLaunchContent: View {
             RootView()
                 // Toast content renders cover art, so these environments must wrap the overlay too.
                 .toastOverlay()
+                .onOpenURL { url in
+                    if container.soulSyncSettings.handleOpenURL(url) { return }
+                    container.collaborativeSession.handleOpenURL(url)
+                }
                 .environment(\.appContainer, container)
                 .environment(container.dominantColorExtractor)
                 .environment(container.artworkImageCache)
@@ -336,7 +341,7 @@ private struct AppLaunchFailureView: View {
         ContentUnavailableView {
             Label("Unable to Load", systemImage: "externaldrive.badge.exclamationmark")
         } description: {
-            Text("Minidisc couldn't open its local data. You can try again without restarting the app.")
+            Text("SoulStream couldn't open its local data. You can try again without restarting the app.")
         } actions: {
             ShareLink(item: diagnosticReport) {
                 Label("Share Diagnostics", systemImage: "square.and.arrow.up")

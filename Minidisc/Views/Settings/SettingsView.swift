@@ -59,6 +59,7 @@ struct SettingsView: View {
                     Label("Application", systemImage: "paintbrush")
                         .foregroundStyle(.primary)
                 }
+                .accessibilityIdentifier("settings.application")
                 NavigationLink {
                     PlaybackSettingsView()
                 } label: {
@@ -77,6 +78,12 @@ struct SettingsView: View {
                     IntegrationsSettingsView()
                 } label: {
                     Label("Integrations", systemImage: "puzzlepiece.extension")
+                        .foregroundStyle(.primary)
+                }
+                NavigationLink {
+                    CollaborativeSessionView()
+                } label: {
+                    Label("Listen Together", systemImage: "person.2.wave.2")
                         .foregroundStyle(.primary)
                 }
             }
@@ -160,7 +167,14 @@ struct SettingsView: View {
                     .foregroundStyle(.primary)
             }
         } header: {
-            Text("About")
+            HStack(spacing: MinidiscSpacing.s) {
+                Image("SoulStreamLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .accessibilityHidden(true)
+                Text("About")
+            }
         } footer: {
             Text("Version \(Self.appVersion)")
                 .frame(maxWidth: .infinity)
@@ -534,8 +548,8 @@ private struct LibraryIndexStorageSection: View {
             "The album count will be determined after metadata synchronization."
         }
         let warning = activeServerAlbumCount >= LibraryIndexMaintenanceService.largeLibraryAlbumThreshold
-            ? " This is a large library; keep Minidisc open and connected to Wi-Fi. You can cancel and resume later."
-            : " Keep Minidisc open until it finishes. You can cancel and resume later."
+            ? " This is a large library; keep SoulStream open and connected to Wi-Fi. You can cancel and resume later."
+            : " Keep SoulStream open until it finishes. You can cancel and resume later."
         return "\(scope) All metadata will be synchronized, then album recommendations will be precomputed one at a time.\(warning)"
     }
 
@@ -871,6 +885,12 @@ private struct IntegrationsSettingsView: View {
                     }
                 }
                 NavigationLink {
+                    SoulSyncSettingsView()
+                } label: {
+                    Text("SoulSync")
+                        .foregroundStyle(.primary)
+                }
+                NavigationLink {
                     LidarrSettingsView()
                 } label: {
                     Text("Lidarr")
@@ -935,6 +955,7 @@ private struct ApplicationSettingsView: View {
         .formStyle(.grouped)
         .navigationTitle("Application")
         .navigationBarTitleDisplayModeInline()
+        .accessibilityIdentifier("application-settings")
     }
 }
 

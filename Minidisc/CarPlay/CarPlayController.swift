@@ -12,13 +12,15 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
     private let browse = CPListTemplate(title: String(localized: "Library"), sections: [])
     private let playlists = CPListTemplate(title: String(localized: "Playlists"), sections: [])
     private let queue = CPListTemplate(title: String(localized: "Queue"), sections: [])
+    private let listenTogether = CPListTemplate(title: String(localized: "Listen Together"), sections: [])
+    private let scanToJoin = CPListTemplate(title: String(localized: "Scan to Join"), sections: [])
     private var queueDetail: CPListTemplate?
     private var tasks: [UUID: Task<Void, Never>] = [:]
     private var loads: [ObjectIdentifier: Task<Void, Never>] = [:]
     private var loadIDs: [ObjectIdentifier: UUID] = [:]
     private var connected = false
     private var displayedContext: CarPlayContext?
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Minidisc", category: "CarPlay")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "SoulStream", category: "CarPlay")
 
     init(container: AppContainer, interface: CPInterfaceController) {
         self.container = container; self.interface = interface
@@ -119,9 +121,21 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
             _ = container.playerState.repeatMode
             _ = container.playerState.isShuffled
             _ = container.playerState.playbackState
+            _ = container.collaborativeSession.role
+            _ = container.collaborativeSession.pairingPIN
+            _ = container.collaborativeSession.pendingGuests
+            _ = container.collaborativeSession.connectedGuests
+            _ = container.collaborativeSession.browserJoinURL
+            _ = container.collaborativeSession.lanAddress
+            _ = container.collaborativeSession.httpPort
+            _ = container.collaborativeSession.pairingToken
+            _ = container.collaborativeSession.qrImage
+            _ = container.collaborativeSession.shortBrowserURL
             updateNowPlaying()
             renderQueue(queue)
             if let queueDetail { renderQueue(queueDetail) }
+            renderListenTogether()
+            renderScanToJoin()
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in self?.observePlayback() }
         }
@@ -251,7 +265,7 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
         }
         if count == 0 {
             let text = content.context.serverID == nil
-                ? String(localized: "Add music or connect a server in Minidisc on your iPhone.", table: "CarPlay")
+                ? String(localized: "Add music or connect a server in SoulStream on your iPhone.", table: "CarPlay")
                 : String(localized: "No music available here.", table: "CarPlay")
             rows.append(message(text))
         }
@@ -335,7 +349,130 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
         repeatButton.isEnabled = now.isUpNextButtonEnabled
         shuffle.isSelected = state.isShuffled
         repeatButton.isSelected = state.repeatMode != .off
-        now.updateNowPlayingButtons([shuffle, repeatButton])
+        let sessionActive = container.collaborativeSession.role == .host
+        let listen = CPNowPlayingImageButton(image: UIImage(systemName: sessionActive ? "person.2.fill" : "person.2")!) { [weak self] _ in
+            self?.showListenTogether()
+        }
+        listen.isSelected = sessionActive
+        now.updateNowPlayingButtons([shuffle, repeatButton, listen])
+    }
+
+    private func showListenTogether() {
+        renderListenTogether()
+        push(listenTogether)
+    }
+
+    private func showScanToJoin() {
+        renderScanToJoin()
+        push(scanToJoin)
+    }
+
+    private func renderListenTogether() {
+        let session = container.collaborativeSession
+        var rows: [CPListTemplateItem] = []
+        if session.role == .host {
+            rows.append(message(session.statusMessage ?? String(localized: "Passenger session active")))
+            if session.transport == .multipeer {
+                rows.append(item(String(localized: "Scan to Join"), detail: String(localized: "Show a large QR for passenger phones"), symbol: "qrcode") { [weak self] in
+                    self?.showScanToJoin()
+                })
+                if let qrRow = carPlayQRRow() {
+                    rows.append(qrRow)
+                }
+            }
+            if !session.pairingPIN.isEmpty {
+                rows.append(message(String(localized: "PIN \(session.pairingPIN)")))
+            }
+            if let shortURL = session.shortBrowserURL {
+                rows.append(message(shortURL))
+            } else if let address = session.lanAddress, let port = session.httpPort {
+                rows.append(message(String(localized: "Guest page \(address):\(port)")))
+            }
+            rows.append(message(String(localized: "Passengers must be on the same Wi-Fi or your Personal Hotspot.")))
+            rows.append(contentsOf: pendingGuestRows().map { $0 as CPListTemplateItem })
+            rows.append(item(String(localized: "End Session"), symbol: "xmark.circle") { [weak self] in
+                self?.container.collaborativeSession.stopSession()
+                self?.renderListenTogether()
+                self?.renderScanToJoin()
+            })
+        } else {
+            rows.append(item(String(localized: "Start Passenger Session"), symbol: "qrcode") { [weak self] in
+                self?.container.collaborativeSession.startLocalHostSession()
+                self?.renderListenTogether()
+                self?.showScanToJoin()
+            })
+            rows.append(item(String(localized: "Start SharePlay"), symbol: "person.2.wave.2") { [weak self] in
+                await self?.container.collaborativeSession.startSharePlaySession()
+                self?.renderListenTogether()
+            })
+            rows.append(message(String(localized: "Passengers scan the QR code with any phone camera. They must join the same Wi-Fi or your Personal Hotspot.")))
+        }
+        fillItems(listenTogether, rows)
+    }
+
+    private func renderScanToJoin() {
+        let session = container.collaborativeSession
+        var rows: [CPListTemplateItem] = []
+        guard session.role == .host, session.transport == .multipeer else {
+            rows.append(message(String(localized: "Start a passenger session to show the join QR code.")))
+            fillItems(scanToJoin, rows)
+            return
+        }
+        if let qrRow = carPlayQRRow() {
+            rows.append(qrRow)
+        } else {
+            rows.append(message(String(localized: "Waiting for a Wi-Fi or Personal Hotspot address.")))
+        }
+        if !session.pairingPIN.isEmpty {
+            rows.append(message(String(localized: "PIN \(session.pairingPIN)")))
+        }
+        if let shortURL = session.shortBrowserURL {
+            rows.append(message(shortURL))
+        }
+        rows.append(message(String(localized: "Scan with any phone camera. Stay on this Wi-Fi or hotspot.")))
+        rows.append(contentsOf: pendingGuestRows().map { $0 as CPListTemplateItem })
+        fillItems(scanToJoin, rows)
+    }
+
+    /// Full-height CarPlay card image is the largest list artwork audio apps can show.
+    private func carPlayQRRow() -> CPListImageRowItem? {
+        let pointSize = CPListImageRowItemCardElement.maximumFullHeightImageSize
+        let scale = max(interface.carTraitCollection.displayScale, 1)
+        let pixelSize = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
+        guard let image = container.collaborativeSession.carPlayQRImage(fitting: pixelSize) else { return nil }
+        let element = CPListImageRowItemCardElement(
+            image: image,
+            showsImageFullHeight: true,
+            title: String(localized: "Scan to join"),
+            subtitle: String(localized: "Any phone camera"),
+            tintColor: .white
+        )
+        let row = CPListImageRowItem(
+            text: String(localized: "Passenger QR"),
+            cardElements: [element],
+            allowsMultipleLines: false
+        )
+        row.listImageRowHandler = { _, _, completion in
+            completion()
+        }
+        return row
+    }
+
+    private func pendingGuestRows() -> [CPListItem] {
+        var rows: [CPListItem] = []
+        for guest in container.collaborativeSession.pendingGuests {
+            rows.append(item(String(localized: "Approve \(guest.displayName)"), symbol: "checkmark.circle") { [weak self] in
+                self?.container.collaborativeSession.approveGuest(guest)
+                self?.renderListenTogether()
+                self?.renderScanToJoin()
+            })
+            rows.append(item(String(localized: "Deny \(guest.displayName)"), symbol: "xmark.circle") { [weak self] in
+                self?.container.collaborativeSession.rejectGuest(guest)
+                self?.renderListenTogether()
+                self?.renderScanToJoin()
+            })
+        }
+        return rows
     }
 
     func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
@@ -395,6 +532,10 @@ final class CarPlayController: NSObject, CPNowPlayingTemplateObserver, CPTabBarT
     }
 
     private func fill(_ template: CPListTemplate, _ rows: [CPListItem]) {
+        fillItems(template, rows.map { $0 as CPListTemplateItem })
+    }
+
+    private func fillItems(_ template: CPListTemplate, _ rows: [CPListTemplateItem]) {
         template.updateSections([CPListSection(items: rows)])
     }
 

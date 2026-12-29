@@ -25,7 +25,7 @@ nonisolated enum SyncResult: Sendable, Equatable {
 }
 
 actor WrappedPlaylistService {
-    nonisolated static let wrappedPlaylistNamePrefix = "Minidisc Wrapped "
+    nonisolated static let wrappedPlaylistNamePrefix = "SoulStream Wrapped "
 
     private let statsService: StatsService
     private let preferences: WrappedPreferences
@@ -54,7 +54,7 @@ actor WrappedPlaylistService {
         self.makeClient = clientFactory
     }
 
-    /// Replaces the annual "Minidisc Wrapped <year>" playlist with the top 100
+    /// Replaces the annual "SoulStream Wrapped <year>" playlist with the top 100
     /// tracks listened to so far this year. Idempotent within a calendar month:
     /// a second call in the same month returns `.upToDate` without a server round-trip.
     func runYearlyPlaylistSyncIfNeeded(
@@ -276,7 +276,7 @@ actor WrappedPlaylistService {
 
     private func getOrCreatePlaylist(for year: Int, serverId: String, client: any PlaylistSyncClient) async throws -> String {
         try Task.checkCancellation()
-        let name = "Minidisc Wrapped \(year)"
+        let name = "SoulStream Wrapped \(year)"
         // Validate cached IDs against the live list before replacing playlist contents.
         let playlists = try await client.getPlaylists(username: nil)
         try Task.checkCancellation()

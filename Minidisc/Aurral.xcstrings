@@ -3199,54 +3199,54 @@
         }
       }
     },
-    "Minidisc will forget this instance and its API key.": {
+    "SoulStream will forget this instance and its API key.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc oubliera cette instance et sa clé API."
+            "value": "SoulStream oubliera cette instance et sa clé API."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc entfernt diese Instanz und ihren API-Schlüssel."
+            "value": "SoulStream entfernt diese Instanz und ihren API-Schlüssel."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το Minidisc θα ξεχάσει αυτή την εγκατάσταση και το κλειδί API της."
+            "value": "Το SoulStream θα ξεχάσει αυτή την εγκατάσταση και το κλειδί API της."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc olvidará esta instancia y su clave de API."
+            "value": "SoulStream olvidará esta instancia y su clave de API."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc dimenticherà questa istanza e la sua chiave API."
+            "value": "SoulStream dimenticherà questa istanza e la sua chiave API."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このインスタンスと API キーを Minidisc から削除します。"
+            "value": "このインスタンスと API キーを SoulStream から削除します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc 将移除此实例及其 API 密钥。"
+            "value": "SoulStream 将移除此实例及其 API 密钥。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minidisc 將移除此執行個體及其 API 金鑰。"
+            "value": "SoulStream 將移除此執行個體及其 API 金鑰。"
           }
         }
       }

@@ -14,7 +14,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let loading = CPListItem(text: String(localized: "Loading…"), detailText: nil)
         loading.isEnabled = false
         interfaceController.setRootTemplate(
-            CPListTemplate(title: "Minidisc", sections: [CPListSection(items: [loading])]),
+            CPListTemplate(title: "SoulStream", sections: [CPListSection(items: [loading])]),
             animated: false,
             completion: CarPlayController.templateCompletion("show loading screen") { [weak self, weak templateApplicationScene] _ in
                 // Finish the connection even if the temporary screen was refused.
@@ -34,7 +34,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 controller.start()
             } catch {
                 guard let self, self.connection == connection, !Task.isCancelled else { return }
-                let item = CPListItem(text: String(localized: "Open Minidisc on your iPhone to finish setup.", table: "CarPlay"),
+                let item = CPListItem(text: String(localized: "Open SoulStream on your iPhone to finish setup.", table: "CarPlay"),
                                       detailText: String(localized: "Retry"))
                 item.handler = { [weak self, weak templateApplicationScene] _, completion in
                     completion()
@@ -42,7 +42,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     self.templateApplicationScene(templateApplicationScene, didConnect: interfaceController)
                 }
                 interfaceController.setRootTemplate(
-                    CPListTemplate(title: "Minidisc", sections: [CPListSection(items: [item])]),
+                    CPListTemplate(title: "SoulStream", sections: [CPListSection(items: [item])]),
                     animated: false, completion: CarPlayController.templateCompletion("show retry screen"))
             }
         }

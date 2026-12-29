@@ -53,7 +53,7 @@ struct RecommendationLinks: View {
                     case .artist:
                         linkLabel(Text("Add to Lidarr"), symbol: "plus")
                     case .release:
-                        linkLabel(Text("Open Artist in Lidarr"), symbol: MainTab.lidarr.symbol)
+                        linkLabel(Text("Open Artist in Lidarr"), symbol: MainTab.requests.symbol)
                     }
                 }
                 .buttonStyle(.plain)
