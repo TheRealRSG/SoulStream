@@ -104,17 +104,24 @@ final class MultipeerTransport: NSObject, MCSessionDelegate, MCNearbyServiceAdve
         invitationHandler: @escaping (Bool, MCSession?) -> Void
     ) {
         let name = peerID.displayName
+        // MultipeerConnectivity delivers invitation handlers on a background queue and they are
+        // not Sendable. Host approval happens later on the main actor, so the handler is boxed
+        // for that hop and invoked only after the host accepts or declines.
+        let respondToInvitation = InvitationHandlerBox(invitationHandler)
         Task { @MainActor in
             self.onInvitation?(name) { accepted in
-                invitationHandler(accepted, accepted ? self.session : nil)
+                respondToInvitation.handler(accepted, accepted ? self.session : nil)
             }
         }
     }
 
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String: String]?) {
         let name = peerID.displayName
+        // MCPeerID is immutable after creation but is not Sendable. Discovery callbacks arrive
+        // off the main actor, so the peer identity is boxed before hopping to store it.
+        let peer = PeerIDBox(peerID: peerID)
         Task { @MainActor in
-            self.discovered[name] = peerID
+            self.discovered[name] = peer.peerID
             self.onFoundPeer?(name)
             _ = info
         }
@@ -166,4 +173,18 @@ final class MultipeerTransport: NSObject, MCSessionDelegate, MCNearbyServiceAdve
         at localURL: URL?,
         withError error: Error?
     ) {}
+}
+
+/// Boxes a Multipeer invitation callback so it can hop to the main actor for host approval.
+private nonisolated struct InvitationHandlerBox: @unchecked Sendable {
+    let handler: (Bool, MCSession?) -> Void
+
+    init(_ handler: @escaping (Bool, MCSession?) -> Void) {
+        self.handler = handler
+    }
+}
+
+/// Boxes an `MCPeerID` discovered off the main actor. Peer IDs do not change after creation.
+private nonisolated struct PeerIDBox: @unchecked Sendable {
+    let peerID: MCPeerID
 }
