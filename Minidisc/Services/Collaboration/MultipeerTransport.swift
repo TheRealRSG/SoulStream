@@ -28,6 +28,10 @@ final class MultipeerTransport: NSObject, MCSessionDelegate, MCNearbyServiceAdve
     var localDisplayName: String { peerID.displayName }
 
     func startHosting(sessionID: String, token: String) {
+        guard ProcessEntitlements.hasBluetoothAlwaysUsage else {
+            logger.error("Multipeer hosting skipped: NSBluetoothAlwaysUsageDescription is missing")
+            return
+        }
         stop()
         let session = makeSession()
         self.session = session
@@ -42,6 +46,10 @@ final class MultipeerTransport: NSObject, MCSessionDelegate, MCNearbyServiceAdve
     }
 
     func startBrowsing() {
+        guard ProcessEntitlements.hasBluetoothAlwaysUsage else {
+            logger.error("Multipeer browsing skipped: NSBluetoothAlwaysUsageDescription is missing")
+            return
+        }
         stopBrowsing()
         if session == nil { session = makeSession() }
         let browser = MCNearbyServiceBrowser(peer: peerID, serviceType: Self.serviceType)

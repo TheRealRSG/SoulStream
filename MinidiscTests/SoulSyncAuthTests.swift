@@ -562,6 +562,24 @@ struct SiriSettingsEntitlementTests {
             #expect(status == .denied)
         }
     }
+
+    @Test func missingSiriEntitlementNeverReportsAvailable() {
+        if !ProcessEntitlements.hasSiri {
+            #expect(SiriAuthorization.isAvailable == false)
+            #expect(SiriAuthorization.currentStatus() == .denied)
+        }
+        #expect(ProcessEntitlements.hasSiri == MinidiscSiriEntitlementAvailable())
+    }
+
+    @Test func groupSessionAndBluetoothProbesAreStable() {
+        let group = ProcessEntitlements.hasGroupSession
+        let bluetooth = ProcessEntitlements.hasBluetoothAlwaysUsage
+        #expect(group == ProcessEntitlements.hasGroupSession)
+        #expect(bluetooth == ProcessEntitlements.hasBluetoothAlwaysUsage)
+        if Bundle.main.object(forInfoDictionaryKey: "NSBluetoothAlwaysUsageDescription") == nil {
+            #expect(bluetooth == false)
+        }
+    }
 }
 
 @Suite("Toast error duration")

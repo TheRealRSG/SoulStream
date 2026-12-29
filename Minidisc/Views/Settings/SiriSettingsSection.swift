@@ -5,8 +5,8 @@ import UIKit
 struct SiriSettingsSection: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @State private var authorization = SiriAuthorization.currentStatus()
-    @State private var siriAvailable = SiriAuthorization.isAvailable
+    @State private var authorization = INSiriAuthorizationStatus.notDetermined
+    @State private var siriAvailable = false
 
     var body: some View {
         Section {
@@ -41,6 +41,7 @@ struct SiriSettingsSection: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refresh() }
         }
+        .accessibilityIdentifier("application-siri-section")
     }
 
     private func refresh() {
@@ -60,12 +61,13 @@ struct SiriSettingsSection: View {
     }
 }
 
-/// `INPreferences` raises an Objective-C exception when the Siri entitlement is
-/// missing. The bridge catches that so Application settings can open.
+/// `INPreferences` aborts when the Siri entitlement is missing. Status is read
+/// only after `ProcessEntitlements.hasSiri` is true.
 enum SiriAuthorization {
     static var isAvailable: Bool { ProcessEntitlements.hasSiri }
 
     static func currentStatus() -> INSiriAuthorizationStatus {
-        MinidiscSiriAuthorizationStatus()
+        guard isAvailable else { return .denied }
+        return MinidiscSiriAuthorizationStatus()
     }
 }

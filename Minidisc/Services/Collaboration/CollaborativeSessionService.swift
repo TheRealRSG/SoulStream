@@ -114,6 +114,9 @@ final class CollaborativeSessionService {
         pairingToken = Self.randomToken()
         pairingPIN = Self.randomPIN()
         approvedTokens = [pairingToken]
+        if !ProcessEntitlements.hasBluetoothAlwaysUsage {
+            statusMessage = String(localized: "Nearby passenger sessions need Bluetooth access, which this install does not include.")
+        }
         let link = CollaborativeJoinLink(
             sessionID: sessionID,
             peerName: multipeer.localDisplayName,
@@ -134,6 +137,10 @@ final class CollaborativeSessionService {
     }
 
     func startSharePlaySession() async {
+        guard ProcessEntitlements.hasGroupSession else {
+            statusMessage = String(localized: "SharePlay is not available in this install.")
+            return
+        }
         stopSession()
         role = .host
         transport = .sharePlay

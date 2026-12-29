@@ -3,8 +3,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// `INPreferences` raises if the process lacks `com.apple.developer.siri`.
-/// These wrappers catch that exception so Settings > Application cannot crash.
+/// Reads a signed entitlement for this process. Does not call Intents or Group Activities.
+BOOL MinidiscProcessHasEntitlement(NSString *entitlement);
+
+/// `INPreferences` throws from `dispatch_once` when `com.apple.developer.siri` is
+/// missing. That exception is not catchable with `@try`. These wrappers skip the
+/// Intents call unless the signed entitlement is present.
 INSiriAuthorizationStatus MinidiscSiriAuthorizationStatus(void);
 void MinidiscRequestSiriAuthorization(void (^handler)(INSiriAuthorizationStatus status));
 BOOL MinidiscSiriEntitlementAvailable(void);
