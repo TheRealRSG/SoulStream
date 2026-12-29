@@ -12,25 +12,37 @@ final class SoulSyncRequestsViewModel {
     var errorMessage: String?
     var reviewAccess: SoulSyncReviewAccess = .unknown
     var reviewAccessMessage: String?
+    var needsSoulSyncSignIn = false
+    var isSignedIn = false
 
     private var client: SoulSyncClient?
     private var actionInFlight: Set<String> = []
+    private var stickyError = false
+
+    func dismissError() {
+        stickyError = false
+        errorMessage = nil
+    }
 
     var reviewCount: Int { reviewItems.count }
 
-    var webReviewAvailable: Bool {
-        if case .denied = reviewAccess { return false }
-        return true
-    }
+    var webReviewAvailable: Bool { true }
 
     func canAct(on item: SoulSyncReviewItem) -> Bool {
-        if item.kind == .wishlistFailure { return true }
-        return webReviewAvailable
+        true
     }
 
     func load(using settings: SoulSyncSettings?) async {
         isLoading = true
         defer { isLoading = false }
+        isSignedIn = settings?.isSignedIn == true
+        if isSignedIn {
+            needsSoulSyncSignIn = false
+            if case .denied = reviewAccess {
+                reviewAccess = .unknown
+                reviewAccessMessage = nil
+            }
+        }
         client = await settings?.makeClient()
         guard let client else {
             errorMessage = String(localized: "Connect SoulSync in Settings.")
@@ -44,8 +56,11 @@ final class SoulSyncRequestsViewModel {
             wishlist = page.tracks
             downloads = (try? await client.downloads()) ?? []
             await loadReview(using: client, wishlist: page.tracks)
-            errorMessage = nil
+            if !stickyError {
+                errorMessage = nil
+            }
         } catch {
+            stickyError = false
             errorMessage = Self.message(for: error)
         }
     }
@@ -57,6 +72,7 @@ final class SoulSyncRequestsViewModel {
             wishlist.removeAll { $0.id == track.id }
             reviewItems.removeAll { $0.wishlistRemovalID == track.removalID && $0.kind == .wishlistFailure }
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -67,6 +83,7 @@ final class SoulSyncRequestsViewModel {
             try await client.cancelDownload(id: task.id, username: task.username)
             downloads.removeAll { $0.id == task.id }
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -79,6 +96,7 @@ final class SoulSyncRequestsViewModel {
             try await client.processWishlist()
             await load(using: settings)
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -100,10 +118,8 @@ final class SoulSyncRequestsViewModel {
         settings: SoulSyncSettings?,
         action: (SoulSyncClient) async throws -> Void
     ) async {
-        guard canAct(on: item) else {
-            errorMessage = reviewAccessMessage
-            return
-        }
+        isSignedIn = settings?.isSignedIn == true
+        client = await settings?.makeClient() ?? client
         guard let client else { return }
         guard !actionInFlight.contains(item.id) else { return }
         actionInFlight.insert(item.id)
@@ -118,17 +134,22 @@ final class SoulSyncRequestsViewModel {
 
         do {
             try await action(client)
+            stickyError = false
             errorMessage = nil
+            needsSoulSyncSignIn = false
         } catch {
             reviewItems = previousReview
             wishlist = previousWishlist
-            let message = Self.message(for: error)
+            let message = Self.actionMessage(for: error, signedIn: settings?.isSignedIn == true)
+            stickyError = true
             errorMessage = message
-            if Self.isAdminRefusal(error) {
-                reviewAccess = .denied(Self.adminRefusalExplanation)
-                reviewAccessMessage = Self.adminRefusalExplanation
+            needsSoulSyncSignIn = Self.needsSignIn(for: error, signedIn: settings?.isSignedIn == true)
+            if needsSoulSyncSignIn {
+                reviewAccess = .denied(Self.signInToApproveMessage)
+                reviewAccessMessage = Self.signInToApproveMessage
             }
             await load(using: settings)
+            stickyError = true
             errorMessage = message
         }
     }
@@ -205,13 +226,13 @@ final class SoulSyncRequestsViewModel {
         }
     }
 
-    static let adminRefusalExplanation = String(localized: "This API key cannot approve or deny review items. Use an admin key from SoulSync Settings › API. If Require login or a launch PIN is on, quarantine and unverified-file actions also need that admin session rule on the server.")
+    static let signInToApproveMessage = String(localized: "Sign in to SoulSync to approve this")
+
+    static let adminRefusalExplanation = String(localized: "This API key cannot approve or deny review items. Sign in to SoulSync in Settings, or use an admin key from SoulSync Settings › API.")
 
     static func isAdminRefusal(_ error: Error) -> Bool {
         if let error = error as? SoulSyncError {
             switch error {
-            case .unauthorized:
-                return true
             case .api(_, let message):
                 let lowered = message.lowercased()
                 return lowered.contains("admin") || lowered.contains("read-only") || lowered.contains("scope")
@@ -220,6 +241,30 @@ final class SoulSyncRequestsViewModel {
             }
         }
         return false
+    }
+
+    static func needsSignIn(for error: Error, signedIn: Bool) -> Bool {
+        if signedIn { return false }
+        if let error = error as? SoulSyncError {
+            switch error {
+            case .api(let code, let message):
+                if code == "LOGIN_REQUIRED" { return true }
+                let lowered = message.lowercased()
+                return lowered.contains("sign in to soulsync") || isAdminRefusal(error)
+            case .unauthorized:
+                return true
+            default:
+                return false
+            }
+        }
+        return false
+    }
+
+    static func actionMessage(for error: Error, signedIn: Bool) -> String {
+        if needsSignIn(for: error, signedIn: signedIn) {
+            return signInToApproveMessage
+        }
+        return message(for: error)
     }
 
     static func message(for error: Error) -> String {

@@ -59,6 +59,7 @@ struct SettingsView: View {
                     Label("Application", systemImage: "paintbrush")
                         .foregroundStyle(.primary)
                 }
+                .accessibilityIdentifier("settings.application")
                 NavigationLink {
                     PlaybackSettingsView()
                 } label: {
@@ -954,6 +955,7 @@ private struct ApplicationSettingsView: View {
         .formStyle(.grouped)
         .navigationTitle("Application")
         .navigationBarTitleDisplayModeInline()
+        .accessibilityIdentifier("application-settings")
     }
 }
 

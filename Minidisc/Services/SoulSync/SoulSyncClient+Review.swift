@@ -14,7 +14,8 @@ extension SoulSyncClient {
         let encoded = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
         try await postWeb(
             path: "/api/quarantine/\(encoded)/approve",
-            body: SoulSyncQuarantineApproveRequest(removeSiblings: true)
+            body: SoulSyncQuarantineApproveRequest(removeSiblings: true),
+            auth: .sessionPreferred
         )
     }
 
@@ -22,7 +23,8 @@ extension SoulSyncClient {
         let encoded = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
         try await deleteWeb(
             path: "/api/quarantine/\(encoded)",
-            query: [URLQueryItem(name: "siblings", value: "1")]
+            query: [URLQueryItem(name: "siblings", value: "1")],
+            auth: .sessionPreferred
         )
     }
 
@@ -35,11 +37,11 @@ extension SoulSyncClient {
     }
 
     func approveVerification(historyID: Int) async throws {
-        try await postWebIgnoringBody(path: "/api/verification/\(historyID)/approve")
+        try await postWebIgnoringBody(path: "/api/verification/\(historyID)/approve", auth: .sessionPreferred)
     }
 
     func denyVerification(historyID: Int) async throws {
-        try await postWebIgnoringBody(path: "/api/verification/\(historyID)/delete")
+        try await postWebIgnoringBody(path: "/api/verification/\(historyID)/delete", auth: .sessionPreferred)
     }
 
     func pendingMusicRequests() async throws -> SoulSyncMusicRequestsList {

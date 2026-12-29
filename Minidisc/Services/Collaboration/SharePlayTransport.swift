@@ -28,6 +28,10 @@ final class SharePlayTransport {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "SoulStream", category: "SharePlay")
 
     func startListening() {
+        guard ProcessEntitlements.hasGroupSession else {
+            logger.info("SharePlay skipped: this install is missing the Group Activities entitlement")
+            return
+        }
         tasks.append(Task { [weak self] in
             for await session in SoulStreamListenTogether.sessions() {
                 guard let self, !Task.isCancelled else { return }
@@ -37,6 +41,9 @@ final class SharePlayTransport {
     }
 
     func activate(sessionID: String) async throws {
+        guard ProcessEntitlements.hasGroupSession else {
+            throw CollaborativeSessionError.sharePlayUnavailable
+        }
         let activity = SoulStreamListenTogether(sessionID: sessionID)
         switch await activity.prepareForActivation() {
         case .activationPreferred:

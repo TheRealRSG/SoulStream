@@ -6,11 +6,17 @@ struct SoulSyncSettingsView: View {
 
     @State private var urlInput = ""
     @State private var apiKeyInput = ""
+    @State private var usernameInput = ""
+    @State private var passwordInput = ""
+    @State private var pinInput = ""
     @State private var headerRows: [CustomHeaderEntry] = []
     @State private var isTesting = false
+    @State private var isSigningIn = false
     @State private var testResult: TestResult?
+    @State private var signInResult: TestResult?
     @State private var status: SoulSyncSystemStatus?
     @State private var showDisconnectAlert = false
+    @State private var showSignOutAlert = false
     @State private var didLoad = false
 
     private enum TestResult: Equatable {
@@ -20,10 +26,21 @@ struct SoulSyncSettingsView: View {
 
     private var settings: SoulSyncSettings? { container?.soulSyncSettings }
     private var isConnected: Bool { settings?.isConnected == true }
+    private var isSignedIn: Bool { settings?.isSignedIn == true }
 
     var body: some View {
         Form {
+            if let needsReauth = settings?.needsReauth {
+                Section {
+                    SoulSyncReauthBanner(reason: needsReauth.reason.shortMessage) {
+                        if !needsReauth.username.isEmpty {
+                            usernameInput = needsReauth.username
+                        }
+                    }
+                }
+            }
             aboutSection
+            signInSection
             connectionSection
             headersSection
             if isConnected {
@@ -40,6 +57,12 @@ struct SoulSyncSettingsView: View {
                 apiKeyInput = creds.apiKey
                 headerRows = creds.headers.map { CustomHeaderEntry(key: $0.key, value: $0.value) }
             }
+            if let login = await settings?.currentLogin() {
+                usernameInput = login.username
+            }
+            if let prefill = settings?.needsReauth?.username, !prefill.isEmpty {
+                usernameInput = prefill
+            }
             if isConnected { await refreshStatus() }
         }
     }
@@ -51,6 +74,83 @@ struct SoulSyncSettingsView: View {
                 .foregroundStyle(.secondary)
             Link("Learn about SoulSync →", destination: URL(string: "https://github.com/Nezreka/SoulSync")!)
                 .font(.minidiscCaption)
+        }
+    }
+
+    private var signInSection: some View {
+        Section {
+            if isSignedIn, let settings {
+                LabeledContent("Signed in") {
+                    Text(settings.signedInName.isEmpty ? "SoulSync" : settings.signedInName)
+                }
+                if settings.signedInIsAdmin {
+                    LabeledContent("Role") { Text("Admin") }
+                }
+                Button("Sign Out", role: .destructive) { showSignOutAlert = true }
+                    .accessibilityIdentifier("soulsync.settings.sign-out")
+            } else {
+                TextField("Username", text: $usernameInput)
+                    .textContentType(.username)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .accessibilityIdentifier("soulsync.settings.username")
+                SecureField("Password", text: $passwordInput)
+                    .textContentType(.password)
+                    .accessibilityIdentifier("soulsync.settings.password")
+                SecureField("Launch PIN (if required)", text: $pinInput)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("soulsync.settings.pin")
+
+                Button {
+                    Task { await signIn() }
+                } label: {
+                    HStack {
+                        Text("Sign in to SoulSync")
+                        if isSigningIn {
+                            Spacer()
+                            ProgressView().controlSize(.small)
+                        }
+                    }
+                }
+                .disabled(!canSignIn || isSigningIn)
+                .accessibilityIdentifier("soulsync.settings.sign-in")
+            }
+
+            if let signInResult {
+                switch signInResult {
+                case .success:
+                    Label("Signed in.", systemImage: "checkmark.circle")
+                        .font(.minidiscCaption)
+                        .foregroundStyle(.green)
+                case .failure(let message):
+                    SoulSyncExpandableMessage(text: message)
+                }
+            }
+        } header: {
+            Text("Account")
+        } footer: {
+            Text("Sign in with the same username and password as the SoulSync web UI. If the server uses a launch PIN instead of Require login, enter that PIN. SoulStream stores the login in the Keychain and uses the session for admin actions the API key cannot do.")
+        }
+        .alert("Sign out of SoulSync?", isPresented: $showSignOutAlert) {
+            if settings?.apiKeyAutoCreated == true {
+                Button("Sign Out and Remove Key", role: .destructive) {
+                    Task { await signOut(removeAutoCreatedKey: true) }
+                }
+                Button("Sign Out, Keep Key") {
+                    Task { await signOut(removeAutoCreatedKey: false) }
+                }
+            } else {
+                Button("Sign Out", role: .destructive) {
+                    Task { await signOut(removeAutoCreatedKey: false) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            if settings?.apiKeyAutoCreated == true {
+                Text("This clears the saved password and session. The API key SoulStream created can stay on this device or be removed from the device only. The key is not revoked on the server.")
+            } else {
+                Text("This clears the saved password and session. A manually entered API key stays on this device.")
+            }
         }
     }
 
@@ -88,15 +188,13 @@ struct SoulSyncSettingsView: View {
                         .font(.minidiscCaption)
                         .foregroundStyle(.green)
                 case .failure(let message):
-                    Label(message, systemImage: "exclamationmark.triangle")
-                        .font(.minidiscCaption)
-                        .foregroundStyle(.orange)
+                    SoulSyncExpandableMessage(text: message)
                 }
             }
         } header: {
             Text("Instance")
         } footer: {
-            Text("Create an API key in SoulSync under Settings › System › API. SoulStream sends the key in the Authorization and X-API-Key headers, never as a URL query.")
+            Text("Create an API key in SoulSync under Settings › System › API, or sign in above and SoulStream will mint one. The key is sent in the Authorization and X-API-Key headers, never as a URL query.")
         }
     }
 
@@ -144,13 +242,50 @@ struct SoulSyncSettingsView: View {
             Button("Disconnect", role: .destructive) { Task { await disconnect() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("SoulStream forgets the address and the API key. Your SoulSync instance is not changed.")
+            Text("SoulStream forgets the address, the API key, and the saved login. Your SoulSync instance is not changed.")
         }
     }
 
     private var canConnect: Bool {
         !urlInput.trimmingCharacters(in: .whitespaces).isEmpty
             && !apiKeyInput.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private var canSignIn: Bool {
+        let hasURL = !urlInput.trimmingCharacters(in: .whitespaces).isEmpty
+        let hasPasswordLogin = !usernameInput.trimmingCharacters(in: .whitespaces).isEmpty
+            && !passwordInput.isEmpty
+        let hasPIN = !pinInput.isEmpty
+        return hasURL && (hasPasswordLogin || hasPIN)
+    }
+
+    private func signIn() async {
+        guard let settings else { return }
+        isSigningIn = true
+        signInResult = nil
+        defer { isSigningIn = false }
+
+        do {
+            try await settings.signIn(
+                baseURL: urlInput,
+                username: usernameInput,
+                password: passwordInput,
+                launchPIN: pinInput,
+                headers: headersDict()
+            )
+            passwordInput = ""
+            pinInput = ""
+            if let creds = await settings.currentCredentials() {
+                apiKeyInput = creds.apiKey
+            }
+            signInResult = .success
+            await refreshStatus()
+        } catch let error as SoulSyncError {
+            Logger.integrations.warning("[SOULSYNC-LOGIN] failed: \(error.userMessage, privacy: .public)")
+            signInResult = .failure(message(for: error))
+        } catch {
+            signInResult = .failure(error.localizedDescription)
+        }
     }
 
     private func testAndSave() async {
@@ -173,10 +308,10 @@ struct SoulSyncSettingsView: View {
             status = fetchedStatus
             testResult = .success
         } catch let error as SoulSyncError {
-            Logger.integrations.warning("[SOULSYNC-TEST] failed: \(String(describing: error), privacy: .public)")
+            Logger.integrations.warning("[SOULSYNC-TEST] failed: \(error.userMessage, privacy: .public)")
             testResult = .failure(message(for: error))
         } catch {
-            Logger.integrations.warning("[SOULSYNC-TEST] failed: \(error, privacy: .public)")
+            Logger.integrations.warning("[SOULSYNC-TEST] failed: \(error.localizedDescription, privacy: .public)")
             testResult = .failure(error.localizedDescription)
         }
     }
@@ -186,12 +321,29 @@ struct SoulSyncSettingsView: View {
         status = try? await client.systemStatus()
     }
 
+    private func signOut(removeAutoCreatedKey: Bool) async {
+        await settings?.signOut(removeAutoCreatedKey: removeAutoCreatedKey)
+        passwordInput = ""
+        pinInput = ""
+        if removeAutoCreatedKey {
+            apiKeyInput = await settings?.currentCredentials()?.apiKey ?? ""
+        }
+        signInResult = nil
+        if settings?.isConnected != true {
+            status = nil
+        }
+    }
+
     private func disconnect() async {
         await settings?.disconnect()
         apiKeyInput = ""
+        usernameInput = ""
+        passwordInput = ""
+        pinInput = ""
         headerRows = []
         status = nil
         testResult = nil
+        signInResult = nil
     }
 
     private func headersDict() -> [String: String] {
@@ -209,7 +361,7 @@ struct SoulSyncSettingsView: View {
     private func message(for error: SoulSyncError) -> String {
         switch error {
         case .unauthorized:
-            return String(localized: "The API key was rejected.")
+            return String(localized: "The username, password, PIN, or API key was rejected.")
         case .htmlResponse:
             return String(localized: "The server returned a web page, not SoulSync data. A reverse proxy is probably blocking the request.")
         case .offline: return UserFacingError.noNetwork.displayMessage

@@ -5,6 +5,7 @@ struct SoulSyncRequestsView: View {
 
     @State private var model = SoulSyncRequestsViewModel()
     @State private var showSearch = false
+    @State private var showSoulSyncSignIn = false
     @State private var selectedReviewItem: SoulSyncReviewItem?
     @State private var pendingConfirm: ReviewConfirm?
 
@@ -31,7 +32,17 @@ struct SoulSyncRequestsView: View {
             } else {
                 List {
                     if let errorMessage = model.errorMessage {
-                        Text(errorMessage).foregroundStyle(.secondary)
+                        SoulSyncDismissibleErrorBanner(text: errorMessage) {
+                            model.dismissError()
+                        }
+                    }
+                    if let needsReauth = container?.soulSyncSettings.needsReauth {
+                        SoulSyncReauthBanner(reason: needsReauth.reason.shortMessage) {
+                            showSoulSyncSignIn = true
+                        }
+                    } else if model.needsSoulSyncSignIn {
+                        Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
+                            .accessibilityIdentifier("soulsync.requests.sign-in-banner")
                     }
                     needsReviewSection
                     wishlistSection
@@ -52,6 +63,16 @@ struct SoulSyncRequestsView: View {
         }
         .sheet(isPresented: $showSearch, onDismiss: { Task { await reload() } }) {
             SoulSyncSearchView()
+        }
+        .sheet(isPresented: $showSoulSyncSignIn, onDismiss: { Task { await reload() } }) {
+            NavigationStack {
+                SoulSyncSettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { showSoulSyncSignIn = false }
+                        }
+                    }
+            }
         }
         .sheet(item: $selectedReviewItem) { item in
             SoulSyncReviewDetailSheet(
@@ -89,6 +110,9 @@ struct SoulSyncRequestsView: View {
         }
         .task(id: container?.soulSyncSettings.connectionRevision) { await reload() }
         .refreshable { await reload() }
+        .onAppear {
+            Task { await container?.soulSyncSettings.evaluateSessionHealth(trigger: .requestsTab) }
+        }
     }
 
     private var needsReviewSection: some View {
@@ -97,6 +121,13 @@ struct SoulSyncRequestsView: View {
                 Text(reviewAccessMessage)
                     .font(.minidiscCaption)
                     .foregroundStyle(.secondary)
+            }
+            if model.needsSoulSyncSignIn {
+                Text(SoulSyncRequestsViewModel.signInToApproveMessage)
+                    .font(.minidiscCaption)
+                    .foregroundStyle(.secondary)
+                Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
+                    .accessibilityIdentifier("soulsync.requests.sign-in")
             }
             if model.reviewItems.isEmpty {
                 Text("Nothing needs review")
@@ -212,6 +243,7 @@ struct SoulSyncRequestsView: View {
     }
 
     private func reload() async {
+        await container?.soulSyncSettings.evaluateSessionHealth(trigger: .requestsTab)
         await model.load(using: container?.soulSyncSettings)
     }
 
@@ -347,25 +379,58 @@ struct SoulSyncExpandableMessage: View {
             }
         }
         .sheet(isPresented: $showFullText) {
-            NavigationStack {
-                ScrollView {
-                    Text(text)
-                        .font(.minidiscCaption)
-                        .foregroundStyle(.orange)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .textSelection(.enabled)
-                }
-                .navigationTitle("Failure Reason")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showFullText = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(.background)
+            FullMessageSheet(title: "Failure Reason", text: text)
         }
+    }
+}
+
+struct SoulSyncReauthBanner: View {
+    let reason: String
+    var onSignIn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("SoulSync sign-in needed")
+                .font(.minidiscCellTitle)
+            Text(reason)
+                .font(.minidiscCaption)
+                .foregroundStyle(.secondary)
+            Button("Sign in again", action: onSignIn)
+                .accessibilityIdentifier("soulsync.reauth.sign-in")
+        }
+        .accessibilityIdentifier("soulsync.reauth.banner")
+    }
+}
+
+/// Requests errors stay on screen until the listener dismisses them.
+struct SoulSyncDismissibleErrorBanner: View {
+    let text: String
+    var onDismiss: () -> Void
+    @State private var showFullText = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button {
+                showFullText = true
+            } label: {
+                Text(SoulSyncFailureReasonPreview.text(text, expanded: false))
+                    .font(.minidiscCaption)
+                    .foregroundStyle(.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+            }
+            .buttonStyle(.plain)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.minidiscCaption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
+        }
+        .sheet(isPresented: $showFullText) {
+            FullMessageSheet(title: "Error", text: text)
+        }
+        .accessibilityIdentifier("soulsync.requests.error")
     }
 }
