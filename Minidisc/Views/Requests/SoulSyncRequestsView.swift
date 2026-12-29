@@ -40,7 +40,7 @@ struct SoulSyncRequestsView: View {
                                         Text(album).font(.minidiscCaption2).foregroundStyle(.secondary)
                                     }
                                     if let reason = track.failureReason, !reason.isEmpty {
-                                        Text(reason).font(.minidiscCaption2).foregroundStyle(.orange)
+                                        SoulSyncExpandableMessage(text: reason)
                                     }
                                 }
                                 .swipeActions {
@@ -64,7 +64,7 @@ struct SoulSyncRequestsView: View {
                                         .font(.minidiscCaption)
                                         .foregroundStyle(.secondary)
                                     if let error = task.error, !error.isEmpty {
-                                        Text(error).font(.minidiscCaption2).foregroundStyle(.orange)
+                                        SoulSyncExpandableMessage(text: error)
                                     }
                                 }
                                 .swipeActions {
@@ -78,6 +78,7 @@ struct SoulSyncRequestsView: View {
                         }
                     }
                 }
+                .miniPlayerBottomMargin()
             }
         }
         .navigationTitle("SoulSync")
@@ -159,5 +160,63 @@ struct SoulSyncRequestsView: View {
             }
         }
         return error.localizedDescription
+    }
+}
+
+/// Preview length for SoulSync failure and download-error text in list rows.
+enum SoulSyncFailureReasonPreview {
+    static let characterLimit = 128
+
+    static func text(_ value: String, expanded: Bool) -> String {
+        guard !expanded, value.count > characterLimit else { return value }
+        return String(value.prefix(characterLimit)) + "…"
+    }
+}
+
+/// Shows at most `SoulSyncFailureReasonPreview.characterLimit` characters in the row.
+/// Tapping Show more presents the full text without stretching the list row.
+private struct SoulSyncExpandableMessage: View {
+    let text: String
+    @State private var showFullText = false
+
+    private var canExpand: Bool {
+        text.count > SoulSyncFailureReasonPreview.characterLimit
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(SoulSyncFailureReasonPreview.text(text, expanded: false))
+                .font(.minidiscCaption2)
+                .foregroundStyle(.orange)
+            if canExpand {
+                Button("Show more") {
+                    showFullText = true
+                }
+                .font(.minidiscCaption2)
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .sheet(isPresented: $showFullText) {
+            NavigationStack {
+                ScrollView {
+                    Text(text)
+                        .font(.minidiscCaption)
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .textSelection(.enabled)
+                }
+                .navigationTitle("Failure Reason")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showFullText = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(.background)
+        }
     }
 }
