@@ -157,6 +157,10 @@ final class CollaborativeBrowserGuestHub {
             return assetResponse("app.css")
         case ("GET", "/app.js"), ("HEAD", "/app.js"):
             return assetResponse("app.js")
+        case ("GET", "/logo.png"), ("HEAD", "/logo.png"):
+            return assetResponse("logo.png")
+        case ("GET", "/favicon.png"), ("HEAD", "/favicon.png"), ("GET", "/favicon.ico"), ("HEAD", "/favicon.ico"):
+            return assetResponse("favicon.png")
         case ("GET", "/api/session"), ("HEAD", "/api/session"):
             return await sessionResponse(request: request)
         case ("POST", "/api/join"):

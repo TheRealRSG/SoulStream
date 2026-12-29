@@ -29,6 +29,7 @@ nonisolated enum CollaborativeGuestWebAssets {
         case "html": "text/html; charset=utf-8"
         case "css": "text/css; charset=utf-8"
         case "js": "text/javascript; charset=utf-8"
+        case "png": "image/png"
         default: "application/octet-stream"
         }
     }
@@ -53,6 +54,7 @@ nonisolated enum CollaborativeGuestWebAssets {
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>SoulStream</title>
+      <link rel="icon" type="image/png" href="/favicon.png">
       <link rel="stylesheet" href="/app.css">
     </head>
     <body>

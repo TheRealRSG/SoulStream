@@ -166,7 +166,14 @@ struct SettingsView: View {
                     .foregroundStyle(.primary)
             }
         } header: {
-            Text("About")
+            HStack(spacing: MinidiscSpacing.s) {
+                Image("SoulStreamLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .accessibilityHidden(true)
+                Text("About")
+            }
         } footer: {
             Text("Version \(Self.appVersion)")
                 .frame(maxWidth: .infinity)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app-icon.png" alt="SoulStream app icon" width="128" height="128">
+  <img src="docs/branding/soulstream-logo-256.png" alt="SoulStream" width="256" height="256">
 </p>
 
 <h1 align="center">SoulStream</h1>
