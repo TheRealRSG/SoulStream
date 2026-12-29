@@ -1,0 +1,920 @@
+import SwiftUI
+import SwiftSonic
+import SwiftData
+
+private enum PreparedArtistShare: Hashable, Identifiable {
+    case link(URL)
+    case text(String)
+
+    var id: Self { self }
+}
+
+struct ArtistDetailView: View {
+    let artist: ArtistID3
+
+    @Environment(\.appContainer) private var container
+    @Environment(\.dismiss) private var dismiss
+    @State private var viewModel: ArtistDetailViewModel?
+    @State private var selectedOutOfLibraryArtist: SimilarArtistRecommendation?
+    @State private var isShowingArtistInformation = false
+    @State private var showAurral = false
+    @State private var preparedArtistShare: PreparedArtistShare?
+    @Query private var artistFavoriteMatches: [FavoriteRecord]
+    @Query(filter: #Predicate<FavoriteRecord> { $0.itemType == "song" })
+    private var songFavorites: [FavoriteRecord]
+    @Environment(DominantColorExtractor.self) private var colorExtractor
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var dominantColor: Color = .clear
+    @AppStorage("minidisc.albumSort") private var albumSort: AlbumSort = .recentlyAdded
+    private let heroCoverHeight: CGFloat = 500
+    @State private var isGeneratingMix = false
+
+    init(artist: ArtistID3) {
+        self.artist = artist
+        let cid = artist.id
+        _artistFavoriteMatches = Query(filter: #Predicate<FavoriteRecord> { $0.itemType == "artist" && $0.itemId == cid })
+    }
+
+    init(artistId: String, artistName: String, coverArtId: String?) {
+        self.init(artist: ArtistID3(id: artistId, name: artistName, coverArt: coverArtId))
+    }
+
+    private var isArtistFavorite: Bool { artistFavoriteMatches.contains { $0.serverId == container?.serverState.activeServer?.id } }
+    private var isOnline: Bool { container?.serverState.isOnline == true }
+
+    // MARK: - Theming
+
+    private var theme: PlaylistTheme { PlaylistTheme(dominantColor: dominantColor) }
+    private var bodyColor: Color { theme.isThemed ? theme.dominantColor : systemBackgroundColor }
+    private var headerTextColor: Color { theme.contentColor }
+    private var headerSecondaryColor: Color { theme.secondaryContentColor }
+    private var systemBackgroundColor: Color {
+        Color(UIColor.systemBackground)
+    }
+    private var heroCoverArtId: String {
+        if let cover = viewModel?.artist?.coverArt, !cover.isEmpty { return cover }
+        if let latest = latestReleaseCoverArtId { return latest }
+        return artist.id
+    }
+    private var latestReleaseCoverArtId: String? {
+        viewModel.flatMap { latestRelease($0) }?.coverArt
+    }
+
+    private let columns = [
+        GridItem(.adaptive(minimum: 150, maximum: 200), spacing: SoulStreamSpacing.l)
+    ]
+
+    var body: some View {
+        Group {
+            if let vm = viewModel {
+                if let error = vm.error, vm.artist == nil {
+                    EmptyStateView(
+                        systemImage: "exclamationmark.triangle",
+                        title: "Unable to Load Artist",
+                        subtitle: LocalizedStringKey(error.displayMessage),
+                        action: .init(label: "Retry") { Task { await vm.load() } }
+                    )
+                } else {
+                    let albums = container?.visibleAlbums(vm.artist?.album ?? []) ?? []
+                    let localTracks = !isOnline ? container?.offlineLibrary.snapshot.artistSongs(artist.id) ?? [] : []
+                    if albums.isEmpty && localTracks.isEmpty {
+                        if vm.isOffline || !isOnline {
+                            EmptyStateView(
+                                systemImage: "wifi.slash",
+                                title: "You're Offline",
+                                subtitle: "Nothing from this artist is downloaded. Download albums while online to browse them here."
+                            )
+                        } else {
+                            EmptyStateView(
+                                systemImage: "square.stack",
+                                title: "No Albums",
+                                subtitle: "This artist has no albums in the library."
+                            )
+                        }
+                    } else {
+                        ScrollView {
+                            artistHero(vm: vm)
+                            VStack(alignment: .leading, spacing: SoulStreamSpacing.xl) {
+                                if !isOnline && albums.isEmpty {
+                                    ForEach(Array(localTracks.enumerated()), id: \.element.id) { index, song in
+                                        SongRow(song: song, index: index + 1, showCoverArt: true)
+                                            .onTapGesture {
+                                                Task { await container?.toastService.perform {
+                                                    try await container?.playerService.play(tracks: localTracks, startIndex: index)
+                                                } }
+                                            }
+                                    }
+                                }
+                                // Hidden offline: downloads carry no release year, so "Latest" would be
+                                // an arbitrary pick.
+                                if isOnline, !vm.isOffline, let featured = latestRelease(vm) {
+                                    featuredReleaseSection(featured)
+                                }
+                                if isOnline && vm.isLoadingTopSongs {
+                                    ArtistTopSongsSkeleton()
+                                } else if isOnline && !vm.topSongs.isEmpty {
+                                    ArtistTopSongsSection(
+                                        artistName: artist.name,
+                                        songs: vm.topSongs,
+                                        titleColor: headerTextColor,
+                                        secondaryColor: headerSecondaryColor
+                                    )
+                                }
+                                // Both forms of the liked tracks occupy the SAME slot: few of them list
+                                // inline, enough of them collapse into the best-of card. Crossing the
+                                // threshold swaps the content in place instead of moving the discography.
+                                let liked = likedSongs(vm)
+                                if isOnline && vm.isLoadingLikedSongs {
+                                    likedSongsSkeleton
+                                } else if liked.count >= ArtistBestOf.minimumSongs {
+                                    bestOfSection(liked)
+                                } else if !liked.isEmpty {
+                                    likedSongsSection(liked)
+                                }
+                                if !(container?.visibleAlbums(vm.albumReleases) ?? []).isEmpty {
+                                    ArtistAlbumShelf(
+                                        title: "Albums",
+                                        albums: albumSort.sorted((container?.visibleAlbums(vm.albumReleases) ?? []))
+                                    )
+                                }
+                                if !(container?.visibleAlbums(vm.singlesAndEPs) ?? []).isEmpty {
+                                    ArtistAlbumShelf(
+                                        title: "Singles & EPs",
+                                        albums: albumSort.sorted((container?.visibleAlbums(vm.singlesAndEPs) ?? []))
+                                    )
+                                }
+                                if isOnline && (vm.isLoadingSimilarArtists || !vm.similarArtists.isEmpty) {
+                                    ArtistSimilarArtistsShelf(
+                                        recommendations: vm.similarArtists,
+                                        imageURLs: vm.outOfLibraryArtistImages,
+                                        isLoading: vm.isLoadingSimilarArtists,
+                                        onOutOfLibraryTap: { selectedOutOfLibraryArtist = $0 }
+                                    )
+                                }
+                            }
+                            .padding(.vertical, SoulStreamSpacing.l)
+                            .frame(maxWidth: .infinity)
+                            .background(bodyColor)
+                            // Force the themed scheme so the shared cells contrast the tinted body.
+                            .environment(\.colorScheme, theme.isThemed ? (theme.isLight ? .light : .dark) : colorScheme)
+                        }
+                        .ignoresSafeArea(.container, edges: .top)
+                        .soulStreamHideTopScrollEdgeEffect()
+                        .soulStreamSongSwipeContainer()
+                        .background(bodyColor.ignoresSafeArea())
+                        .refreshable {
+                            await vm.load()
+                            await vm.loadLikedSongs()
+                        }
+                        .task(id: heroCoverArtId) {
+                            let cached = colorExtractor.bottomStripColor(for: heroCoverArtId, image: nil)
+                            if cached != .clear {
+                                dominantColor = cached
+                            } else {
+                                await loadDominantColor(coverArtId: heroCoverArtId)
+                            }
+                        }
+                    }
+                }
+            } else {
+                skeletonGrid
+            }
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayModeInline()
+        .navigationBarBackButtonHidden(true)
+        .enableSwipeBack()
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(theme.isThemed ? (theme.isLight ? .light : .dark) : nil, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button("Back", systemImage: "chevron.left") {
+                    dismiss()
+                }
+                .tint(headerTextColor)
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button("Share", systemImage: "square.and.arrow.up") {
+                    prepareArtistShare()
+                }
+                .tint(headerTextColor)
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Menu("More options", systemImage: "ellipsis") {
+                    Button("Automix", systemImage: instantMixSymbol) {
+                        startArtistAutomix()
+                    }
+                    .disabled(!canStartArtistAutomix)
+                    if isOnline, container?.aurralSettings.client(for: container?.serverState.activeConnectionVersion) != nil {
+                        Button { showAurral = true } label: {
+                            Label { Text("Manage in Aurral", tableName: "Aurral") } icon: { Image(systemName: "waveform.path") }
+                        }
+                    }
+                }
+                .tint(headerTextColor)
+            }
+        }
+        .task(id: container?.serverState.isOnline) {
+            guard let c = container else { return }
+            if viewModel == nil {
+                viewModel = ArtistDetailViewModel(
+                    artistId: artist.id,
+                    artistName: artist.name,
+                    libraryService: c.libraryService,
+                    downloadService: c.downloadService,
+                    recommendationService: c.recommendationService,
+                    imageResolver: c.externalArtistImageResolver,
+                    serverState: c.serverState,
+                    offlineReader: c.offlineBrowsingReader
+                )
+            }
+            await viewModel?.load()
+            guard let viewModel else { return }
+            async let artistInfo: Void = viewModel.loadArtistInfo()
+            await viewModel.loadTopSongs()
+            await viewModel.loadLikedSongs()
+            await viewModel.loadSimilarArtists()
+            await artistInfo
+        }
+        .navigationDestination(isPresented: $showAurral) {
+            if let client = container?.aurralSettings.client(for: container?.serverState.activeConnectionVersion) {
+                let mbid = [viewModel?.artist?.musicBrainzId, artist.musicBrainzId, viewModel?.infoMusicBrainzID]
+                    .compactMap { $0 }.first { UUID(uuidString: $0) != nil }
+                AurralArtistShortcut(name: artist.name, mbid: mbid, client: client)
+                    .id(ObjectIdentifier(client))
+            }
+        }
+        .sheet(isPresented: $isShowingArtistInformation) {
+            ArtistInformationSheet(
+                artist: viewModel?.artist ?? artist,
+                biography: viewModel?.biography,
+                lastFmURL: viewModel?.lastFmURL,
+                isLoadingBiography: viewModel?.isLoadingArtistInfo == true,
+                dominantColor: dominantColor
+            )
+        }
+        .sheet(item: $preparedArtistShare) { share in
+            artistShareSheet(for: share)
+        }
+        .sheet(item: $selectedOutOfLibraryArtist) { rec in
+            OutOfLibraryArtistSheet(
+                artist: rec,
+                imageURL: viewModel?.outOfLibraryArtistImages[rec.id] ?? nil,
+                providers: container?.externalProvidersStore.load() ?? []
+            )
+        }
+    }
+
+    // MARK: - Hero
+
+    private func artistHero(vm: ArtistDetailViewModel) -> some View {
+        let albums = container?.visibleAlbums(vm.artist?.album ?? []) ?? []
+        return ImmersiveCoverHero(
+            coverArtId: heroCoverArtId,
+            coverImage: nil,
+            theme: theme,
+            heroHeight: heroCoverHeight
+        ) {
+            heroContent(vm: vm, albums: albums)
+                .padding(.horizontal, SoulStreamSpacing.l)
+        }
+    }
+
+    private func heroContent(vm: ArtistDetailViewModel, albums: [AlbumID3]) -> some View {
+        VStack(spacing: SoulStreamSpacing.xl) {
+            Text(artist.name)
+                .font(.system(size: 30, weight: .semibold, design: .rounded))
+                .foregroundStyle(headerTextColor)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: SoulStreamSpacing.xxl) {
+                Button {
+                    isShowingArtistInformation = true
+                } label: {
+                    Image(systemName: "info")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(headerTextColor)
+                        .frame(width: 48, height: 48)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Get Info")
+
+                Button {
+                    Task { await playAll() }
+                } label: {
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 66, height: 66)
+                        .overlay {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 26, weight: .bold))
+                                .blendMode(.destinationOut)
+                        }
+                        .compositingGroup()
+                }
+                .buttonStyle(.plain)
+                .disabled(vm.isPlayLoading || (albums.isEmpty && vm.offlineTracks.isEmpty))
+
+                Button {
+                    HapticFeedback.light.trigger()
+                    Task {
+                        if isArtistFavorite {
+                            await container?.toastService.perform { try await container?.favoritesService.unstar(itemType: .artist, itemId: artist.id) }
+                        } else {
+                            await container?.toastService.perform { try await container?.favoritesService.star(itemType: .artist, itemId: artist.id) }
+                        }
+                    }
+                } label: {
+                    Image(systemName: isArtistFavorite ? "star.fill" : "star")
+                        .font(.system(size: 18, weight: .regular))
+                        .foregroundStyle(isArtistFavorite ? .white : headerTextColor)
+                        .frame(width: 48, height: 48)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var canStartArtistAutomix: Bool {
+        isOnline && viewModel?.artist?.album?.isEmpty == false && !isGeneratingMix
+    }
+
+    private func startArtistAutomix() {
+        guard canStartArtistAutomix else { return }
+        Task {
+            isGeneratingMix = true
+            await runInstantMix(from: .artist(id: artist.id), using: container)
+            isGeneratingMix = false
+        }
+    }
+
+    private func prepareArtistShare() {
+        if let lastFmURL = viewModel?.lastFmURL {
+            preparedArtistShare = .link(lastFmURL)
+        } else {
+            preparedArtistShare = .text(artist.name)
+        }
+    }
+
+    @ViewBuilder
+    private func artistShareSheet(for share: PreparedArtistShare) -> some View {
+        switch share {
+        case .link(let url):
+            SystemShareSheet(item: url)
+        case .text(let text):
+            SystemShareSheet(item: text)
+        }
+    }
+
+    private func loadDominantColor(coverArtId: String) async {
+        guard let image = await container?.artworkImageCache.load(coverArtId: coverArtId) else { return }
+        let color = colorExtractor.bottomStripColor(for: coverArtId, image: image)
+        withAnimation(.easeIn(duration: 0.2)) {
+            dominantColor = color
+        }
+    }
+
+    // MARK: - Body sections
+
+    private func latestRelease(_ vm: ArtistDetailViewModel) -> AlbumID3? {
+        (vm.artist?.album ?? []).max(by: { ($0.year ?? 0) < ($1.year ?? 0) })
+    }
+
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.soulStreamSectionTitle)
+            .foregroundStyle(headerTextColor)
+            .padding(.horizontal, SoulStreamSpacing.l)
+    }
+
+    private func featuredReleaseSection(_ album: AlbumID3) -> some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeader("Latest Release", showsChevron: false)
+            NavigationLink(value: HomeDestination.album(album)) {
+                HStack(spacing: SoulStreamSpacing.m) {
+                    CoverArtView(id: album.coverArt ?? album.id, size: 200)
+                        .frame(width: 88, height: 88)
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let year = album.year {
+                            Text(verbatim: "\(year)")
+                                .font(.soulStreamCaption)
+                                .foregroundStyle(headerSecondaryColor)
+                        }
+                        Text(album.name)
+                            .font(.soulStreamCellTitle)
+                            .foregroundStyle(headerTextColor)
+                            .lineLimit(2)
+                        Text("\(album.songCount) songs")
+                            .font(.soulStreamCaption)
+                            .foregroundStyle(headerSecondaryColor)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(SoulStreamSpacing.m)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .padding(.horizontal, SoulStreamSpacing.l)
+            }
+            .buttonStyle(.plain)
+            .lazyCollectionContextMenu(
+                itemType: .album,
+                itemId: album.id,
+                displayName: album.name,
+                displaySubtitle: album.artist ?? "",
+                coverArtId: album.coverArt ?? album.id,
+                favoriteType: .album,
+                songLoader: { await albumTracks(album) }
+            )
+        }
+    }
+
+    private func likedSongs(_ vm: ArtistDetailViewModel) -> [DisplayableSong] {
+        ArtistBestOf.filteredByLocalStars(container?.visibleSongs(vm.likedSongs) ?? [], starredSongIds: Set(songFavorites.filter { $0.serverId == container?.serverState.activeServer?.id }.map(\.itemId)))
+    }
+
+    private func bestOfSection(_ songs: [DisplayableSong]) -> some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            sectionHeader("Made For You")
+            NavigationLink(value: HomeDestination.artistBestOf(
+                artistId: artist.id,
+                artistName: artist.name,
+                coverArtId: viewModel?.artist?.coverArt ?? artist.coverArt
+            )) {
+                HStack(spacing: SoulStreamSpacing.m) {
+                    CoverArtView(id: heroCoverArtId, size: 200)
+                        .frame(width: 88, height: 88)
+                        .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Playlist")
+                            .font(.soulStreamCaption)
+                            .foregroundStyle(headerSecondaryColor)
+                        Text("The best of \(artist.name)")
+                            .font(.soulStreamCellTitle)
+                            .foregroundStyle(headerTextColor)
+                            .lineLimit(2)
+                        Text("\(songs.count) songs")
+                            .font(.soulStreamCaption)
+                            .foregroundStyle(headerSecondaryColor)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.soulStreamCaption)
+                        .foregroundStyle(headerSecondaryColor)
+                }
+                .padding(SoulStreamSpacing.m)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                .padding(.horizontal, SoulStreamSpacing.l)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func likedSongsSection(_ songs: [DisplayableSong]) -> some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            HStack(spacing: SoulStreamSpacing.m) {
+                sectionHeader("Liked Songs")
+                Spacer()
+                Button {
+                    Task { await container?.toastService.perform { try await container?.playerService.play(tracks: songs.shuffled(), startIndex: 0) } }
+                } label: {
+                    Image(systemName: "shuffle")
+                        .font(.soulStreamSectionTitle)
+                        .foregroundStyle(headerTextColor)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Shuffle liked songs")
+                .padding(.trailing, SoulStreamSpacing.l)
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
+                    Button {
+                        Task { await container?.toastService.perform { try await container?.playerService.play(tracks: songs, startIndex: index) } }
+                    } label: {
+                        SongRow(
+                            song: song,
+                            index: index + 1,
+                            showCoverArt: true,
+                            showArtist: false,
+                            isFavorite: true,
+                            titleColor: headerTextColor,
+                            secondaryColor: headerSecondaryColor
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, SoulStreamSpacing.l)
+        }
+    }
+
+    private var likedSongsSkeleton: some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            sectionHeader("Liked Songs")
+            VStack(spacing: SoulStreamSpacing.m) {
+                ForEach(0..<3, id: \.self) { _ in
+                    HStack(spacing: SoulStreamSpacing.m) {
+                        SkeletonBlock(width: 44, height: 44, cornerRadius: SoulStreamCornerRadius.standard)
+                        VStack(alignment: .leading, spacing: 6) {
+                            SkeletonBlock(width: 180, height: 13, cornerRadius: 4)
+                            SkeletonBlock(width: 120, height: 11, cornerRadius: 4)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            .padding(.horizontal, SoulStreamSpacing.l)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func albumTracks(_ album: AlbumID3) async -> [DisplayableSong] {
+        guard let detail = try? await container?.libraryService.album(id: album.id) else { return [] }
+        return detail.song?.map { DisplayableSong(from: $0) } ?? []
+    }
+
+    private func playAll() async {
+        guard let c = container else { return }
+        viewModel?.isPlayLoading = true
+        defer { viewModel?.isPlayLoading = false }
+        if let offline = viewModel?.offlineTracks, viewModel?.isOffline == true, !offline.isEmpty {
+            await c.toastService.perform { try await c.playerService.play(tracks: offline.shuffled(), startIndex: 0) }
+            return
+        }
+        do {
+            let tracks = try await c.libraryService.fetchAllTracks(forArtistID: artist.id)
+            try await c.playerService.play(tracks: tracks.shuffled(), startIndex: 0)
+        } catch SoulStreamError.artistTracksUnavailable {
+            c.toastService.showError("Unable to load artist tracks. Please check your connection and try again.")
+        } catch {
+            c.toastService.showError("Playback failed. Please try again.")
+        }
+    }
+
+    private var skeletonGrid: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: SoulStreamSpacing.l) {
+                ForEach(0..<6, id: \.self) { _ in SkeletonAlbumCard() }
+            }
+            .padding(SoulStreamSpacing.l)
+        }
+    }
+
+}
+
+private enum ArtistDetailMetrics {
+    static let topSongArtwork: CGFloat = 44
+}
+
+private struct ArtistAlbumShelf: View {
+    let title: LocalizedStringResource
+    let albums: [AlbumID3]
+
+    var body: some View {
+        SoulStreamShelf {
+            SoulStreamCarouselHeaderLink(title, itemCount: albums.count) {
+                AlbumCarouselCollectionView(title, albums: albums)
+            }
+        } content: {
+            ForEach(Array(albums.prefix(SoulStreamCarouselMetrics.previewLimit))) { album in
+                AlbumShelfCard(
+                    album: album,
+                    metadataSubtitle: album.year.map(String.init) ?? ""
+                )
+            }
+        }
+    }
+}
+
+private struct ArtistTopSongsSection: View {
+    let artistName: String
+    let songs: [DisplayableSong]
+    let titleColor: Color
+    let secondaryColor: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeaderLink(
+                "Top Songs",
+                itemCount: songs.count,
+                visibleLimit: 5
+            ) {
+                ArtistTopSongsCollectionView(artistName: artistName, songs: songs)
+            }
+            ArtistTopSongsList(
+                artistName: artistName,
+                displayedSongs: Array(songs.prefix(5)),
+                playbackSongs: songs,
+                titleColor: titleColor,
+                secondaryColor: secondaryColor
+            )
+            .padding(.horizontal, SoulStreamSpacing.l)
+        }
+    }
+}
+
+private struct ArtistTopSongsSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+            SoulStreamCarouselHeader("Top Songs", showsChevron: false)
+            VStack(spacing: 0) {
+                ForEach(0..<5, id: \.self) { _ in
+                    HStack(spacing: SoulStreamSpacing.s) {
+                        SkeletonBlock(
+                            width: ArtistDetailMetrics.topSongArtwork,
+                            height: ArtistDetailMetrics.topSongArtwork,
+                            cornerRadius: SoulStreamCornerRadius.xs
+                        )
+                        VStack(alignment: .leading, spacing: 6) {
+                            SkeletonBlock(width: 180, height: 14, cornerRadius: 4)
+                            SkeletonBlock(width: 120, height: 11, cornerRadius: 4)
+                        }
+                        Spacer(minLength: 0)
+                        SkeletonBlock(width: 28, height: 10, cornerRadius: 4)
+                    }
+                    .padding(.vertical, SoulStreamSpacing.xs)
+                }
+            }
+            .padding(.horizontal, SoulStreamSpacing.l)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct ArtistTopSongAlbumDestination: Identifiable {
+    let id: String
+    let name: String
+    let coverArtId: String?
+}
+
+private struct ArtistTopSongsList: View {
+    let artistName: String
+    let displayedSongs: [DisplayableSong]
+    let playbackSongs: [DisplayableSong]
+    var titleColor: Color = .primary
+    var secondaryColor: Color = .secondary
+
+    @Environment(PlaylistAddition.self) private var playlistAddition
+    @Environment(\.appContainer) private var container
+    @State private var selectedAlbum: ArtistTopSongAlbumDestination?
+    @Query(filter: #Predicate<FavoriteRecord> { $0.itemType == "song" })
+    private var songFavorites: [FavoriteRecord]
+
+    private var favoriteSongIDs: Set<String> {
+        Set(songFavorites.filter { $0.serverId == container?.serverState.activeServer?.id }.map(\.itemId))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(displayedSongs.enumerated(), id: \.element.id) { index, song in
+                VStack(spacing: 0) {
+                    SongRow(
+                        song: song,
+                        index: index + 1,
+                        showCoverArt: true,
+                        showArtist: false,
+                        secondaryText: song.albumName ?? artistName,
+                        coverArtSize: ArtistDetailMetrics.topSongArtwork,
+                        coverArtCornerRadius: SoulStreamCornerRadius.xs,
+                        primaryContentSpacing: SoulStreamSpacing.m,
+                        isFavorite: favoriteSongIDs.contains(song.id),
+                        titleColor: titleColor,
+                        secondaryColor: secondaryColor,
+                        trailingAccessory: .menu,
+                        onAddToPlaylist: playlistAddition.present,
+                        onGoToAlbum: { presentAlbum(for: song) },
+                        onTap: { play(song) }
+                    )
+                    .padding(.vertical, SoulStreamSpacing.xs)
+
+                    if song.id != displayedSongs.last?.id {
+                        Divider()
+                            .overlay(secondaryColor.opacity(0.26))
+                            .padding(.leading, ArtistDetailMetrics.topSongArtwork + SoulStreamSpacing.s)
+                    }
+                }
+            }
+        }
+        .sheet(item: $selectedAlbum) { album in
+            NavigationStack {
+                AlbumDetailView(
+                    albumId: album.id,
+                    albumName: album.name,
+                    coverArtId: album.coverArtId
+                )
+            }
+        }
+    }
+
+    private func presentAlbum(for song: DisplayableSong) {
+        guard let albumId = song.albumId,
+              let albumName = song.albumName,
+              !albumName.isEmpty else { return }
+        selectedAlbum = ArtistTopSongAlbumDestination(
+            id: albumId,
+            name: albumName,
+            coverArtId: song.coverArtId
+        )
+    }
+
+    private func play(_ song: DisplayableSong) {
+        guard let index = playbackSongs.firstIndex(where: { $0.id == song.id }) else { return }
+        Task { await container?.toastService.perform { try await container?.playerService.play(tracks: playbackSongs, startIndex: index) } }
+    }
+}
+
+private struct ArtistTopSongsCollectionView: View {
+    let artistName: String
+    let songs: [DisplayableSong]
+
+    var body: some View {
+        ScrollView {
+            ArtistTopSongsList(
+                artistName: artistName,
+                displayedSongs: songs,
+                playbackSongs: songs
+            )
+            .padding(SoulStreamSpacing.l)
+        }
+        .soulStreamContentWidth()
+        .navigationTitle("Top Songs")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ArtistSimilarArtistsShelf: View {
+    let recommendations: [SimilarArtistRecommendation]
+    let imageURLs: [String: URL?]
+    let isLoading: Bool
+    let onOutOfLibraryTap: (SimilarArtistRecommendation) -> Void
+
+    var body: some View {
+        if isLoading {
+            VStack(alignment: .leading, spacing: SoulStreamSpacing.s) {
+                SoulStreamCarouselHeader("Similar Artists", showsChevron: false)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: SoulStreamSpacing.m) {
+                        ForEach(0..<6, id: \.self) { _ in
+                            VStack(spacing: SoulStreamSpacing.xs) {
+                                SkeletonBlock(
+                                    width: SoulStreamCarouselMetrics.artistArtwork,
+                                    height: SoulStreamCarouselMetrics.artistArtwork,
+                                    cornerRadius: SoulStreamCarouselMetrics.artistArtwork / 2
+                                )
+                                SkeletonBlock(width: 96, height: 11, cornerRadius: 4)
+                            }
+                            .frame(width: SoulStreamCarouselMetrics.artistArtwork)
+                        }
+                    }
+                    .padding(.horizontal, SoulStreamSpacing.l)
+                }
+            }
+            .allowsHitTesting(false)
+        } else {
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink(
+                    "Similar Artists",
+                    itemCount: recommendations.count
+                ) {
+                    SimilarArtistsCollectionView(
+                        recommendations: recommendations,
+                        imageURLs: imageURLs
+                    )
+                }
+            } content: {
+                ForEach(Array(recommendations.prefix(SoulStreamCarouselMetrics.previewLimit))) { recommendation in
+                    ArtistRecommendationCard(
+                        recommendation: recommendation,
+                        imageURL: imageURLs[recommendation.id] ?? nil,
+                        size: SoulStreamCarouselMetrics.artistArtwork,
+                        onOutOfLibraryTap: { onOutOfLibraryTap(recommendation) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private struct ArtistRecommendationCard: View {
+    let recommendation: SimilarArtistRecommendation
+    let imageURL: URL?
+    let size: CGFloat
+    let onOutOfLibraryTap: () -> Void
+
+    var body: some View {
+        VStack {
+            if recommendation.inLibrary {
+                NavigationLink(value: HomeDestination.artist(
+                    ArtistID3(
+                        id: recommendation.id,
+                        name: recommendation.name,
+                        coverArt: recommendation.coverArt
+                    )
+                )) {
+                    SimilarArtistCell(
+                        recommendation: recommendation,
+                        externalImageURL: imageURL,
+                        size: size,
+                        onOutOfLibraryTap: onOutOfLibraryTap
+                    )
+                }
+                .buttonStyle(.plain)
+            } else {
+                SimilarArtistCell(
+                    recommendation: recommendation,
+                    externalImageURL: imageURL,
+                    size: size,
+                    onOutOfLibraryTap: onOutOfLibraryTap
+                )
+            }
+        }
+    }
+}
+
+private struct SimilarArtistsCollectionView: View {
+    let recommendations: [SimilarArtistRecommendation]
+    let imageURLs: [String: URL?]
+
+    @Environment(\.appContainer) private var container
+    @State private var selectedArtist: SimilarArtistRecommendation?
+
+    private let columns = [
+        GridItem(.adaptive(minimum: 140, maximum: 170), spacing: SoulStreamSpacing.l)
+    ]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, alignment: .center, spacing: SoulStreamSpacing.l) {
+                ForEach(recommendations) { recommendation in
+                    ArtistRecommendationCard(
+                        recommendation: recommendation,
+                        imageURL: imageURLs[recommendation.id] ?? nil,
+                        size: 132,
+                        onOutOfLibraryTap: { selectedArtist = recommendation }
+                    )
+                }
+            }
+            .padding(SoulStreamSpacing.l)
+        }
+        .soulStreamContentWidth()
+        .navigationTitle("Similar Artists")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $selectedArtist) { recommendation in
+            OutOfLibraryArtistSheet(
+                artist: recommendation,
+                imageURL: imageURLs[recommendation.id] ?? nil,
+                providers: container?.externalProvidersStore.load() ?? []
+            )
+        }
+    }
+}
+
+struct OutOfLibraryArtistSheet: View {
+    let artist: SimilarArtistRecommendation
+    let imageURL: URL?
+    let providers: [ExternalReleaseProvider]
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: SoulStreamSpacing.l) {
+                    ExternalCoverView(url: imageURL) {
+                        ArtistPlaceholderView(name: artist.name, size: 120)
+                    }
+                    .frame(width: 120, height: 120)
+                    .clipShape(Circle())
+                    .padding(.top, SoulStreamSpacing.l)
+
+                    VStack(spacing: SoulStreamSpacing.xs) {
+                        Text(artist.name)
+                            .font(.title2.bold())
+                            .multilineTextAlignment(.center)
+
+                        Text("Not in your library")
+                            .font(.soulStreamCaption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    RecommendationLinks(target: .artist(artist), providers: providers)
+                        .padding(.horizontal, SoulStreamSpacing.l)
+                }
+                .padding(SoulStreamSpacing.l)
+            }
+            .navigationTitle(artist.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .toastOverlay(reservesMiniPlayerSpace: false)
+    }
+}

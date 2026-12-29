@@ -80,15 +80,13 @@ Prerequisites:
 ```bash
 git clone https://github.com/TheRealRSG/SoulStream.git
 cd SoulStream
-open Minidisc.xcodeproj
+open SoulStream.xcodeproj
 ```
 
 1. Select your development team under **Signing & Capabilities**.
 2. Enable **Group Activities** (SharePlay), **CarPlay**, and Siri for your App ID. CarPlay requires a [specific entitlement from Apple](https://developer.apple.com/carplay/).
 3. Select an iPhone or simulator running iOS 26.1 or later.
 4. Press **⌘R** to build and run.
-
-The Xcode project and module names remain `Minidisc` so the existing target layout stays buildable. The user-facing app name is **SoulStream**.
 
 ## Requirements
 
