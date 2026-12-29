@@ -7,7 +7,7 @@ import Testing
         #expect(tabs.visible == [.home, .library, .requests, .aurral, .search])
         #expect(NavigationTabs(preference: "", lidarr: true, aurral: true, compact: false).visible == MainTab.allCases)
         #expect(NavigationTabs(preference: "", lidarr: false, aurral: false).visible == [.home, .discover, .library, .search])
-        #expect(NavigationTabs(preference: "", lidarr: false, aurral: false, soulSync: true).visible == [.home, .library, .requests, .search])
+        #expect(NavigationTabs(preference: "", lidarr: false, aurral: false, soulSync: true).visible == [.home, .discover, .library, .requests, .search])
         #expect(NavigationTabs(preference: "lidarr,search", lidarr: true, aurral: false).visible == [.requests, .search])
     }
 
