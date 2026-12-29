@@ -16,9 +16,23 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "DBA4A7502F9BBFCB008BC5A9"
-               BuildableName = "Minidisc.app"
-               BlueprintName = "Minidisc"
-               ReferencedContainer = "container:Minidisc.xcodeproj">
+               BuildableName = "SoulStream.app"
+               BlueprintName = "SoulStream"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DBA4A7672F9BBFCC008BC5A9"
+               BuildableName = "SoulStreamUITests.xctest"
+               BlueprintName = "SoulStreamUITests"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -29,6 +43,19 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DBA4A7672F9BBFCC008BC5A9"
+               BuildableName = "SoulStreamUITests.xctest"
+               BlueprintName = "SoulStreamUITests"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -41,16 +68,6 @@
       debugServiceExtension = "internal"
       allowLocationSimulation = "YES"
       queueDebuggingEnableBacktraceRecording = "Yes">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "DBA4A7502F9BBFCB008BC5A9"
-            BuildableName = "Minidisc.app"
-            BlueprintName = "Minidisc"
-            ReferencedContainer = "container:Minidisc.xcodeproj">
-         </BuildableReference>
-      </BuildableProductRunnable>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
@@ -58,16 +75,15 @@
       savedToolIdentifier = ""
       useCustomWorkingDirectory = "NO"
       debugDocumentVersioning = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
+      <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DBA4A7502F9BBFCB008BC5A9"
-            BuildableName = "Minidisc.app"
-            BlueprintName = "Minidisc"
-            ReferencedContainer = "container:Minidisc.xcodeproj">
+            BuildableName = "SoulStream.app"
+            BlueprintName = "SoulStream"
+            ReferencedContainer = "container:SoulStream.xcodeproj">
          </BuildableReference>
-      </BuildableProductRunnable>
+      </MacroExpansion>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">

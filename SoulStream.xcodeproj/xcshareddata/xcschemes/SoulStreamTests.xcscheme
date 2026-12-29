@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "DBA4A7502F9BBFCB008BC5A9"
-               BuildableName = "Minidisc.app"
-               BlueprintName = "Minidisc"
-               ReferencedContainer = "container:Minidisc.xcodeproj">
+               BuildableName = "SoulStream.app"
+               BlueprintName = "SoulStream"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DBA4A7672F9BBFCC008BC5A9"
-               BuildableName = "MinidiscUITests.xctest"
-               BlueprintName = "MinidiscUITests"
-               ReferencedContainer = "container:Minidisc.xcodeproj">
+               BlueprintIdentifier = "DBA4A75D2F9BBFCC008BC5A9"
+               BuildableName = "SoulStreamTests.xctest"
+               BlueprintName = "SoulStreamTests"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -49,10 +49,10 @@
             parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DBA4A7672F9BBFCC008BC5A9"
-               BuildableName = "MinidiscUITests.xctest"
-               BlueprintName = "MinidiscUITests"
-               ReferencedContainer = "container:Minidisc.xcodeproj">
+               BlueprintIdentifier = "DBA4A75D2F9BBFCC008BC5A9"
+               BuildableName = "SoulStreamTests.xctest"
+               BlueprintName = "SoulStreamTests"
+               ReferencedContainer = "container:SoulStream.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -75,15 +75,6 @@
       savedToolIdentifier = ""
       useCustomWorkingDirectory = "NO"
       debugDocumentVersioning = "YES">
-      <MacroExpansion>
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "DBA4A7502F9BBFCB008BC5A9"
-            BuildableName = "Minidisc.app"
-            BlueprintName = "Minidisc"
-            ReferencedContainer = "container:Minidisc.xcodeproj">
-         </BuildableReference>
-      </MacroExpansion>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">

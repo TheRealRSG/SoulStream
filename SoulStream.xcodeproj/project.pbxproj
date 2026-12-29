@@ -18,51 +18,51 @@
 			containerPortal = DBA4A7492F9BBFCB008BC5A9 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = DBA4A7502F9BBFCB008BC5A9;
-			remoteInfo = Minidisc;
+			remoteInfo = SoulStream;
 		};
 		DBA4A7692F9BBFCC008BC5A9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = DBA4A7492F9BBFCB008BC5A9 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = DBA4A7502F9BBFCB008BC5A9;
-			remoteInfo = Minidisc;
+			remoteInfo = SoulStream;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		8785D13C3012A3A500208269 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		DBA4A7512F9BBFCB008BC5A9 /* Minidisc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minidisc.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		DBA4A75E2F9BBFCC008BC5A9 /* MinidiscTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinidiscTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DBA4A7682F9BBFCC008BC5A9 /* MinidiscUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinidiscUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DBA4A7512F9BBFCB008BC5A9 /* SoulStream.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoulStream.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DBA4A75E2F9BBFCC008BC5A9 /* SoulStreamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoulStreamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DBA4A7682F9BBFCC008BC5A9 /* SoulStreamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoulStreamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		DBA4A8F62F9C0A1F008BC5A9 /* Exceptions for "Minidisc" folder in "Minidisc" target */ = {
+		DBA4A8F62F9C0A1F008BC5A9 /* Exceptions for "SoulStream" folder in "SoulStream" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = DBA4A7502F9BBFCB008BC5A9 /* Minidisc */;
+			target = DBA4A7502F9BBFCB008BC5A9 /* SoulStream */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		DBA4A7532F9BBFCB008BC5A9 /* Minidisc */ = {
+		DBA4A7532F9BBFCB008BC5A9 /* SoulStream */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				DBA4A8F62F9C0A1F008BC5A9 /* Exceptions for "Minidisc" folder in "Minidisc" target */,
+				DBA4A8F62F9C0A1F008BC5A9 /* Exceptions for "SoulStream" folder in "SoulStream" target */,
 			);
-			path = Minidisc;
+			path = SoulStream;
 			sourceTree = "<group>";
 		};
-		DBA4A7612F9BBFCC008BC5A9 /* MinidiscTests */ = {
+		DBA4A7612F9BBFCC008BC5A9 /* SoulStreamTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MinidiscTests;
+			path = SoulStreamTests;
 			sourceTree = "<group>";
 		};
-		DBA4A76B2F9BBFCC008BC5A9 /* MinidiscUITests */ = {
+		DBA4A76B2F9BBFCC008BC5A9 /* SoulStreamUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MinidiscUITests;
+			path = SoulStreamUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -97,9 +97,9 @@
 		DBA4A7482F9BBFCB008BC5A9 = {
 			isa = PBXGroup;
 			children = (
-				DBA4A7532F9BBFCB008BC5A9 /* Minidisc */,
-				DBA4A7612F9BBFCC008BC5A9 /* MinidiscTests */,
-				DBA4A76B2F9BBFCC008BC5A9 /* MinidiscUITests */,
+				DBA4A7532F9BBFCB008BC5A9 /* SoulStream */,
+				DBA4A7612F9BBFCC008BC5A9 /* SoulStreamTests */,
+				DBA4A76B2F9BBFCC008BC5A9 /* SoulStreamUITests */,
 				DBA4A7522F9BBFCB008BC5A9 /* Products */,
 				8785D13C3012A3A500208269 /* AppIcon.icon */,
 			);
@@ -108,9 +108,9 @@
 		DBA4A7522F9BBFCB008BC5A9 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DBA4A7512F9BBFCB008BC5A9 /* Minidisc.app */,
-				DBA4A75E2F9BBFCC008BC5A9 /* MinidiscTests.xctest */,
-				DBA4A7682F9BBFCC008BC5A9 /* MinidiscUITests.xctest */,
+				DBA4A7512F9BBFCB008BC5A9 /* SoulStream.app */,
+				DBA4A75E2F9BBFCC008BC5A9 /* SoulStreamTests.xctest */,
+				DBA4A7682F9BBFCC008BC5A9 /* SoulStreamUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,9 +118,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		DBA4A7502F9BBFCB008BC5A9 /* Minidisc */ = {
+		DBA4A7502F9BBFCB008BC5A9 /* SoulStream */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DBA4A7722F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "Minidisc" */;
+			buildConfigurationList = DBA4A7722F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStream" */;
 			buildPhases = (
 				DBA4A74D2F9BBFCB008BC5A9 /* Sources */,
 				DBA4A74E2F9BBFCB008BC5A9 /* Frameworks */,
@@ -131,20 +131,20 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				DBA4A7532F9BBFCB008BC5A9 /* Minidisc */,
+				DBA4A7532F9BBFCB008BC5A9 /* SoulStream */,
 			);
-			name = Minidisc;
+			name = SoulStream;
 			packageProductDependencies = (
 				DBA4A77C2F9BE3C8008BC5A9 /* SwiftSonic */,
 				A57100013000000000000002 /* AudioStreaming */,
 			);
-			productName = Minidisc;
-			productReference = DBA4A7512F9BBFCB008BC5A9 /* Minidisc.app */;
+			productName = SoulStream;
+			productReference = DBA4A7512F9BBFCB008BC5A9 /* SoulStream.app */;
 			productType = "com.apple.product-type.application";
 		};
-		DBA4A75D2F9BBFCC008BC5A9 /* MinidiscTests */ = {
+		DBA4A75D2F9BBFCC008BC5A9 /* SoulStreamTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DBA4A7752F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "MinidiscTests" */;
+			buildConfigurationList = DBA4A7752F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStreamTests" */;
 			buildPhases = (
 				DBA4A75A2F9BBFCC008BC5A9 /* Sources */,
 				DBA4A75B2F9BBFCC008BC5A9 /* Frameworks */,
@@ -156,18 +156,18 @@
 				DBA4A7602F9BBFCC008BC5A9 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				DBA4A7612F9BBFCC008BC5A9 /* MinidiscTests */,
+				DBA4A7612F9BBFCC008BC5A9 /* SoulStreamTests */,
 			);
-			name = MinidiscTests;
+			name = SoulStreamTests;
 			packageProductDependencies = (
 			);
-			productName = MinidiscTests;
-			productReference = DBA4A75E2F9BBFCC008BC5A9 /* MinidiscTests.xctest */;
+			productName = SoulStreamTests;
+			productReference = DBA4A75E2F9BBFCC008BC5A9 /* SoulStreamTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		DBA4A7672F9BBFCC008BC5A9 /* MinidiscUITests */ = {
+		DBA4A7672F9BBFCC008BC5A9 /* SoulStreamUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DBA4A7782F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "MinidiscUITests" */;
+			buildConfigurationList = DBA4A7782F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStreamUITests" */;
 			buildPhases = (
 				DBA4A7642F9BBFCC008BC5A9 /* Sources */,
 				DBA4A7652F9BBFCC008BC5A9 /* Frameworks */,
@@ -179,13 +179,13 @@
 				DBA4A76A2F9BBFCC008BC5A9 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				DBA4A76B2F9BBFCC008BC5A9 /* MinidiscUITests */,
+				DBA4A76B2F9BBFCC008BC5A9 /* SoulStreamUITests */,
 			);
-			name = MinidiscUITests;
+			name = SoulStreamUITests;
 			packageProductDependencies = (
 			);
-			productName = MinidiscUITests;
-			productReference = DBA4A7682F9BBFCC008BC5A9 /* MinidiscUITests.xctest */;
+			productName = SoulStreamUITests;
+			productReference = DBA4A7682F9BBFCC008BC5A9 /* SoulStreamUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -211,7 +211,7 @@
 					};
 				};
 			};
-			buildConfigurationList = DBA4A74C2F9BBFCB008BC5A9 /* Build configuration list for PBXProject "Minidisc" */;
+			buildConfigurationList = DBA4A74C2F9BBFCB008BC5A9 /* Build configuration list for PBXProject "SoulStream" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -237,9 +237,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				DBA4A7502F9BBFCB008BC5A9 /* Minidisc */,
-				DBA4A75D2F9BBFCC008BC5A9 /* MinidiscTests */,
-				DBA4A7672F9BBFCC008BC5A9 /* MinidiscUITests */,
+				DBA4A7502F9BBFCB008BC5A9 /* SoulStream */,
+				DBA4A75D2F9BBFCC008BC5A9 /* SoulStreamTests */,
+				DBA4A7672F9BBFCC008BC5A9 /* SoulStreamUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -296,12 +296,12 @@
 /* Begin PBXTargetDependency section */
 		DBA4A7602F9BBFCC008BC5A9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = DBA4A7502F9BBFCB008BC5A9 /* Minidisc */;
+			target = DBA4A7502F9BBFCB008BC5A9 /* SoulStream */;
 			targetProxy = DBA4A75F2F9BBFCC008BC5A9 /* PBXContainerItemProxy */;
 		};
 		DBA4A76A2F9BBFCC008BC5A9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = DBA4A7502F9BBFCB008BC5A9 /* Minidisc */;
+			target = DBA4A7502F9BBFCB008BC5A9 /* SoulStream */;
 			targetProxy = DBA4A7692F9BBFCC008BC5A9 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -344,7 +344,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -410,7 +410,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -436,14 +436,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Minidisc/Minidisc.entitlements;
+				CODE_SIGN_ENTITLEMENTS = SoulStream/SoulStream.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 41;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = VZFD28P342;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Minidisc/Info.plist;
+				INFOPLIST_FILE = SoulStream/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SoulStream;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
@@ -467,8 +467,9 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				MARKETING_VERSION = 26.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc;
-				PRODUCT_NAME = Minidisc;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream;
+				PRODUCT_NAME = SoulStream;
+				PRODUCT_MODULE_NAME = SoulStream;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -491,14 +492,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Minidisc/Minidisc.entitlements;
+				CODE_SIGN_ENTITLEMENTS = SoulStream/SoulStream.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 41;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = VZFD28P342;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Minidisc/Info.plist;
+				INFOPLIST_FILE = SoulStream/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SoulStream;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
@@ -522,8 +523,9 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				MARKETING_VERSION = 26.12.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc;
-				PRODUCT_NAME = Minidisc;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream;
+				PRODUCT_NAME = SoulStream;
+				PRODUCT_MODULE_NAME = SoulStream;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -548,11 +550,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -565,7 +567,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Minidisc.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Minidisc";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SoulStream.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SoulStream";
 			};
 			name = Debug;
 		};
@@ -576,11 +578,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -593,7 +595,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Minidisc.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Minidisc";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SoulStream.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SoulStream";
 			};
 			name = Release;
 		};
@@ -603,11 +605,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -619,7 +621,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = Minidisc;
+				TEST_TARGET_NAME = SoulStream;
 			};
 			name = Debug;
 		};
@@ -629,11 +631,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = LK2358MPL8;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nohitdev.minidisc.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -645,14 +647,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = Minidisc;
+				TEST_TARGET_NAME = SoulStream;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		DBA4A74C2F9BBFCB008BC5A9 /* Build configuration list for PBXProject "Minidisc" */ = {
+		DBA4A74C2F9BBFCB008BC5A9 /* Build configuration list for PBXProject "SoulStream" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DBA4A7702F9BBFCC008BC5A9 /* Debug */,
@@ -661,7 +663,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DBA4A7722F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "Minidisc" */ = {
+		DBA4A7722F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStream" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DBA4A7732F9BBFCC008BC5A9 /* Debug */,
@@ -670,7 +672,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DBA4A7752F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "MinidiscTests" */ = {
+		DBA4A7752F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStreamTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DBA4A7762F9BBFCC008BC5A9 /* Debug */,
@@ -679,7 +681,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DBA4A7782F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "MinidiscUITests" */ = {
+		DBA4A7782F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStreamUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DBA4A7792F9BBFCC008BC5A9 /* Debug */,
