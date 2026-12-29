@@ -29,7 +29,9 @@ struct SoulSyncSearchView: View {
         NavigationStack {
             List {
                 if let errorMessage {
-                    Text(errorMessage).foregroundStyle(.orange)
+                    SoulSyncDismissibleErrorBanner(text: errorMessage) {
+                        self.errorMessage = nil
+                    }
                 }
                 switch scope {
                 case .tracks:

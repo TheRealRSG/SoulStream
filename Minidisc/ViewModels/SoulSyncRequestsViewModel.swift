@@ -15,6 +15,12 @@ final class SoulSyncRequestsViewModel {
 
     private var client: SoulSyncClient?
     private var actionInFlight: Set<String> = []
+    private var stickyError = false
+
+    func dismissError() {
+        stickyError = false
+        errorMessage = nil
+    }
 
     var reviewCount: Int { reviewItems.count }
 
@@ -44,8 +50,11 @@ final class SoulSyncRequestsViewModel {
             wishlist = page.tracks
             downloads = (try? await client.downloads()) ?? []
             await loadReview(using: client, wishlist: page.tracks)
-            errorMessage = nil
+            if !stickyError {
+                errorMessage = nil
+            }
         } catch {
+            stickyError = false
             errorMessage = Self.message(for: error)
         }
     }
@@ -57,6 +66,7 @@ final class SoulSyncRequestsViewModel {
             wishlist.removeAll { $0.id == track.id }
             reviewItems.removeAll { $0.wishlistRemovalID == track.removalID && $0.kind == .wishlistFailure }
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -67,6 +77,7 @@ final class SoulSyncRequestsViewModel {
             try await client.cancelDownload(id: task.id, username: task.username)
             downloads.removeAll { $0.id == task.id }
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -79,6 +90,7 @@ final class SoulSyncRequestsViewModel {
             try await client.processWishlist()
             await load(using: settings)
         } catch {
+            stickyError = true
             errorMessage = Self.message(for: error)
         }
     }
@@ -118,17 +130,20 @@ final class SoulSyncRequestsViewModel {
 
         do {
             try await action(client)
+            stickyError = false
             errorMessage = nil
         } catch {
             reviewItems = previousReview
             wishlist = previousWishlist
             let message = Self.message(for: error)
+            stickyError = true
             errorMessage = message
             if Self.isAdminRefusal(error) {
                 reviewAccess = .denied(Self.adminRefusalExplanation)
                 reviewAccessMessage = Self.adminRefusalExplanation
             }
             await load(using: settings)
+            stickyError = true
             errorMessage = message
         }
     }
@@ -205,13 +220,11 @@ final class SoulSyncRequestsViewModel {
         }
     }
 
-    static let adminRefusalExplanation = String(localized: "This API key cannot approve or deny review items. Use an admin key from SoulSync Settings › API. If Require login or a launch PIN is on, quarantine and unverified-file actions also need that admin session rule on the server.")
+    static let adminRefusalExplanation = String(localized: "This API key cannot approve or deny review items. Sign in to SoulSync in Settings, or use an admin key from SoulSync Settings › API.")
 
     static func isAdminRefusal(_ error: Error) -> Bool {
         if let error = error as? SoulSyncError {
             switch error {
-            case .unauthorized:
-                return true
             case .api(_, let message):
                 let lowered = message.lowercased()
                 return lowered.contains("admin") || lowered.contains("read-only") || lowered.contains("scope")

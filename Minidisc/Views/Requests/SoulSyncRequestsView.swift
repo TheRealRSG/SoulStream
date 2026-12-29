@@ -31,7 +31,9 @@ struct SoulSyncRequestsView: View {
             } else {
                 List {
                     if let errorMessage = model.errorMessage {
-                        Text(errorMessage).foregroundStyle(.secondary)
+                        SoulSyncDismissibleErrorBanner(text: errorMessage) {
+                            model.dismissError()
+                        }
                     }
                     needsReviewSection
                     wishlistSection
@@ -347,25 +349,40 @@ struct SoulSyncExpandableMessage: View {
             }
         }
         .sheet(isPresented: $showFullText) {
-            NavigationStack {
-                ScrollView {
-                    Text(text)
-                        .font(.minidiscCaption)
-                        .foregroundStyle(.orange)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .textSelection(.enabled)
-                }
-                .navigationTitle("Failure Reason")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showFullText = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(.background)
+            FullMessageSheet(title: "Failure Reason", text: text)
         }
+    }
+}
+
+/// Requests errors stay on screen until the listener dismisses them.
+struct SoulSyncDismissibleErrorBanner: View {
+    let text: String
+    var onDismiss: () -> Void
+    @State private var showFullText = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button {
+                showFullText = true
+            } label: {
+                Text(SoulSyncFailureReasonPreview.text(text, expanded: false))
+                    .font(.minidiscCaption)
+                    .foregroundStyle(.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+            }
+            .buttonStyle(.plain)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.minidiscCaption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
+        }
+        .sheet(isPresented: $showFullText) {
+            FullMessageSheet(title: "Error", text: text)
+        }
+        .accessibilityIdentifier("soulsync.requests.error")
     }
 }
