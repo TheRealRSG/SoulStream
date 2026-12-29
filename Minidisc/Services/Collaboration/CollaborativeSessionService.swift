@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OSLog
+import SwiftSonic
 import UIKit
 
 @Observable

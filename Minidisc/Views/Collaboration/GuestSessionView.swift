@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftSonic
 
 struct GuestSessionView: View {
     @Environment(\.appContainer) private var container
