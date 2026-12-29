@@ -231,6 +231,35 @@ nonisolated struct SoulSyncLoginCredentials: Codable, Sendable, Equatable {
     var username: String
     var password: String
     var launchPIN: String
+
+    enum CodingKeys: String, CodingKey {
+        case username, password, launchPIN
+        case launchPin = "launch_pin"
+        case pin
+    }
+
+    init(username: String, password: String, launchPIN: String) {
+        self.username = username
+        self.password = password
+        self.launchPIN = launchPIN
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        username = try container.decodeIfPresent(String.self, forKey: .username) ?? ""
+        password = try container.decodeIfPresent(String.self, forKey: .password) ?? ""
+        launchPIN = try container.decodeIfPresent(String.self, forKey: .launchPIN)
+            ?? container.decodeIfPresent(String.self, forKey: .launchPin)
+            ?? container.decodeIfPresent(String.self, forKey: .pin)
+            ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(username, forKey: .username)
+        try container.encode(password, forKey: .password)
+        try container.encode(launchPIN, forKey: .launchPIN)
+    }
 }
 
 nonisolated struct SoulSyncSignedInProfile: Codable, Sendable, Equatable {

@@ -251,17 +251,14 @@ actor SoulSyncClient {
         let resolved = try await resolveAuth(auth)
         switch resolved {
         case .session:
-            return try await sendSession(request, allowFallbackToKey: false)
+            return try await sendSession(request)
         case .sessionPreferred:
+            // Signed-in admin routes always use the session. Falling back to
+            // the API key is what produced "Admin access required" after login:
+            // SoulSync lets the key through the login gate, then
+            // `is_admin_request()` still refuses it when Require login is on.
             if let sessionManager, await sessionManager.hasLoginMaterial() {
-                do {
-                    return try await sendSession(request, allowFallbackToKey: !apiKey.isEmpty)
-                } catch {
-                    if !apiKey.isEmpty {
-                        return try await sendKey(request, allowSessionFallback: false)
-                    }
-                    throw error
-                }
+                return try await sendSession(request)
             }
             return try await sendKey(request, allowSessionFallback: sessionManager != nil)
         case .apiKey:
@@ -285,23 +282,19 @@ actor SoulSyncClient {
         return auth
     }
 
-    private func sendSession(_ request: URLRequest, allowFallbackToKey: Bool) async throws -> Data {
+    private func sendSession(_ request: URLRequest) async throws -> Data {
         guard let sessionManager else {
-            return try await sendKey(request, allowSessionFallback: false)
+            throw SoulSyncError.api(code: "LOGIN_REQUIRED", message: "Sign in to SoulSync to approve this")
         }
         try await sessionManager.ensureSignedIn()
         var sessionRequest = request
         sessionRequest.setValue(nil, forHTTPHeaderField: "Authorization")
         sessionRequest.setValue(nil, forHTTPHeaderField: "X-API-Key")
-        do {
-            let (data, http) = try await sessionManager.send(sessionRequest, retryOnExpiry: true)
-            return try interpret(data: data, response: http)
-        } catch {
-            if allowFallbackToKey, !apiKey.isEmpty {
-                return try await sendKey(request, allowSessionFallback: false)
-            }
-            throw error
+        if let cookie = await sessionManager.cookieHeader() {
+            sessionRequest.setValue(cookie, forHTTPHeaderField: "Cookie")
         }
+        let (data, http) = try await sessionManager.send(sessionRequest, retryOnExpiry: true)
+        return try interpret(data: data, response: http)
     }
 
     private func sendKey(_ request: URLRequest, allowSessionFallback: Bool) async throws -> Data {
@@ -314,9 +307,15 @@ actor SoulSyncClient {
             return try await sendOnce(keyRequest, using: session)
         } catch let error as SoulSyncError {
             if allowSessionFallback,
-               sessionManager != nil,
+               let sessionManager,
                SoulSyncRouteAuth.isAdminRefusal(statusCode: 403, data: Data(), error: error) {
-                return try await sendSession(request, allowFallbackToKey: false)
+                if await sessionManager.hasLoginMaterial() {
+                    return try await sendSession(request)
+                }
+                throw SoulSyncError.api(
+                    code: "LOGIN_REQUIRED",
+                    message: "Sign in to SoulSync to approve this"
+                )
             }
             throw error
         }

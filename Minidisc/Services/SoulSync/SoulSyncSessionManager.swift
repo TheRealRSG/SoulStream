@@ -13,6 +13,9 @@ actor SoulSyncSessionManager {
     private let cookieStorage: HTTPCookieStorage
     private let session: URLSession
     private var reloginInFlight = false
+    /// Last captured `soulsync_session` value. Used when `cookies(for:)` misses
+    /// an `http://IP:port` host or the jar drops the cookie.
+    private var capturedSessionValue: String?
 
     init(session: URLSession? = nil, cookieStorage: HTTPCookieStorage? = nil) {
         if let session, let cookieStorage {
@@ -25,6 +28,7 @@ actor SoulSyncSessionManager {
                 ?? HTTPCookieStorage.shared
         } else {
             let storage = cookieStorage ?? URLSessionConfiguration.ephemeral.httpCookieStorage ?? HTTPCookieStorage.shared
+            storage.cookieAcceptPolicy = .always
             let config = URLSessionConfiguration.ephemeral
             config.httpCookieStorage = storage
             config.httpCookieAcceptPolicy = .always
@@ -33,6 +37,7 @@ actor SoulSyncSessionManager {
             self.cookieStorage = storage
             self.session = URLSession(configuration: config)
         }
+        self.cookieStorage.cookieAcceptPolicy = .always
     }
 
     var urlSession: URLSession { session }
@@ -42,6 +47,7 @@ actor SoulSyncSessionManager {
             clearCookies()
             signedInProfile = nil
         }
+        cookieStorage.cookieAcceptPolicy = .always
         self.baseURL = baseURL
         self.extraHeaders = headers
         self.credentials = credentials
@@ -56,7 +62,7 @@ actor SoulSyncSessionManager {
     }
 
     func hasSessionCookie() -> Bool {
-        sessionCookie() != nil
+        sessionCookieValue() != nil
     }
 
     func hasLoginMaterial() -> Bool {
@@ -66,8 +72,39 @@ actor SoulSyncSessionManager {
     }
 
     func cookieHeader() -> String? {
-        guard let cookie = sessionCookie() else { return nil }
-        return "\(cookie.name)=\(cookie.value)"
+        if let cookie = sessionCookie() {
+            return "\(cookie.name)=\(cookie.value)"
+        }
+        if let capturedSessionValue, !capturedSessionValue.isEmpty {
+            return "\(Self.cookieName)=\(capturedSessionValue)"
+        }
+        return nil
+    }
+
+    func sessionCookieValue() -> String? {
+        if let cookie = sessionCookie() { return cookie.value }
+        if let capturedSessionValue, !capturedSessionValue.isEmpty { return capturedSessionValue }
+        return nil
+    }
+
+    /// Reinstall a previously captured Flask session cookie for the current host.
+    func restoreSessionCookie(_ value: String) {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let baseURL, let host = baseURL.host, !host.isEmpty else { return }
+        capturedSessionValue = trimmed
+        var properties: [HTTPCookiePropertyKey: Any] = [
+            .name: Self.cookieName,
+            .value: trimmed,
+            .domain: host,
+            .path: "/",
+            .originURL: baseURL
+        ]
+        if baseURL.scheme?.lowercased() == "https" {
+            properties[.secure] = "TRUE"
+        }
+        if let cookie = HTTPCookie(properties: properties) {
+            cookieStorage.setCookie(cookie)
+        }
     }
 
     func probe() async throws -> SoulSyncAuthProbe {
@@ -140,7 +177,16 @@ actor SoulSyncSessionManager {
         }
 
         try await ensureProfileSelected(username: trimmedUser, password: password, launchPIN: launchPIN)
-        return try await refreshProfile() ?? SoulSyncSignedInProfile(id: 1, name: trimmedUser.isEmpty ? "Admin" : trimmedUser, isAdmin: true)
+        let profile = try await refreshProfile()
+            ?? SoulSyncSignedInProfile(id: 1, name: trimmedUser.isEmpty ? "Admin" : trimmedUser, isAdmin: true)
+        guard hasSessionCookie() else {
+            throw SoulSyncError.api(
+                code: "SESSION_COOKIE",
+                message: "SoulSync signed in, but the session cookie was not stored. Try signing in again."
+            )
+        }
+        signedInProfile = profile
+        return profile
     }
 
     func ensureSignedIn() async throws {
@@ -222,6 +268,7 @@ actor SoulSyncSessionManager {
         _ = try? await sendRaw(path: "/api/auth/logout", method: "POST", body: Data("{}".utf8), attachCookie: true)
         clearCookies()
         signedInProfile = nil
+        capturedSessionValue = nil
         if var credentials {
             credentials.password = ""
             credentials.launchPIN = ""
@@ -230,11 +277,12 @@ actor SoulSyncSessionManager {
     }
 
     func clearCookies() {
+        capturedSessionValue = nil
         guard let baseURL else {
             cookieStorage.cookies?.forEach { cookieStorage.deleteCookie($0) }
             return
         }
-        let cookies = cookieStorage.cookies(for: baseURL) ?? cookieStorage.cookies ?? []
+        let cookies = cookiesMatching(baseURL)
         for cookie in cookies {
             cookieStorage.deleteCookie(cookie)
         }
@@ -385,32 +433,55 @@ actor SoulSyncSessionManager {
 
     private func captureCookies(from response: HTTPURLResponse, url: URL?) {
         guard let url else { return }
-        let headerFields = response.allHeaderFields.reduce(into: [String: String]()) { result, pair in
-            if let key = pair.key as? String, let value = pair.value as? String {
-                result[key] = value
+        cookieStorage.cookieAcceptPolicy = .always
+        var headerFields: [String: String] = [:]
+        for (key, value) in response.allHeaderFields {
+            guard let name = key as? String else { continue }
+            if let text = value as? String {
+                headerFields[name] = text
+            } else if let list = value as? [String] {
+                headerFields[name] = list.joined(separator: ", ")
             }
         }
-        let cookies = HTTPCookie.cookies(withResponseHeaderFields: headerFields, for: url)
-        for cookie in cookies {
-            cookieStorage.setCookie(cookie)
-        }
+        var parsed = HTTPCookie.cookies(withResponseHeaderFields: headerFields, for: url)
         if let setCookie = response.value(forHTTPHeaderField: "Set-Cookie") {
-            let parsed = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": setCookie], for: url)
-            for cookie in parsed {
-                cookieStorage.setCookie(cookie)
+            parsed.append(contentsOf: HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": setCookie], for: url))
+        }
+        for cookie in parsed {
+            cookieStorage.setCookie(cookie)
+            if cookie.name == Self.cookieName, !cookie.value.isEmpty {
+                capturedSessionValue = cookie.value
             }
+        }
+        if capturedSessionValue == nil, let stored = sessionCookie() {
+            capturedSessionValue = stored.value
         }
     }
 
     private func sessionCookie() -> HTTPCookie? {
         let cookies: [HTTPCookie]
         if let baseURL {
-            cookies = cookieStorage.cookies(for: baseURL) ?? []
+            cookies = cookiesMatching(baseURL)
         } else {
             cookies = cookieStorage.cookies ?? []
         }
         return cookies.first { $0.name == Self.cookieName }
             ?? cookies.first { $0.name.lowercased().contains("session") }
+    }
+
+    /// `cookies(for:)` can miss cookies on `http://192.168.x.x:port` hosts.
+    /// Fall back to every cookie whose domain matches the host.
+    private func cookiesMatching(_ url: URL) -> [HTTPCookie] {
+        if let matched = cookieStorage.cookies(for: url), !matched.isEmpty {
+            return matched
+        }
+        guard let host = url.host?.lowercased(), !host.isEmpty else {
+            return cookieStorage.cookies ?? []
+        }
+        return (cookieStorage.cookies ?? []).filter { cookie in
+            let domain = cookie.domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            return host == domain || host.hasSuffix("." + domain)
+        }
     }
 
     private static func error(from data: Data, statusCode: Int, fallback: String) -> SoulSyncError {

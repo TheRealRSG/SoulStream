@@ -50,6 +50,7 @@ final class SoulSyncSettings {
     private static let baseURLKey = "app.soulstream.soulsync.baseURL"
     private static let credentialsKeychainKey = "app.soulstream.soulsync.credentials"
     private static let loginKeychainKey = "app.soulstream.soulsync.login"
+    private static let sessionCookieKeychainKey = "app.soulstream.soulsync.session"
 
     init(
         keychain: any KeychainServiceProtocol,
@@ -65,6 +66,7 @@ final class SoulSyncSettings {
     func loadPersistedState() async {
         let creds = try? await keychain.retrieve(SoulSyncCredentials.self, forKey: Self.credentialsKeychainKey)
         let login = try? await keychain.retrieve(SoulSyncLoginCredentials.self, forKey: Self.loginKeychainKey)
+        let storedCookie = try? await keychain.retrieve(String.self, forKey: Self.sessionCookieKeychainKey)
         let hasKey = !(creds?.apiKey.isEmpty ?? true)
         let hasLogin = login.map { !$0.password.isEmpty || !$0.launchPIN.isEmpty } ?? false
         withMutation(keyPath: \.isConnected) {
@@ -74,12 +76,16 @@ final class SoulSyncSettings {
             apiKeyAutoCreated = creds?.apiKeyAutoCreated ?? false
         }
         await configureSession(login: login, headers: creds?.headers ?? [:])
-        if hasLogin {
+        if let storedCookie, !storedCookie.isEmpty {
+            await sessionManager.restoreSessionCookie(storedCookie)
+        }
+        if hasLogin || storedCookie?.isEmpty == false {
             do {
                 try await sessionManager.ensureSignedIn()
                 if let profile = await sessionManager.currentProfile() {
                     applySignedIn(profile)
                 }
+                await persistSessionCookie()
             } catch {
                 Logger.integrations.debug("SoulSync saved session could not be restored")
             }
@@ -135,6 +141,13 @@ final class SoulSyncSettings {
         defaults.set(trimmedURL, forKey: Self.baseURLKey)
         withMutation(keyPath: \.baseURL) { _baseURL = trimmedURL }
         applySignedIn(profile)
+        await persistSessionCookie()
+        guard await sessionManager.hasSessionCookie() else {
+            throw SoulSyncError.api(
+                code: "SESSION_COOKIE",
+                message: "SoulSync signed in, but the session cookie was not stored. Try signing in again."
+            )
+        }
 
         let existing = await currentCredentials()
         var apiKey = existing?.apiKey ?? ""
@@ -157,6 +170,7 @@ final class SoulSyncSettings {
     func signOut(removeAutoCreatedKey: Bool) async {
         await sessionManager.signOut()
         try? await keychain.delete(forKey: Self.loginKeychainKey)
+        try? await keychain.delete(forKey: Self.sessionCookieKeychainKey)
         withMutation(keyPath: \.isSignedIn) { isSignedIn = false }
         withMutation(keyPath: \.signedInName) { signedInName = "" }
         withMutation(keyPath: \.signedInIsAdmin) { signedInIsAdmin = false }
@@ -177,6 +191,7 @@ final class SoulSyncSettings {
         await sessionManager.signOut()
         try? await keychain.delete(forKey: Self.credentialsKeychainKey)
         try? await keychain.delete(forKey: Self.loginKeychainKey)
+        try? await keychain.delete(forKey: Self.sessionCookieKeychainKey)
         defaults.removeObject(forKey: Self.baseURLKey)
         withMutation(keyPath: \.baseURL) { _baseURL = "" }
         withMutation(keyPath: \.isConnected) { isConnected = false }
@@ -195,6 +210,11 @@ final class SoulSyncSettings {
         let hasLogin = login.map { !$0.password.isEmpty || !$0.launchPIN.isEmpty } ?? false
         guard !apiKey.isEmpty || hasLogin || isSignedIn else { return nil }
         await configureSession(login: login, headers: creds?.headers ?? [:])
+        if let storedCookie = try? await keychain.retrieve(String.self, forKey: Self.sessionCookieKeychainKey),
+           !storedCookie.isEmpty,
+           await sessionManager.hasSessionCookie() == false {
+            await sessionManager.restoreSessionCookie(storedCookie)
+        }
         return SoulSyncClient(
             urlString: _baseURL,
             apiKey: apiKey,
@@ -206,6 +226,11 @@ final class SoulSyncSettings {
     private func configureSession(login: SoulSyncLoginCredentials?, headers: [String: String]) async {
         guard let url = URL(string: _baseURL), url.scheme != nil, url.host != nil else { return }
         await sessionManager.configure(baseURL: url, headers: headers, credentials: login)
+    }
+
+    private func persistSessionCookie() async {
+        guard let value = await sessionManager.sessionCookieValue(), !value.isEmpty else { return }
+        try? await keychain.store(value, forKey: Self.sessionCookieKeychainKey)
     }
 
     private func applySignedIn(_ profile: SoulSyncSignedInProfile) {

@@ -5,6 +5,7 @@ struct SoulSyncRequestsView: View {
 
     @State private var model = SoulSyncRequestsViewModel()
     @State private var showSearch = false
+    @State private var showSoulSyncSignIn = false
     @State private var selectedReviewItem: SoulSyncReviewItem?
     @State private var pendingConfirm: ReviewConfirm?
 
@@ -35,6 +36,10 @@ struct SoulSyncRequestsView: View {
                             model.dismissError()
                         }
                     }
+                    if model.needsSoulSyncSignIn {
+                        Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
+                            .accessibilityIdentifier("soulsync.requests.sign-in-banner")
+                    }
                     needsReviewSection
                     wishlistSection
                     downloadsSection
@@ -54,6 +59,16 @@ struct SoulSyncRequestsView: View {
         }
         .sheet(isPresented: $showSearch, onDismiss: { Task { await reload() } }) {
             SoulSyncSearchView()
+        }
+        .sheet(isPresented: $showSoulSyncSignIn, onDismiss: { Task { await reload() } }) {
+            NavigationStack {
+                SoulSyncSettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { showSoulSyncSignIn = false }
+                        }
+                    }
+            }
         }
         .sheet(item: $selectedReviewItem) { item in
             SoulSyncReviewDetailSheet(
@@ -99,6 +114,13 @@ struct SoulSyncRequestsView: View {
                 Text(reviewAccessMessage)
                     .font(.minidiscCaption)
                     .foregroundStyle(.secondary)
+            }
+            if model.needsSoulSyncSignIn {
+                Text(SoulSyncRequestsViewModel.signInToApproveMessage)
+                    .font(.minidiscCaption)
+                    .foregroundStyle(.secondary)
+                Button("Sign in to SoulSync") { showSoulSyncSignIn = true }
+                    .accessibilityIdentifier("soulsync.requests.sign-in")
             }
             if model.reviewItems.isEmpty {
                 Text("Nothing needs review")

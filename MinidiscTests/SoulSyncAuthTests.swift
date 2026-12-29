@@ -1,4 +1,5 @@
 import Foundation
+import Intents
 import Testing
 import Synchronization
 @testable import Minidisc
@@ -280,23 +281,199 @@ struct SoulSyncAuthTests {
         #expect(loginCalls.count == 1)
     }
 
-    @Test func signedInClientUsesSessionForAdminOnlyApprove() async throws {
-        SoulSyncAuthStubProtocol.reset()
+    private func enqueueSuccessfulLogin(cookie: String = "fixture-session") {
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":false,"login_required":true}"#
+        )
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/auth/login",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true}}"#,
+            headers: ["Set-Cookie": "soulsync_session=\(cookie); Path=/; HttpOnly"]
+        )
         SoulSyncAuthStubProtocol.enqueue(
             "/api/profiles/current",
             body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true},"launch_pin_required":false,"login_mode":true}"#
         )
         SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true},"launch_pin_required":false,"login_mode":true}"#
+        )
+    }
+
+    private func enqueueSignedInProfile() {
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true},"launch_pin_required":false,"login_mode":true}"#
+        )
+    }
+
+    private func signedInClient(
+        baseURL: String,
+        cookie: String = "fixture-session"
+    ) async throws -> (SoulSyncClient, SoulSyncSessionManager) {
+        enqueueSuccessfulLogin(cookie: cookie)
+        let (session, storage) = makeSession()
+        let manager = SoulSyncSessionManager(session: session, cookieStorage: storage)
+        await manager.configure(
+            baseURL: URL(string: baseURL)!,
+            headers: [:],
+            credentials: SoulSyncLoginCredentials(username: "josh", password: "fixture-password", launchPIN: "")
+        )
+        _ = try await manager.signIn(username: "josh", password: "fixture-password", launchPIN: "")
+        let client = SoulSyncClient(
+            urlString: baseURL,
+            apiKey: "fixture-key",
+            session: session,
+            sessionManager: manager
+        )!
+        return (client, manager)
+    }
+
+    private func expectSessionOnly(_ request: URLRequest, cookie: String) {
+        #expect(request.value(forHTTPHeaderField: "Cookie")?.contains("soulsync_session=\(cookie)") == true)
+        #expect(request.value(forHTTPHeaderField: "X-API-Key") == nil)
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+    }
+
+    @Test func signedInClientUsesSessionForAdminOnlyApprove() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        let (client, _) = try await signedInClient(baseURL: "http://soulsync.invalid:8008")
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue(
             "/api/quarantine/q1/approve",
             body: #"{"success":true}"#
+        )
+        try await client.approveQuarantine(id: "q1")
+
+        let approve = try #require(SoulSyncAuthStubProtocol.recordedRequests().first { $0.url?.path == "/api/quarantine/q1/approve" })
+        expectSessionOnly(approve, cookie: "fixture-session")
+    }
+
+    @Test func signedInQuarantineAndVerificationActionsCarrySessionCookie() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        let (client, _) = try await signedInClient(baseURL: "http://192.168.0.117:8008", cookie: "lan-session")
+
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue("/api/quarantine/q1/approve", body: #"{"success":true}"#)
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue("/api/quarantine/q1", body: #"{"success":true}"#)
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue("/api/verification/5/approve", body: #"{"success":true}"#)
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue("/api/verification/5/delete", body: #"{"success":true}"#)
+
+        try await client.approveQuarantine(id: "q1")
+        try await client.denyQuarantine(id: "q1")
+        try await client.approveVerification(historyID: 5)
+        try await client.denyVerification(historyID: 5)
+
+        let requests = SoulSyncAuthStubProtocol.recordedRequests()
+        let approveQuarantine = try #require(requests.first { $0.url?.path == "/api/quarantine/q1/approve" })
+        let deleteQuarantine = try #require(requests.first { $0.httpMethod == "DELETE" && $0.url?.path == "/api/quarantine/q1" })
+        let approveVerification = try #require(requests.first { $0.url?.path == "/api/verification/5/approve" })
+        let deleteVerification = try #require(requests.first { $0.url?.path == "/api/verification/5/delete" })
+        expectSessionOnly(approveQuarantine, cookie: "lan-session")
+        expectSessionOnly(deleteQuarantine, cookie: "lan-session")
+        expectSessionOnly(approveVerification, cookie: "lan-session")
+        expectSessionOnly(deleteVerification, cookie: "lan-session")
+
+        let keyOnly = requests.filter {
+            guard let path = $0.url?.path else { return false }
+            let admin = path.contains("/approve") || path.contains("/delete") || ( $0.httpMethod == "DELETE" && path.hasPrefix("/api/quarantine/"))
+            return admin && $0.value(forHTTPHeaderField: "X-API-Key") != nil
+        }
+        #expect(keyOnly.isEmpty)
+    }
+
+    @Test func signedInAdminRefusalDoesNotFallBackToTheAPIKey() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        let (client, _) = try await signedInClient(baseURL: "http://192.168.0.117:8008")
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/quarantine/q1/approve",
+            status: 403,
+            body: #"{"success":false,"error":"Admin access required"}"#
+        )
+
+        await #expect(throws: SoulSyncError.self) {
+            try await client.approveQuarantine(id: "q1")
+        }
+
+        let approveCalls = SoulSyncAuthStubProtocol.recordedRequests().filter { $0.url?.path == "/api/quarantine/q1/approve" }
+        #expect(approveCalls.count == 1)
+        expectSessionOnly(approveCalls[0], cookie: "fixture-session")
+    }
+
+    @Test func loginWithoutSessionCookieIsNotTreatedAsSignedIn() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":false,"login_required":true}"#
+        )
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/auth/login",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true}}"#
+        )
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true},"launch_pin_required":false,"login_mode":true}"#
+        )
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/profiles/current",
+            body: #"{"success":true,"profile":{"id":1,"name":"josh","is_admin":true},"launch_pin_required":false,"login_mode":true}"#
         )
 
         let (session, storage) = makeSession()
         let manager = SoulSyncSessionManager(session: session, cookieStorage: storage)
         await manager.configure(
-            baseURL: URL(string: "http://soulsync.invalid:8008")!,
+            baseURL: URL(string: "http://192.168.0.117:8008")!,
             headers: [:],
             credentials: SoulSyncLoginCredentials(username: "josh", password: "fixture-password", launchPIN: "")
+        )
+        await #expect(throws: SoulSyncError.self) {
+            try await manager.signIn(username: "josh", password: "fixture-password", launchPIN: "")
+        }
+        #expect(await manager.hasSessionCookie() == false)
+    }
+
+    @Test func restoredLANCookieIsSentOnAdminApprove() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        enqueueSignedInProfile()
+        SoulSyncAuthStubProtocol.enqueue("/api/quarantine/q1/approve", body: #"{"success":true}"#)
+
+        let (session, storage) = makeSession()
+        let manager = SoulSyncSessionManager(session: session, cookieStorage: storage)
+        await manager.configure(
+            baseURL: URL(string: "http://192.168.0.117:8008")!,
+            headers: [:],
+            credentials: SoulSyncLoginCredentials(username: "josh", password: "fixture-password", launchPIN: "")
+        )
+        await manager.restoreSessionCookie("restored-lan-session")
+        let client = SoulSyncClient(
+            urlString: "http://192.168.0.117:8008",
+            apiKey: "fixture-key",
+            session: session,
+            sessionManager: manager
+        )!
+        try await client.approveQuarantine(id: "q1")
+        let approve = try #require(SoulSyncAuthStubProtocol.recordedRequests().first { $0.url?.path == "/api/quarantine/q1/approve" })
+        expectSessionOnly(approve, cookie: "restored-lan-session")
+    }
+
+    @Test func unsignedAdminRefusalAsksToSignIn() async throws {
+        SoulSyncAuthStubProtocol.reset()
+        SoulSyncAuthStubProtocol.enqueue(
+            "/api/quarantine/q1/approve",
+            status: 403,
+            body: #"{"success":false,"error":"Admin access required"}"#
+        )
+        let (session, storage) = makeSession()
+        let manager = SoulSyncSessionManager(session: session, cookieStorage: storage)
+        await manager.configure(
+            baseURL: URL(string: "http://soulsync.invalid:8008")!,
+            headers: [:],
+            credentials: nil
         )
         let client = SoulSyncClient(
             urlString: "http://soulsync.invalid:8008",
@@ -304,11 +481,30 @@ struct SoulSyncAuthTests {
             session: session,
             sessionManager: manager
         )!
-        try await client.approveQuarantine(id: "q1")
+        do {
+            try await client.approveQuarantine(id: "q1")
+            Issue.record("Approve should ask for a SoulSync sign-in")
+        } catch let error as SoulSyncError {
+            #expect(error.userMessage == "Sign in to SoulSync to approve this")
+        }
+        #expect(SoulSyncRequestsViewModel.needsSignIn(for: SoulSyncError.api(code: "LOGIN_REQUIRED", message: "Sign in to SoulSync to approve this"), signedIn: false))
+        #expect(SoulSyncRequestsViewModel.actionMessage(for: SoulSyncError.api(code: "HTTP_403", message: "Admin access required"), signedIn: false) == "Sign in to SoulSync to approve this")
+        #expect(SoulSyncRequestsViewModel.needsSignIn(for: SoulSyncError.api(code: "HTTP_403", message: "Admin access required"), signedIn: true) == false)
+    }
 
-        let approve = try #require(SoulSyncAuthStubProtocol.recordedRequests().first { $0.url?.path == "/api/quarantine/q1/approve" })
-        #expect(approve.value(forHTTPHeaderField: "X-API-Key") == nil)
-        #expect(approve.value(forHTTPHeaderField: "Authorization") == nil)
+    @Test func loginCredentialsDecodeStaleKeychainShapes() throws {
+        let current = try JSONDecoder().decode(
+            SoulSyncLoginCredentials.self,
+            from: Data(#"{"username":"josh","password":"secret","launchPIN":"1234"}"#.utf8)
+        )
+        #expect(current.username == "josh")
+        #expect(current.launchPIN == "1234")
+
+        let stale = try JSONDecoder().decode(
+            SoulSyncLoginCredentials.self,
+            from: Data(#"{"username":"josh","password":"secret","launch_pin":"9999"}"#.utf8)
+        )
+        #expect(stale.launchPIN == "9999")
     }
 
     @Test func apiKeyClientFallsBackToSessionAfterAdminRefusal() async throws {
@@ -352,6 +548,19 @@ struct SoulSyncAuthTests {
         #expect(calls.count == 2)
         #expect(calls.first?.value(forHTTPHeaderField: "X-API-Key") == "fixture-key")
         #expect(calls.last?.value(forHTTPHeaderField: "X-API-Key") == nil)
+    }
+}
+
+@Suite("Siri settings entitlement")
+struct SiriSettingsEntitlementTests {
+    @Test func siriStatusLookupDoesNotThrow() {
+        let status = SiriAuthorization.currentStatus()
+        if ProcessEntitlements.hasSiri {
+            #expect(SiriAuthorization.isAvailable)
+        } else {
+            #expect(SiriAuthorization.isAvailable == false)
+            #expect(status == .denied)
+        }
     }
 }
 
