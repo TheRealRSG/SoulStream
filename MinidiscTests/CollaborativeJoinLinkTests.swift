@@ -24,4 +24,13 @@ struct CollaborativeJoinLinkTests {
         #expect(CollaborativeJoinLink.parse(URL(string: "https://example.test/join")!) == nil)
         #expect(CollaborativeJoinLink.parse(URL(string: "soulstream://other?session=s&token=t")!) == nil)
     }
+
+    @Test func parseAnyReadsBrowserGuestURL() throws {
+        let url = try #require(URL(string: "http://192.168.1.8:8741/?t=tok123&session=s1&peer=Car&pin=1111"))
+        let parsed = try #require(CollaborativeJoinLink.parseAny(url))
+        #expect(parsed.token == "tok123")
+        #expect(parsed.sessionID == "s1")
+        #expect(parsed.peerName == "Car")
+        #expect(CollaborativeJoinLink.parse(url) == nil)
+    }
 }

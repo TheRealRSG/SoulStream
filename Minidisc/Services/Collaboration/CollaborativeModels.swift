@@ -70,6 +70,7 @@ nonisolated struct CollaborativeSnapshot: Codable, Sendable, Equatable {
 nonisolated struct CollaborativePeer: Identifiable, Sendable, Hashable {
     var id: String
     var displayName: String
+    var isBrowserGuest: Bool = false
 }
 
 nonisolated enum CollaborativeMessage: Codable, Sendable {
@@ -124,6 +125,25 @@ nonisolated struct CollaborativeJoinLink: Equatable, Sendable {
               let token = value("token"), !token.isEmpty else { return nil }
         return CollaborativeJoinLink(
             sessionID: sessionID,
+            peerName: value("peer") ?? "SoulStream",
+            token: token,
+            pin: value("pin") ?? ""
+        )
+    }
+
+    /// In-app scanners can read the same HTTP QR shown to browser passengers.
+    /// Camera apps still open the page; SoulStream extracts the Multipeer fields.
+    static func parseAny(_ url: URL) -> CollaborativeJoinLink? {
+        if let link = parse(url) { return link }
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func value(_ name: String) -> String? {
+            items.first(where: { $0.name == name })?.value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let token = value("t") ?? value("token")
+        guard let token, !token.isEmpty else { return nil }
+        return CollaborativeJoinLink(
+            sessionID: value("session") ?? "",
             peerName: value("peer") ?? "SoulStream",
             token: token,
             pin: value("pin") ?? ""
