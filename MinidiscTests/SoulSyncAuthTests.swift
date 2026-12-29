@@ -341,11 +341,12 @@ struct SoulSyncAuthTests {
             sessionManager: manager
         )!
         // `/api/downloads/all` is a key route. An admin refusal retries once with the session.
-        _ = try await client.getWeb(
+        let downloads: SoulSyncUnifiedDownloads = try await client.getWeb(
             path: "/api/downloads/all",
             query: [URLQueryItem(name: "limit", value: "300")],
             auth: .apiKey
         )
+        #expect(downloads.downloads.isEmpty)
 
         let calls = SoulSyncAuthStubProtocol.recordedRequests().filter { $0.url?.path == "/api/downloads/all" }
         #expect(calls.count == 2)
