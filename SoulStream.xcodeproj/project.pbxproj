@@ -468,8 +468,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream;
-				PRODUCT_NAME = SoulStream;
 				PRODUCT_MODULE_NAME = SoulStream;
+				PRODUCT_NAME = SoulStream;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -524,8 +524,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream;
-				PRODUCT_NAME = SoulStream;
 				PRODUCT_MODULE_NAME = SoulStream;
+				PRODUCT_NAME = SoulStream;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -697,8 +697,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Loriage/AudioStreaming";
 			requirement = {
-					kind = exactVersion;
-					version = 26.12.1;
+				kind = exactVersion;
+				version = 26.12.1;
 			};
 		};
 		DBA4A77B2F9BE3C8008BC5A9 /* XCRemoteSwiftPackageReference "swiftsonic" */ = {

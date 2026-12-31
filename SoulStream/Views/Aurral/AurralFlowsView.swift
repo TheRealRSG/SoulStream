@@ -141,7 +141,7 @@ struct AurralFlowsView: View {
                 Image(systemName: "ellipsis")
                     .font(.body.weight(.semibold))
                     .frame(width: 30, height: 30)
-                    .background(.regularMaterial, in: Circle())
+                    .soulStreamGlass(in: Circle(), interactive: true)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

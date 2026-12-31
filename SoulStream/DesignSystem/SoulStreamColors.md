@@ -4,8 +4,8 @@
 
 | Token | Light | Dark | WCAG | Permitted uses |
 |-------|-------|------|------|----------------|
-| `soulStreamAccent` | `#D96B1F` | `#FF8C4B` | ~3.5:1 on white (large text AA) | Play button, scrubber progress, active shuffle/repeat toggle, tappable artist name |
-| `soulStreamAccentSecondary` | `#F5A06B` | `#FFB980` | decorative only | Gradient stop alongside `soulStreamAccent`, tinted backgrounds |
+| `soulStreamAccent` | `#0B7E8C` | `#5CE1E6` | ~4.8:1 on white, ~10.8:1 on dark (AA) | Play button, scrubber progress, active shuffle/repeat toggle, tappable artist name |
+| `soulStreamAccentSecondary` | `#6CCFD9` | `#8BE6EC` | decorative only | Gradient stop alongside `soulStreamAccent`, tinted backgrounds |
 | `soulStreamAccentText` | white | white | — | Text/icons placed on an accent-filled surface |
 | `soulStreamCoverShadow` | rgba(0,0,0,0.15) | transparent | — | Shadow on cover art in light mode |
 | `soulStreamCoverBorder` | — | white 8% | — | Thin border on cover art in dark mode (replaces invisible shadow) |
@@ -13,14 +13,14 @@
 ## Rules
 
 1. **`soulStreamAccent` is strictly for primary interactive elements.** It must never appear on body copy, captions, metadata labels, section headers, or timestamps.
-2. **Accent contrast is AA for large text only** (~3.5:1 against white). All text using the accent color must be ≥ 18pt regular or ≥ 14pt bold.
+2. **Accent contrast meets AA on both light and dark surfaces** (~4.8:1 against white; ~10.8:1 against dark). The teal comes from the left wave of the brand gradient; still reserve the accent for primary interactive elements per rule 1.
 3. **Text and backgrounds use SwiftUI semantic colors** (`Color.primary`, `Color.secondary`, `Color(.systemBackground)`, etc.). Do not add custom colors for text or backgrounds unless there is a concrete, justified need.
 4. **Do not add new custom colors without updating this document.**
 
 ## Dark mode behavior
 
 - Shadows on cover art are invisible against dark backgrounds. Use `.soulStreamCoverStyle()` on all cover art views — it automatically switches to a 1pt border in dark mode.
-- `soulStreamAccentSecondary` is slightly warmer in dark mode to maintain perceived brightness.
+- `soulStreamAccentSecondary` is lighter in dark mode to maintain perceived brightness.
 
 ## Adding a new color
 

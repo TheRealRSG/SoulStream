@@ -46,7 +46,7 @@ struct PlaylistPlaybackControls: View {
                     .font(.soulStreamCellTitle)
                     .foregroundStyle(.white)
                     .frame(width: controlSize, height: controlSize)
-                    .background(.white.opacity(0.1), in: Circle())
+                    .soulStreamGlass(in: Circle(), interactive: true)
                     .contentShape(Circle())
             }
             .accessibilityLabel("Shuffle")
@@ -67,7 +67,7 @@ struct PlaylistPlaybackControls: View {
                     .font(.soulStreamCellTitle)
                     .foregroundStyle(.white)
                     .frame(width: controlSize, height: controlSize)
-                    .background(.white.opacity(0.1), in: Circle())
+                    .soulStreamGlass(in: Circle(), interactive: true)
                     .contentShape(Circle())
             }
             .disabled(downloadControl == nil)

@@ -36,6 +36,26 @@ struct HomeFavoriteSongsSection: View {
     }
 }
 
+struct HomeListenNowSection: View {
+    let albums: [AlbumID3]
+    var onPlay: (AlbumID3) -> Void = { _ in }
+
+    var body: some View {
+        if !albums.isEmpty {
+            SoulStreamShelf {
+                SoulStreamCarouselHeaderLink("Listen Now", itemCount: albums.count) {
+                    AlbumCarouselCollectionView("Listen Now", albums: albums)
+                }
+            } content: {
+                ForEach(Array(albums.prefix(SoulStreamCarouselMetrics.previewLimit).enumerated()), id: \.element.id) { index, album in
+                    ListenNowAlbumCard(album: album, isFeatured: index == 0, onPlay: onPlay)
+                }
+            }
+            .accessibilityIdentifier("home.listenNow")
+        }
+    }
+}
+
 struct HomeAlbumSection: View {
     let title: LocalizedStringResource
     let albums: [AlbumID3]

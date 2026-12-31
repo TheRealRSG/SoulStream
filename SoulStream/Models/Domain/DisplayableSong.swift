@@ -1,6 +1,12 @@
 import Foundation
 import SwiftSonic
 
+nonisolated struct TrackCredit: Codable, Hashable, Sendable {
+    let name: String
+    let role: String
+    let subRole: String?
+}
+
 nonisolated struct DisplayableSong: Identifiable, Hashable, Sendable, Codable {
     let id: String
     let title: String
@@ -26,6 +32,8 @@ nonisolated struct DisplayableSong: Identifiable, Hashable, Sendable, Codable {
     var localFile: LocalFileReference? = nil
     /// Older local imports don't record whether the title came from file tags.
     var hasEmbeddedTitle: Bool? = nil
+    /// Optional for compatibility with queues saved before contributor credits were supported.
+    var credits: [TrackCredit]? = nil
 
     var aurralFile: AurralFileReference?
 
@@ -54,6 +62,19 @@ extension DisplayableSong {
         self.replayGainAlbumPeak = song.replayGain?.albumPeak
         self.replayGainBaseGain = song.replayGain?.baseGain
         self.replayGainFallbackGain = song.replayGain?.fallbackGain
+        var credits = (song.contributors ?? []).compactMap { contributor -> TrackCredit? in
+            let name = contributor.artist.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let role = contributor.role.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, !role.isEmpty else { return nil }
+            let subRole = contributor.subRole?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return TrackCredit(name: name, role: role, subRole: subRole?.isEmpty == false ? subRole : nil)
+        }
+        if !credits.contains(where: { $0.role.caseInsensitiveCompare("composer") == .orderedSame }),
+           let composer = song.displayComposer?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !composer.isEmpty {
+            credits.append(TrackCredit(name: composer, role: "composer", subRole: nil))
+        }
+        self.credits = credits.isEmpty ? nil : credits
     }
 
     @MainActor

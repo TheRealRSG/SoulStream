@@ -217,6 +217,27 @@ struct LyricsSourceRoutingTests {
         #expect(request.duration == track.duration)
     }
 
+    @Test func lrclibPreservesEnhancedWordTimingsForHighlighting() async throws {
+        let fetcher = RecordingLRCLIBFetcher(record: lrclibRecord(
+            plainLyrics: nil,
+            syncedLyrics: "[00:01.00]<00:01.00>Run <00:01.50>boy <00:02.00>run"
+        ))
+        let (service, _) = try makeService(lrclibFetcher: fetcher)
+
+        let result = try await service.fetchLyrics(
+            for: sampleTrack(),
+            serverId: UUID(),
+            source: .lrclib
+        )
+
+        let synced = try #require(result.structuredLyrics.first(where: { $0.synced }))
+        let line = try #require(synced.line.first)
+        #expect(line.value == "<00:01.00>Run <00:01.50>boy <00:02.00>run")
+        let parsed = try #require(LyricsWordHighlight.enhancedLine(from: line.value))
+        #expect(parsed.text == "Run boy run")
+        #expect(parsed.words.map(\.startMilliseconds) == [1_000, 1_500, 2_000])
+    }
+
     @Test func autoFallsBackToLRCLIBWhenNavidromeFails() async throws {
         let fetcher = RecordingLRCLIBFetcher(record: lrclibRecord(plainLyrics: "Fallback", syncedLyrics: nil))
         let (service, _) = try makeService(lrclibFetcher: fetcher)

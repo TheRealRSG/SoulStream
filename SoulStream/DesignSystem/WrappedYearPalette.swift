@@ -15,11 +15,11 @@ nonisolated enum WrappedYearPalette {
                 Color(red: 0.925, green: 0.251, blue: 0.478), // #EC407A hot pink
                 Color(red: 0.157, green: 0.208, blue: 0.576), // #283593 deep indigo
             ]
-        case 2: // 2026 — SoulStream identity (Orange-Red brand)
+        case 2: // 2026 — SoulStream identity (logo teal)
             return [
-                Color(red: 0.910, green: 0.259, blue: 0.055), // #E8420E orange-red base
-                Color(red: 0.718, green: 0.184, blue: 0.039), // #B72F0A deep orange-red
-                Color(red: 1.000, green: 0.522, blue: 0.376), // #FF8560 warm coral
+                Color(red: 0.043, green: 0.494, blue: 0.549), // #0B7E8C logo teal base
+                Color(red: 0.027, green: 0.318, blue: 0.361), // #07515C deep teal
+                Color(red: 0.435, green: 0.839, blue: 0.882), // #6FD6E1 light aqua
             ]
         case 3: // 2027 — oceanic
             return [
@@ -53,9 +53,9 @@ nonisolated enum WrappedYearPalette {
             ]
         default:
             return [
-                Color(red: 0.910, green: 0.259, blue: 0.055),
-                Color(red: 0.718, green: 0.184, blue: 0.039),
-                Color(red: 1.000, green: 0.522, blue: 0.376),
+                Color(red: 0.043, green: 0.494, blue: 0.549),
+                Color(red: 0.027, green: 0.318, blue: 0.361),
+                Color(red: 0.435, green: 0.839, blue: 0.882),
             ]
         }
     }

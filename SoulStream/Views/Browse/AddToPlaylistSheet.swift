@@ -31,7 +31,14 @@ struct AddToPlaylistSheet: View {
             .searchable(text: $searchText, prompt: "Find a playlist")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.disabled(vm?.isSaving == true)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("Cancel")
+                    .accessibilityIdentifier("playlist.destination.cancel")
+                    .disabled(vm?.isSaving == true)
                 }
             }
             .navigationDestination(isPresented: $showCreate) {

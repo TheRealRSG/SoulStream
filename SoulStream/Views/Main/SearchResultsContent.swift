@@ -7,22 +7,29 @@ struct SearchScopeBar: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: SoulStreamSpacing.s) {
-                ForEach(LibrarySearchScope.allCases) { scope in
-                    Button {
-                        selection = scope
-                        HapticFeedback.light.trigger()
-                    } label: {
-                        Text(scope.title)
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, SoulStreamSpacing.l)
-                            .frame(minHeight: 44)
-                            .foregroundStyle(selection == scope ? Color.white : .primary)
-                            .background(selection == scope ? Color.soulStreamAccent : Color.primary.opacity(0.06), in: Capsule())
+            GlassEffectContainer(spacing: SoulStreamSpacing.s) {
+                HStack(spacing: SoulStreamSpacing.s) {
+                    ForEach(LibrarySearchScope.allCases) { scope in
+                        let isSelected = selection == scope
+                        Button {
+                            selection = scope
+                            HapticFeedback.light.trigger()
+                        } label: {
+                            Text(scope.title)
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, SoulStreamSpacing.l)
+                                .frame(minHeight: 44)
+                                .foregroundStyle(isSelected ? Color.white : .primary)
+                                .soulStreamGlass(
+                                    in: Capsule(),
+                                    interactive: true,
+                                    tint: isSelected ? Color.soulStreamAccent : nil
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                        .accessibilityIdentifier("search.scope.\(scope.rawValue)")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selection == scope ? [.isSelected] : [])
-                    .accessibilityIdentifier("search.scope.\(scope.rawValue)")
                 }
             }
             .padding(.horizontal, SoulStreamSpacing.l)

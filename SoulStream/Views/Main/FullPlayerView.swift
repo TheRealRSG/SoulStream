@@ -18,6 +18,13 @@ private struct LyricsLoadKey: Equatable {
     let isRequested: Bool
 }
 
+private struct LyricsShareLoadRequest: Identifiable {
+    let id = UUID()
+    let track: DisplayableSong
+    let serverID: UUID
+    let source: LyricsSource
+}
+
 private struct FullPlayerBackground: View {
     let colors: [Color]
 
@@ -43,6 +50,8 @@ struct FullPlayerView: View {
     @State private var showLyrics = false
     @State private var surface: PlayerSurface = .player
     @State private var lyricsViewModel: LyricsViewModel?
+    @State private var lyricsShareRequest: LyricsShareLoadRequest?
+    @State private var lyricsSharePresentation: LyricsSharePresentation?
     @State private var trackSwipe = TrackSwipeInteraction()
     @Namespace private var morphNS
 
@@ -53,6 +62,10 @@ struct FullPlayerView: View {
     private static let playerTopGap: CGFloat = 36
     private static let playerCoverToTitleGap: CGFloat = SoulStreamSpacing.xl
     private static let playerControlsSpacing: CGFloat = SoulStreamSpacing.xl
+
+    private var lyricsTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12))
+    }
 
     var body: some View {
         @Bindable var playlistAddition = playlistAddition
@@ -99,6 +112,21 @@ struct FullPlayerView: View {
                 .sheet(item: $playlistAddition.request) { request in
                     AddToPlaylistSheet(request: request)
                 }
+                .sheet(item: $lyricsSharePresentation) { presentation in
+                    LyricsShareSheet(presentation: presentation)
+                }
+                .task(id: lyricsShareRequest?.id) {
+                    await prepareLyricsShare(playerState)
+                }
+                .onChange(of: playerState.currentTrack?.id) { _, _ in
+                    lyricsShareRequest = nil
+                }
+                .onChange(of: container?.serverState.activeServer?.id) { _, _ in
+                    lyricsShareRequest = nil
+                }
+                .onChange(of: container?.lyricsSettings.source) { _, _ in
+                    lyricsShareRequest = nil
+                }
                 .environment(playlistAddition)
         }
     }
@@ -135,50 +163,86 @@ struct FullPlayerView: View {
             VStack(spacing: 0) {
                 flowGap((showLyrics || showingQueue) ? 44 : Self.playerTopGap)
 
+                if showLyrics && !showingQueue {
+                    HStack(spacing: SoulStreamSpacing.m) {
+                        Color.clear
+                        .frame(width: 44, height: 44)
+                        .matchedGeometryEffect(id: "playerArtwork", in: artworkNamespace ?? morphNS, isSource: true)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Album artwork")
+                        .accessibilityIdentifier("player.lyrics.artwork")
+
+                        TrackInfoSection(
+                            playerState: playerState,
+                            container: container,
+                            contentColor: vm.contentColor,
+                            secondaryContentColor: vm.secondaryContentColor,
+                            compact: true,
+                            isLoadingLyricsShare: lyricsShareRequest != nil,
+                            onShareLyrics: { requestLyricsShare(playerState) }
+                        )
+                        .matchedGeometryEffect(id: "lyricsTrackInfo", in: morphNS)
+                    }
+                    .padding(.horizontal, Self.playerHorizontalPadding)
+                    .padding(.bottom, SoulStreamSpacing.s)
+                    .transition(.identity)
+                }
+
                 ZStack {
-                    if showLyrics, let lyricsVM = lyricsViewModel {
-                        LyricsView(viewModel: lyricsVM)
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal, 20)
-                            .mask(
-                                LinearGradient(
-                                    stops: [
-                                        .init(color: .clear, location: 0),
-                                        .init(color: .black, location: 0.1),
-                                        .init(color: .black, location: 0.8),
-                                        .init(color: .clear, location: 1)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                            .transition(.opacity)
+                    if showLyrics {
+                        Group {
+                            if let lyricsVM = lyricsViewModel {
+                                LyricsView(viewModel: lyricsVM) { index in
+                                    requestLyricsShare(playerState, initialIndex: index)
+                                }
+                                    .padding(.horizontal, 20)
+                                    .mask(
+                                        LinearGradient(
+                                            stops: [
+                                                .init(color: .clear, location: 0),
+                                                .init(color: .black, location: 0.1),
+                                                .init(color: .black, location: 0.8),
+                                                .init(color: .clear, location: 1)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            } else {
+                                ProgressView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(lyricsTransition)
+                        .zIndex(1)
                     } else if showingQueue {
                         flowingQueueContent(playerState)
                             .transition(.opacity)
                     }
 
-                    // Keep the cover mounted across player and queue for matched geometry.
-                    if !showLyrics {
-                        flowingCover(playerState, coverArtId: coverArtId, isSource: !showingQueue)
-                            .allowsHitTesting(!showingQueue)
-                            .padding(.horizontal, showingQueue ? 0 : Self.playerCoverHPadding)
-                            .transition(.opacity)
-                    }
+                    // The same artwork follows the active player, queue, or lyrics placeholder.
+                    flowingCover(playerState, coverArtId: coverArtId, isSource: !showingQueue && !showLyrics)
+                        .allowsHitTesting(!showingQueue && !showLyrics)
+                        .padding(.horizontal, (showingQueue || showLyrics) ? 0 : Self.playerCoverHPadding)
+                        .zIndex(2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 flowGap(Self.playerCoverToTitleGap)
 
-                if !showingQueue {
+                if !showingQueue && !showLyrics {
                     TrackInfoSection(
                         playerState: playerState,
                         container: container,
                         contentColor: vm.contentColor,
                         secondaryContentColor: vm.secondaryContentColor,
-                        trackSwipe: trackSwipe
+                        trackSwipe: trackSwipe,
+                        isLoadingLyricsShare: lyricsShareRequest != nil,
+                        onShareLyrics: { requestLyricsShare(playerState) }
                     )
+                    .matchedGeometryEffect(id: "lyricsTrackInfo", in: morphNS)
                     .padding(.horizontal, Self.playerHorizontalPadding)
+                    .transition(.identity)
                 }
 
                 if !playerState.isLiveStream {
@@ -212,8 +276,8 @@ struct FullPlayerView: View {
                 flowGap((showLyrics || showingQueue) ? SoulStreamSpacing.xs : 40)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(.smooth(duration: 0.3), value: showLyrics)
-            .animation(.smooth(duration: 0.3), value: surface)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.46), value: showLyrics)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: surface)
 
             BottomToolbar(
                 showLyrics: $showLyrics,
@@ -279,7 +343,9 @@ struct FullPlayerView: View {
                     container: container,
                     contentColor: vm.contentColor,
                     secondaryContentColor: vm.secondaryContentColor,
-                    compact: true
+                    compact: true,
+                    isLoadingLyricsShare: lyricsShareRequest != nil,
+                    onShareLyrics: { requestLyricsShare(playerState) }
                 )
             }
             .padding(.horizontal, SoulStreamSpacing.l)
@@ -359,6 +425,50 @@ struct FullPlayerView: View {
         .accessibilityLabel("Close player")
     }
 
+    private func requestLyricsShare(_ playerState: PlayerState, initialIndex: Int? = nil) {
+        guard let track = playerState.currentTrack, let container else { return }
+        if let lyricsViewModel, lyricsViewModel.trackID == track.id,
+           case .loaded(let lyrics) = lyricsViewModel.state {
+            presentLyricsShare(lyrics, track: track, initialIndex: initialIndex)
+            return
+        }
+        guard let serverID = container.serverState.activeServer?.id else { return }
+        lyricsShareRequest = LyricsShareLoadRequest(track: track, serverID: serverID, source: container.lyricsSettings.source)
+    }
+
+    private func prepareLyricsShare(_ playerState: PlayerState) async {
+        guard let request = lyricsShareRequest, let container else { return }
+        let lyrics: StructuredLyrics?
+        do {
+            let list = try await container.lyricsService.fetchLyrics(
+                for: request.track, serverId: request.serverID, source: request.source
+            )
+            lyrics = container.lyricsService.selectBestLanguage(from: list)
+        } catch {
+            lyrics = nil
+        }
+        guard !Task.isCancelled, lyricsShareRequest?.id == request.id,
+              playerState.currentTrack?.id == request.track.id,
+              container.serverState.activeServer?.id == request.serverID else { return }
+        lyricsShareRequest = nil
+        if let lyrics {
+            presentLyricsShare(lyrics, track: request.track, initialIndex: nil)
+        } else {
+            container.toastService.showError(String(localized: "No lyrics available"))
+        }
+    }
+
+    private func presentLyricsShare(_ lyrics: StructuredLyrics, track: DisplayableSong, initialIndex: Int?) {
+        let lines = LyricsWordHighlight.displayLines(for: lyrics)
+        guard !LyricsShareSelection(displayLines: lines).lines.isEmpty else {
+            container?.toastService.showError(String(localized: "No lyrics available"))
+            return
+        }
+        lyricsSharePresentation = LyricsSharePresentation(
+            track: track, lines: lines, initialIndex: initialIndex, colors: vm.backgroundColors
+        )
+    }
+
 }
 
 // MARK: - Track info section (own @Query for reactive favorite state)
@@ -370,12 +480,15 @@ private struct TrackInfoSection: View {
     let secondaryContentColor: Color
     var compact: Bool = false
     var trackSwipe: TrackSwipeInteraction?
+    var isLoadingLyricsShare: Bool = false
+    var onShareLyrics: () -> Void
 
     @Query private var favoriteMatches: [FavoriteRecord]
     @Environment(PlaylistAddition.self) private var playlistAddition
     @State private var shareRequest: DisplayableSong?
     @State private var preparedShare: PreparedTrackShare?
     @State private var trackInformation: DisplayableSong?
+    @State private var trackCredits: DisplayableSong?
     @State private var showListenTogether = false
 
     init(
@@ -384,7 +497,9 @@ private struct TrackInfoSection: View {
         contentColor: Color,
         secondaryContentColor: Color,
         compact: Bool = false,
-        trackSwipe: TrackSwipeInteraction? = nil
+        trackSwipe: TrackSwipeInteraction? = nil,
+        isLoadingLyricsShare: Bool = false,
+        onShareLyrics: @escaping () -> Void
     ) {
         self.playerState = playerState
         self.container = container
@@ -392,6 +507,8 @@ private struct TrackInfoSection: View {
         self.secondaryContentColor = secondaryContentColor
         self.compact = compact
         self.trackSwipe = trackSwipe
+        self.isLoadingLyricsShare = isLoadingLyricsShare
+        self.onShareLyrics = onShareLyrics
         let cid = playerState.currentTrack?.id ?? ""
         _favoriteMatches = Query(filter: #Predicate<FavoriteRecord> { $0.itemType == "song" && $0.itemId == cid })
     }
@@ -426,6 +543,7 @@ private struct TrackInfoSection: View {
                     .buttonStyle(.plain)
                     .disabled(playerState.currentTrack == nil || playerState.currentTrack?.usesSubsonicID == false)
                     .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                    .accessibilityIdentifier("player.favorite")
                 }
 
                 Menu {
@@ -506,6 +624,21 @@ private struct TrackInfoSection: View {
                         }
                         Divider()
                     }
+                    if let track = playerState.currentTrack, !playerState.isLiveStream {
+                        if track.credits?.isEmpty == false {
+                            Button("View Credits", systemImage: "person.text.rectangle") {
+                                trackCredits = track
+                            }
+                            .accessibilityIdentifier("player.viewCredits")
+                        }
+                        if track.usesSubsonicID {
+                            Button("Share Lyrics", systemImage: "quote.bubble") {
+                                onShareLyrics()
+                            }
+                            .disabled(isLoadingLyricsShare)
+                            .accessibilityIdentifier("player.shareLyrics")
+                        }
+                    }
                     if container?.serverState.activeServer != nil && playerState.currentTrack?.usesSubsonicID != false {
                         Button {
                             Task { await triggerSmartShuffle() }
@@ -532,6 +665,9 @@ private struct TrackInfoSection: View {
         }
         .sheet(item: $trackInformation) { track in
             TrackInformationSheet(track: track)
+        }
+        .sheet(item: $trackCredits) { track in
+            TrackCreditsSheet(track: track)
         }
         .sheet(isPresented: $showListenTogether) {
             CollaborativeSessionView()
@@ -938,6 +1074,7 @@ private struct PlaybackControlsView: View {
 }
 
 private struct BottomToolbar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var showLyrics: Bool
     @Binding var surface: PlayerSurface
     let isLiveStream: Bool
@@ -949,8 +1086,10 @@ private struct BottomToolbar: View {
         HStack(spacing: SoulStreamSpacing.xxxxl) {
             if !isLiveStream {
                 Button {
-                    if surface == .queue { surface = .player }
-                    withAnimation(.smooth(duration: 0.3)) { showLyrics.toggle() }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.46)) {
+                        if surface == .queue { surface = .player }
+                        showLyrics.toggle()
+                    }
                 } label: {
                     Image(systemName: "quote.bubble")
                         .font(.title3)

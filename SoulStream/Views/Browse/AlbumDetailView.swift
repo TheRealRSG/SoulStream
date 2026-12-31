@@ -721,8 +721,7 @@ private struct AlbumPlaybackActions: View {
                 } label: {
                     AlbumCircularActionLabel(
                         systemImage: "shuffle",
-                        foregroundColor: contentColor,
-                        backgroundColor: controlFillColor
+                        foregroundColor: contentColor
                     )
                 }
                 .disabled(songs.isEmpty)
@@ -768,14 +767,13 @@ private struct AlbumPlaybackActions: View {
 private struct AlbumCircularActionLabel: View {
     let systemImage: String
     let foregroundColor: Color
-    let backgroundColor: Color
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.soulStreamCellTitle)
             .foregroundStyle(foregroundColor)
             .frame(width: 48, height: 48)
-            .background(backgroundColor, in: Circle())
+            .soulStreamGlass(in: Circle(), interactive: true)
             .contentShape(Circle())
     }
 }
@@ -812,8 +810,7 @@ private struct AlbumDownloadActionButton: View {
         Button(action: performAction) {
             AlbumCircularActionLabel(
                 systemImage: state.systemImage,
-                foregroundColor: contentColor,
-                backgroundColor: controlFillColor
+                foregroundColor: contentColor
             )
         }
         .disabled(state == .unavailable)

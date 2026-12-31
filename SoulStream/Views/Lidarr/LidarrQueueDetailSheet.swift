@@ -100,7 +100,7 @@ struct LidarrQueueDetailSheet: View {
                 .tint(.soulStreamAccent)
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
     }
 
     private var infoRows: [(label: LocalizedStringKey, value: String)] {

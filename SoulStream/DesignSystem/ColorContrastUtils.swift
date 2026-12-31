@@ -1,11 +1,12 @@
 import SwiftUI
 
 extension SoulStreamColors {
-    // Relative luminance: #FF6242 ≈ 0.304; #8F2408 ≈ 0.071.
-    private static let accentFgLight = Color(hex: "#FF6242")
-    private static let accentFgDark  = Color(hex: "#8F2408")
-    private static let luminanceFgLight: Double = 0.304
-    private static let luminanceFgDark:  Double = 0.071
+    // Relative luminance: #2BB8C4 ≈ 0.388; #07515C ≈ 0.067. Crossover at background L ≈ 0.176.
+    private static let accentFgLight = Color(hex: "#2BB8C4")
+    private static let accentFgDark  = Color(hex: "#07515C")
+    private static let luminanceFgLight: Double = 0.388
+    private static let luminanceFgDark:  Double = 0.067
+    private static let fgCrossoverLuminance: Double = 0.176
     static var contrastThreshold: Double = 3.0
 
     /// Returns whichever accentForeground variant achieves WCAG 2.1 contrast (≥3.0:1)
@@ -20,7 +21,7 @@ extension SoulStreamColors {
         let darkPasses  = cDark  >= contrastThreshold
         if lightPasses != darkPasses { return lightPasses ? accentFgLight : accentFgDark }
         if !lightPasses { return accentFgDark }
-        return lBg > 0.179 ? accentFgDark : accentFgLight
+        return lBg > fgCrossoverLuminance ? accentFgDark : accentFgLight
     }
 
     /// Chooses a white control surface for dark artwork, independently of device appearance.
@@ -30,7 +31,7 @@ extension SoulStreamColors {
         let darkPasses  = contrastRatio(lBg, luminanceFgDark)  >= contrastThreshold
         if lightPasses != darkPasses { return lightPasses }
         if !lightPasses { return false }   // dead zone -> dark control
-        return lBg <= 0.179                 // both pass -> light control only on a genuinely dark cover
+        return lBg <= fgCrossoverLuminance  // both pass -> light control only on a genuinely dark cover
     }
 
     static func heroButtonVariant(on dominantColor: Color) -> (background: Color, foreground: Color) {

@@ -138,6 +138,7 @@ struct EditPlaylistSheet: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Close", systemImage: "xmark") { dismiss() }
+                .buttonStyle(.glass)
                 .tint(.primary)
                 .disabled(isSaving)
         }
@@ -147,7 +148,7 @@ struct EditPlaylistSheet: View {
             } else {
                 let canSave = !editName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 Button("Save", systemImage: "checkmark") { Task { await commit() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .disabled(!canSave)
             }
         }

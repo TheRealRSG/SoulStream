@@ -178,7 +178,7 @@ struct LidarrReleaseDetailView: View {
             }
             .disabled(isGrabbing)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
         .tint(.soulStreamAccent)
     }
 
@@ -275,6 +275,7 @@ private struct LidarrAlbumPickerSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Close", systemImage: "xmark") { dismiss() }
+                        .buttonStyle(.glass)
                         .tint(.primary)
                 }
             }

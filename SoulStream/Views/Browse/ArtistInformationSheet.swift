@@ -130,6 +130,11 @@ struct ArtistInformationSheet: View {
             Label("Close", systemImage: "xmark")
                 .labelStyle(.iconOnly)
         }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .controlSize(.large)
+        .tint(.primary)
+        .accessibilityLabel("Close")
     }
 
     private var facts: some View {

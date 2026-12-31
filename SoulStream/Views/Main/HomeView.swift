@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(ArtworkImageCache.self) private var artworkImageCache
     @State private var viewModel: HomeFeedViewModel?
     @State private var loadedServerID: UUID?
+    @State private var listenNowAlbum: AlbumID3?
 
     private struct LoadIdentity: Hashable { let serverID: UUID?; let online: Bool }
     @Namespace private var homeZoomNamespace
@@ -36,6 +37,9 @@ struct HomeView: View {
         .navigationDestination(for: HomeDestination.self) { destination in
             resolve(destination)
         }
+        .navigationDestination(item: $listenNowAlbum) { album in
+            resolve(.album(album))
+        }
         .task(id: LoadIdentity(serverID: container?.serverState.activeServer?.id, online: isOnline)) {
             guard let c = container, let serverID = c.serverState.activeServer?.id else { return }
             if viewModel == nil || loadedServerID != serverID {
@@ -54,6 +58,12 @@ struct HomeView: View {
     private func content(_ vm: HomeFeedViewModel) -> some View {
         let picks = container?.visiblePlaylists(vm.topPicks) ?? []
         let favorites = isOnline ? vm.favorites : container?.offlineLibrary.snapshot.favorites ?? HomeFavorites()
+        let listenNow = ListenNowFeed.items(
+            recentlyPlayed: container?.visibleAlbums(vm.recentlyPlayed) ?? [],
+            heavyRotation: container?.visibleAlbums(vm.heavyRotation) ?? [],
+            rediscovery: container?.visibleAlbums(vm.rediscovery) ?? [],
+            relevantAdditions: container?.visibleAlbums(vm.relevantAdditions) ?? []
+        )
         let genres = vm.genreShelves.compactMap { shelf -> HomeFeedViewModel.GenreShelf? in
             let albums = container?.visibleAlbums(shelf.albums) ?? []
             return albums.isEmpty ? nil : .init(name: shelf.name, albums: albums)
@@ -115,6 +125,9 @@ struct HomeView: View {
                             }
                         }
                         .accessibilityIdentifier("home.playlists")
+                    }
+                    HomeListenNowSection(albums: listenNow) { album in
+                        listenNowAlbum = album
                     }
                     HomeFavoriteSongsSection(songs: favorites.songs)
                     HomeAlbumSection(title: "Your Favorite Albums", albums: favorites.albums, identifier: "home.favoriteAlbums")

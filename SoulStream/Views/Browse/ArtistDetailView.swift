@@ -297,7 +297,7 @@ struct ArtistDetailView: View {
                         .font(.system(size: 17, weight: .regular))
                         .foregroundStyle(headerTextColor)
                         .frame(width: 48, height: 48)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .soulStreamGlass(in: Circle(), interactive: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Get Info")
@@ -332,7 +332,7 @@ struct ArtistDetailView: View {
                         .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(isArtistFavorite ? .white : headerTextColor)
                         .frame(width: 48, height: 48)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .soulStreamGlass(in: Circle(), interactive: true)
                 }
                 .buttonStyle(.plain)
             }

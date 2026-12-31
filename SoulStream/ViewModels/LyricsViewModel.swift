@@ -13,6 +13,8 @@ final class LyricsViewModel {
 
     private(set) var state: State = .loading
     private(set) var currentLineIndex: Int?
+    private(set) var currentWordIndex: Int?
+    private(set) var displayLines: [LyricsDisplayLine] = []
     private(set) var availableLanguages: [String] = []
     var selectedLanguage: String?
     var autoScrollEnabled: Bool = true
@@ -57,6 +59,9 @@ final class LyricsViewModel {
 
     func load() async {
         state = .loading
+        displayLines = []
+        currentLineIndex = nil
+        currentWordIndex = nil
         do {
             let list = try await lyricsService.fetchLyrics(
                 for: track,
@@ -79,6 +84,7 @@ final class LyricsViewModel {
     func update(elapsedMs: Int) {
         guard case .loaded(let structured) = state, structured.synced else {
             currentLineIndex = nil
+            currentWordIndex = nil
             return
         }
         let adjustedMs = elapsedMs - structured.offset
@@ -93,6 +99,18 @@ final class LyricsViewModel {
         }
         if newIndex != currentLineIndex {
             currentLineIndex = newIndex
+        }
+        let newWordIndex: Int?
+        if let newIndex, displayLines.indices.contains(newIndex) {
+            newWordIndex = LyricsWordHighlight.activeWordIndex(
+                in: displayLines[newIndex].words,
+                elapsedMilliseconds: adjustedMs
+            )
+        } else {
+            newWordIndex = nil
+        }
+        if newWordIndex != currentWordIndex {
+            currentWordIndex = newWordIndex
         }
     }
 
@@ -124,10 +142,18 @@ final class LyricsViewModel {
         guard selectedLanguage != lang else { return }
         selectedLanguage = lang
         currentLineIndex = nil
+        currentWordIndex = nil
         applyCurrentLanguage()
     }
 
     var isPlaying: Bool { playerState.playbackState == .playing }
+
+    var trackID: String { track.id }
+
+    var shareText: String? {
+        guard case .loaded(let lyrics) = state else { return nil }
+        return LyricsService.shareText(for: lyrics)
+    }
 
     private var hasSyncedLyrics: Bool {
         if case .loaded(let structured) = state { return structured.synced }
@@ -157,7 +183,7 @@ final class LyricsViewModel {
         trackingTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: .milliseconds(250))
+                    try await Task.sleep(for: .milliseconds(150))
                 } catch {
                     return
                 }
@@ -180,6 +206,8 @@ final class LyricsViewModel {
             .filter { seen.insert($0).inserted }
         let best = lyricsService.selectBestLanguage(from: list, preferred: selectedLanguage)
         currentLineIndex = nil
+        currentWordIndex = nil
+        displayLines = best.map(LyricsWordHighlight.displayLines(for:)) ?? []
         state = best.map { .loaded($0) } ?? .empty
         reconcileTracking()
     }

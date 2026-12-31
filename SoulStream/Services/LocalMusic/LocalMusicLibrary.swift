@@ -257,6 +257,7 @@ actor LocalMusicStore {
         let allMetadata = (try? await asset.load(.metadata)) ?? []
         var trackNumber: Int?
         var discNumber: Int?
+        var credits: [TrackCredit] = []
         for item in allMetadata {
             if item.identifier == .id3MetadataTrackNumber, let text = try? await item.load(.stringValue) {
                 trackNumber = text.split(separator: "/").first.flatMap { Int($0) }
@@ -266,6 +267,20 @@ actor LocalMusicStore {
             }
             if item.identifier == .iTunesMetadataDiscNumber, let data = try? await item.load(.dataValue), data.count >= 4 {
                 discNumber = Int(data[2]) * 256 + Int(data[3])
+            }
+            let role: String? = switch item.identifier {
+            case .id3MetadataComposer, .iTunesMetadataComposer, .quickTimeMetadataComposer, .quickTimeUserDataComposer:
+                "composer"
+            case .id3MetadataLyricist:
+                "lyricist"
+            case .iTunesMetadataProducer, .quickTimeMetadataProducer, .quickTimeUserDataProducer:
+                "producer"
+            default: nil
+            }
+            if let role, let rawName = try? await item.load(.stringValue) {
+                let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+                let credit = TrackCredit(name: name, role: role, subRole: nil)
+                if !name.isEmpty && !credits.contains(credit) { credits.append(credit) }
             }
         }
         var coverID: String?
@@ -283,7 +298,7 @@ actor LocalMusicStore {
                                    audioFormat: url.pathExtension.uppercased(), replayGainTrackGain: nil,
                                    replayGainTrackPeak: nil, replayGainAlbumGain: nil, replayGainAlbumPeak: nil,
                                    replayGainBaseGain: nil, replayGainFallbackGain: nil, localFile: reference,
-                                   hasEmbeddedTitle: embeddedTitle != nil)
+                                   hasEmbeddedTitle: embeddedTitle != nil, credits: credits.isEmpty ? nil : credits)
         return LocalMusicTrack(song: song, modified: previous.modified, size: previous.size, isAvailable: true)
     }
 

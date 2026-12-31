@@ -1,7 +1,11 @@
 import Foundation
 
 nonisolated struct ParsedLRCLine: Equatable, Sendable {
+    /// Display text with Enhanced LRC word tags stripped.
     let value: String
+    /// Original line text without the line timestamp, preserving Enhanced LRC word tags
+    /// so the lyrics view can highlight individual words.
+    let sourceValue: String
     let startMilliseconds: Int
 }
 
@@ -36,18 +40,21 @@ nonisolated enum LRCParser {
                 continue
             }
 
-            let value = String(rawLine[lastRange.upperBound...])
-                .replacingOccurrences(
-                    of: #"<\d{1,3}:\d{2}(?:[\.:]\d{1,3})?>"#,
-                    with: "",
-                    options: .regularExpression
-                )
+            let sourceValue = String(rawLine[lastRange.upperBound...])
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = LyricsWordHighlight.plainText(from: sourceValue)
             guard !value.isEmpty else { continue }
 
             for match in matches {
                 guard let start = startMilliseconds(for: match, in: rawLine) else { continue }
-                parsedLines.append((order, ParsedLRCLine(value: value, startMilliseconds: start)))
+                parsedLines.append((
+                    order,
+                    ParsedLRCLine(
+                        value: value,
+                        sourceValue: sourceValue,
+                        startMilliseconds: start
+                    )
+                ))
                 order += 1
             }
         }

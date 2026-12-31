@@ -24,18 +24,18 @@ public enum SoulStreamColors {
 
     public static let border = Color("SoulStreamBorder")
     
-    // MARK: — Accent Ramp (raw orange-red stops, light-mode only — gradients, artwork tints, brand chips).
+    // MARK: — Accent Ramp (logo teal stops, light-mode only — gradients, artwork tints, brand chips).
     public enum AccentRamp {
-        public static let v50  = Color(hex: "#FFF1EC")
-        public static let v100 = Color(hex: "#FFDACE")
-        public static let v200 = Color(hex: "#FFB6A0")
-        public static let v300 = Color(hex: "#FF8E6E")
-        public static let v400 = Color(hex: "#FF6242")
-        public static let v500 = Color(hex: "#D63A0F") // brand chip base — keeps white legible (~4.7:1)
-        public static let v600 = Color(hex: "#B72F0A")
-        public static let v700 = Color(hex: "#8F2408")
-        public static let v800 = Color(hex: "#661905")
-        public static let v900 = Color(hex: "#3D0E02")
+        public static let v50  = Color(hex: "#EAF9FB")
+        public static let v100 = Color(hex: "#D0F2F6")
+        public static let v200 = Color(hex: "#A6E6EE")
+        public static let v300 = Color(hex: "#6FD6E1")
+        public static let v400 = Color(hex: "#2BB8C4")
+        public static let v500 = Color(hex: "#0B7E8C") // brand chip base — keeps white legible (~4.8:1)
+        public static let v600 = Color(hex: "#096672")
+        public static let v700 = Color(hex: "#07515C")
+        public static let v800 = Color(hex: "#063C46")
+        public static let v900 = Color(hex: "#04272E")
     }
 }
 

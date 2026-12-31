@@ -46,9 +46,8 @@ struct ToastView: View {
         }
         .padding(.horizontal, SoulStreamSpacing.m)
         .padding(.vertical, SoulStreamSpacing.s)
-        .background(
-            RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large)
-                .fill(.regularMaterial)
+        .soulStreamGlass(
+            in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous)
         )
         .padding(.horizontal, SoulStreamSpacing.l)
         .transition(.move(edge: .bottom).combined(with: .opacity))

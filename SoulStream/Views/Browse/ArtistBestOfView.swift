@@ -146,7 +146,7 @@ struct ArtistBestOfView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(headerTextColor)
                         .frame(width: 42, height: 42)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .soulStreamGlass(in: Circle(), interactive: true)
                 }
                 .buttonStyle(.plain)
                 .disabled(songs.isEmpty)
@@ -189,7 +189,7 @@ struct ArtistBestOfView: View {
                 }
             }
             .frame(width: 42, height: 42)
-            .background(.ultraThinMaterial, in: Circle())
+            .soulStreamGlass(in: Circle(), interactive: true)
         }
         .buttonStyle(.plain)
         .disabled(songs.isEmpty || allDownloaded || viewModel?.isDownloadingAll == true)

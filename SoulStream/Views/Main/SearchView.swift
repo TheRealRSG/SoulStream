@@ -451,8 +451,12 @@ struct SearchView: View {
                             Button("Clear") {
                                 showClearConfirm = true
                             }
-                            .font(.soulStreamBody)
+                            .font(.soulStreamBody.weight(.semibold))
                             .foregroundStyle(Color.soulStreamAccent)
+                            .padding(.horizontal, SoulStreamSpacing.m)
+                            .frame(minHeight: 36)
+                            .soulStreamGlass(in: Capsule(), interactive: true)
+                            .buttonStyle(.plain)
                         }
                         .textCase(nil)
                     }

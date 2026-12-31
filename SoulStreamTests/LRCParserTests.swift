@@ -16,6 +16,7 @@ struct LRCParserTests {
         #expect(parsed.offsetMilliseconds == 250)
         #expect(parsed.lines.map(\.startMilliseconds) == [1_200, 2_340, 3_456])
         #expect(parsed.lines.map(\.value) == ["First line", "Second line", "Second line"])
+        #expect(parsed.lines[1].sourceValue == "Second <00:02.50>line")
     }
 
     @Test func rejectsContentWithoutUsableTimedLines() {

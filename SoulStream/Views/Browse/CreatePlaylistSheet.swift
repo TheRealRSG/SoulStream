@@ -36,6 +36,7 @@ struct CreatePlaylistSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { dismiss() }
+                        .buttonStyle(.glass)
                         .tint(.primary)
                         .disabled(isCommitting || viewModel?.isCreating == true)
                 }
@@ -58,7 +59,7 @@ struct CreatePlaylistSheet: View {
                                 }
                             }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                         .disabled(!canCreate)
                     }
                 }

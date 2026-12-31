@@ -248,6 +248,15 @@ struct LyricsViewModelScrollTests {
 @MainActor
 struct LyricsViewModelLanguageTests {
 
+    @Test func sharingUsesSelectedLanguage() async throws {
+        let (vm, _) = try makeViewModel(lyrics: multiLanguageList())
+        await vm.load()
+        vm.selectLanguage("fr")
+        #expect(vm.shareText == "Bonjour")
+        vm.selectLanguage("en")
+        #expect(vm.shareText == "Hello")
+    }
+
     @Test func selectLanguage_changesActiveSetAndResetsIndex() async throws {
         let id = UUID()
         let (vm, _) = try makeViewModel(serverId: id, lyrics: multiLanguageList())
@@ -317,5 +326,68 @@ struct LyricsViewModelLoadTests {
         let (vm, _) = try makeViewModel(serverId: id, lyrics: empty)
         await vm.load()
         #expect(vm.state == .empty)
+    }
+}
+
+
+@Suite("LyricsViewModel — word progress")
+@MainActor
+struct LyricsViewModelWordTests {
+    private func enhancedList() -> LyricsList {
+        LyricsList(structuredLyrics: [
+            StructuredLyrics(
+                lang: "en",
+                synced: true,
+                line: [
+                    Line(value: "<00:00.00>Hello <00:00.50>world", start: 0),
+                    Line(value: "Next line", start: 1_500),
+                ]
+            )
+        ])
+    }
+
+    @Test func enhancedWordsAdvanceAsPlaybackProgresses() async throws {
+        let id = UUID()
+        let (vm, _) = try makeViewModel(serverId: id, lyrics: enhancedList())
+        await vm.load()
+
+        vm.update(elapsedMs: 0)
+        #expect(vm.currentLineIndex == 0)
+        #expect(vm.currentWordIndex == 0)
+        #expect(vm.displayLines.first?.text == "Hello world")
+
+        vm.update(elapsedMs: 499)
+        #expect(vm.currentWordIndex == 0)
+
+        vm.update(elapsedMs: 500)
+        #expect(vm.currentWordIndex == 1)
+    }
+
+    @Test func lineOnlyLyricsInterpolateWordProgress() async throws {
+        let id = UUID()
+        let (vm, _) = try makeViewModel(serverId: id, lyrics: syncedList())
+        await vm.load()
+
+        vm.update(elapsedMs: 900)
+        #expect(vm.currentLineIndex == 0)
+        #expect(vm.currentWordIndex == 1)
+
+        vm.update(elapsedMs: 1_000)
+        #expect(vm.currentLineIndex == 1)
+        #expect(vm.currentWordIndex == 0)
+    }
+
+    @Test func plainLyricsDoNotProduceWordProgress() async throws {
+        let unsynced = LyricsList(structuredLyrics: [
+            StructuredLyrics(lang: "en", synced: false, line: [Line(value: "Hello world")])
+        ])
+        let id = UUID()
+        let (vm, _) = try makeViewModel(serverId: id, lyrics: unsynced)
+        await vm.load()
+
+        vm.update(elapsedMs: 500)
+        #expect(vm.currentLineIndex == nil)
+        #expect(vm.currentWordIndex == nil)
+        #expect(vm.displayLines.first?.text == "Hello world")
     }
 }

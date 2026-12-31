@@ -82,6 +82,15 @@ actor LyricsService {
         return entries.first(where: { $0.synced }) ?? entries.first
     }
 
+    /// Share the same readable text used by the lyrics view, without timing tags.
+    nonisolated static func shareText(for lyrics: StructuredLyrics) -> String? {
+        let text = LyricsWordHighlight.displayLines(for: lyrics)
+            .map(\.text)
+            .joined(separator: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
+
     private func fetchLyrics(
         for track: DisplayableSong,
         serverId: UUID,
@@ -160,7 +169,7 @@ actor LyricsService {
                 lang: "und",
                 synced: true,
                 line: parsed.lines.map {
-                    Line(value: $0.value, start: $0.startMilliseconds)
+                    Line(value: $0.sourceValue, start: $0.startMilliseconds)
                 },
                 offset: parsed.offsetMilliseconds
             ))

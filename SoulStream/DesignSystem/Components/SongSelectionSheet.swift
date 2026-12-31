@@ -58,11 +58,15 @@ struct SongSelectionSheet: View {
             .navigationTitle("Select Songs")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .buttonStyle(.glass)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add to Playlist", systemImage: "music.note.list") {
                         addition = PlaylistAdditionRequest(songs: songs.filter { selectedIDs.contains($0.id) })
                     }
+                    .buttonStyle(.glassProminent)
                     .disabled(selectedIDs.isEmpty)
                     .accessibilityIdentifier("songs.selection.add")
                 }

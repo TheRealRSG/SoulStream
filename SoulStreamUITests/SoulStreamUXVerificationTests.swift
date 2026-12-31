@@ -1066,6 +1066,10 @@ final class SoulStreamUXVerificationTests: XCTestCase {
         captureHierarchy("playlist-two-songs-selected")
         try tap(app.buttons["songs.selection.add"], named: "playlist-destinations")
         try require(app.buttons["playlist.destination.new"])
+        let cancel = app.buttons["playlist.destination.cancel"]
+        try require(cancel)
+        XCTAssertEqual(cancel.label, "Annuler")
+        XCTAssertTrue(cancel.isHittable)
     }
 
     func testFixtureHomePlaylistPriority() async throws {
@@ -1083,9 +1087,12 @@ final class SoulStreamUXVerificationTests: XCTestCase {
         XCTAssertTrue(metadata.contains(relativeDate),
                       "The date must describe the fixture playlist's actual changed timestamp.")
         XCTAssertFalse(metadata.contains("Updated"))
+        let listenNow = app.scrollViews.matching(identifier: "home.listenNow").firstMatch
+        try require(listenNow)
         let firstOtherShelf = searchElement("home.favoriteSongs")
         try require(firstOtherShelf)
-        XCTAssertLessThan(playlist.frame.minY, firstOtherShelf.frame.minY)
+        XCTAssertLessThan(playlist.frame.minY, listenNow.frame.minY)
+        XCTAssertLessThan(listenNow.frame.minY, firstOtherShelf.frame.minY)
         captureHierarchy("home-playlists-first-with-update-date")
         try await Task.sleep(for: .seconds(2))
         try tap(playlist, named: "home-priority-playlist-open")
@@ -1093,6 +1100,27 @@ final class SoulStreamUXVerificationTests: XCTestCase {
         try require(app.staticTexts[secondTitle].firstMatch)
         captureHierarchy("home-priority-playlist-destination")
         try await Task.sleep(for: .seconds(2))
+    }
+
+    func testFixtureListenNowPlayAction() async throws {
+        try await launchFixtureApp(homeCatalog: true)
+        let shelf = app.scrollViews.matching(identifier: "home.listenNow").firstMatch
+        try require(shelf)
+        let play = shelf.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "home.listenNow.play.")
+        ).firstMatch
+        try require(play)
+        try tap(play, named: "listen-now-play")
+        XCTAssertTrue(
+            app.buttons["Retour"].firstMatch.waitForExistence(timeout: 5)
+                || app.buttons["Back"].firstMatch.exists
+                || app.navigationBars.buttons["BackButton"].firstMatch.exists,
+            "Listen Now play must open the album detail screen."
+        )
+        try require(app.buttons["Pause"].firstMatch, timeout: 8)
+        XCTAssertFalse(try miniPlayerTitle().label.isEmpty)
+        captureHierarchy("listen-now-play-started")
+        try tap(app.buttons["Pause"].firstMatch, named: "listen-now-pause")
     }
 
     func testFixturePlaylistArtworkAndSongMenu() async throws {
@@ -1190,6 +1218,33 @@ final class SoulStreamUXVerificationTests: XCTestCase {
         XCTAssertFalse(app.textFields["Titre de la liste de lecture"].exists)
         captureHierarchy("playlist-detail-generated-cover-saved")
         try await Task.sleep(for: .seconds(3))
+    }
+
+    func testFixtureLyricsHeaderIncludesAlbumArtwork() async throws {
+        try await openFixtureArtworkPlaylist()
+        try tap(app.buttons["playlist.detail.play"], named: "lyrics-header-start-playback")
+        try require(app.buttons["Pause"].firstMatch, timeout: 8)
+        try openCurrentPlayer(title: firstTitle, named: "lyrics-header-open-player")
+        try tap(app.buttons["Paroles"], named: "lyrics-header-show-lyrics")
+
+        let artwork = searchElement("player.lyrics.artwork")
+        try require(artwork)
+        let menu = app.buttons["player.moreOptions"]
+        try require(menu)
+        let favorite = app.buttons["player.favorite"]
+        try require(favorite)
+        XCTAssertLessThan(artwork.frame.maxX, menu.frame.minX)
+        XCTAssertLessThan(abs(artwork.frame.midY - menu.frame.midY), 25)
+        XCTAssertLessThan(abs(artwork.frame.midY - favorite.frame.midY), 25)
+        XCTAssertTrue(app.staticTexts.matching(identifier: firstTitle).allElementsBoundByIndex.contains {
+            $0.frame.minX >= artwork.frame.maxX && abs($0.frame.midY - artwork.frame.midY) < 30
+        })
+        capturePlayerScreenshot("lyrics-header-artwork")
+        try tap(app.buttons["Paroles"], named: "lyrics-header-hide-lyrics")
+        XCTAssertTrue(artwork.waitForNonExistence(timeout: 5))
+        try require(searchElement("player.artwork"))
+        try tap(app.buttons["Paroles"], named: "lyrics-header-reopen-lyrics")
+        try require(artwork)
     }
 
     func testFixturePlayerAlbumNavigationPreservesTabAndBackStack() async throws {

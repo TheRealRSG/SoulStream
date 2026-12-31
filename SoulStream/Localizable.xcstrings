@@ -9583,6 +9583,16 @@
         }
       }
     },
+    "Choose fewer lyrics to share." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez moins de paroles à partager."
+          }
+        }
+      }
+    },
     "Choose from Library" : {
       "localizations" : {
         "de" : {
@@ -12599,6 +12609,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在你的伺服器上建立播放列表即可在此看到。"
+          }
+        }
+      }
+    },
+    "Credits" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crédits"
           }
         }
       }
@@ -36095,6 +36115,16 @@
         }
       }
     },
+    "Select the lyrics you want to share" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez les paroles à partager"
+          }
+        }
+      }
+    },
     "Select the server used by this shortcut in SoulStream, then try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36144,6 +36174,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在 SoulStream 中選取此捷徑使用的伺服器，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Selection too long" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélection trop longue"
           }
         }
       }
@@ -36717,6 +36757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享"
+          }
+        }
+      }
+    },
+    "Share Lyrics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager les paroles"
           }
         }
       }
@@ -46267,6 +46317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本 %@"
+          }
+        }
+      }
+    },
+    "View Credits" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les crédits"
           }
         }
       }

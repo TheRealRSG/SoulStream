@@ -82,8 +82,8 @@ struct SmartShuffleCard: View {
             .foregroundStyle(.white)
             .padding(SoulStreamSpacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [Color(red: 0.48, green: 0.06, blue: 0.18),
-                                                 Color(red: 0.80, green: 0.17, blue: 0.08)],
+            .background(LinearGradient(colors: [Color(red: 0.024, green: 0.235, blue: 0.275),
+                                                 Color(red: 0.043, green: 0.494, blue: 0.549)],
                                        startPoint: .leading, endPoint: .trailing))
             .clipShape(RoundedRectangle(cornerRadius: SoulStreamCornerRadius.standard))
         }

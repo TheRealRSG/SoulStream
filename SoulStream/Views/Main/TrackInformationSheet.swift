@@ -63,6 +63,7 @@ struct TrackInformationSheet: View {
                     Button("Done") {
                         dismiss()
                     }
+                    .buttonStyle(.glass)
                 }
             }
         }

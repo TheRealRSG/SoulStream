@@ -96,8 +96,11 @@ struct AddMusicSheet: View {
                 Text("Your selection is kept. Try adding it again.")
                     .font(.subheadline)
                     .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(.regularMaterial)
+                    .padding(.horizontal, SoulStreamSpacing.m)
+                    .padding(.vertical, SoulStreamSpacing.s)
+                    .soulStreamGlass(in: RoundedRectangle(cornerRadius: SoulStreamCornerRadius.large, style: .continuous))
+                    .padding(.horizontal, SoulStreamSpacing.l)
+                    .padding(.vertical, SoulStreamSpacing.xs)
             }
         }
         .environment(selection)
@@ -148,6 +151,7 @@ struct AddMusicSheet: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Close", systemImage: "xmark") { dismiss() }
+                .buttonStyle(.glass)
                 .tint(.primary)
                 .disabled(isSaving)
         }
@@ -164,7 +168,7 @@ struct AddMusicSheet: View {
                         if saved { dismiss() } else { saveFailed = true }
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(selection.count == 0)
             }
         }

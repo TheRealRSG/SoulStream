@@ -3,6 +3,7 @@ import SwiftSonic
 
 struct LyricsView: View {
     @Bindable var viewModel: LyricsViewModel
+    var onShareLine: (Int) -> Void
 
     var body: some View {
         Group {
@@ -31,17 +32,23 @@ struct LyricsView: View {
 
     @ViewBuilder
     private func loadedContent(_ structured: StructuredLyrics) -> some View {
+        let displayLines = viewModel.displayLines.count == structured.line.count
+            ? viewModel.displayLines
+            : LyricsWordHighlight.displayLines(for: structured)
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 32) {
-                    ForEach(Array(structured.line.enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(displayLines.enumerated()), id: \.offset) { index, line in
                         LyricsLineView(
-                            value: line.value,
+                            value: line.text,
+                            words: line.words,
                             index: index,
                             currentIndex: viewModel.currentLineIndex,
+                            currentWordIndex: viewModel.currentWordIndex,
                             isSynced: structured.synced,
-                            isTappable: structured.synced && line.start != nil,
-                            onTap: { viewModel.userTapped(lineIndex: index) }
+                            isTappable: structured.synced && structured.line[index].start != nil,
+                            onTap: { viewModel.userTapped(lineIndex: index) },
+                            onShare: { onShareLine(index) }
                         )
                         .id(index)
                     }
