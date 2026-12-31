@@ -193,6 +193,8 @@ actor DownloadService: DownloadServiceProtocol {
     private let transferTransport: (any DownloadTransport)?
     private let journalURL: URL
     private let diagnostics: PlaybackDiagnostics?
+    private let lyricsPrefetcher: OfflineLyricsPrefetcher?
+    private var lyricsBackfillGeneration: UInt64 = 0
     private var queueController: DownloadQueueController?
 
     nonisolated let progressStream: AsyncStream<[DownloadProgress]>
@@ -201,7 +203,8 @@ actor DownloadService: DownloadServiceProtocol {
          transferTransport: (any DownloadTransport)? = nil, journalURL: URL? = nil,
          diagnostics: PlaybackDiagnostics? = nil, baseDirectory: URL? = nil,
          coverDataLoader: (@Sendable (URLRequest) async throws -> (Data, URLResponse))? = nil,
-         artworkQuality: @escaping @Sendable () async -> ArtworkQuality = { .standard }) {
+         artworkQuality: @escaping @Sendable () async -> ArtworkQuality = { .standard },
+         lyricsPrefetcher: OfflineLyricsPrefetcher? = nil) {
         self.serverService = serverService
         self.modelContainer = modelContainer
         self.toastService = toastService
@@ -209,6 +212,7 @@ actor DownloadService: DownloadServiceProtocol {
         self.diagnostics = diagnostics
         self.coverDataLoader = coverDataLoader
         self.artworkQuality = artworkQuality
+        self.lyricsPrefetcher = lyricsPrefetcher
         self.journalURL = journalURL ?? (transferTransport == nil
             ? URL.temporaryDirectory.appendingPathComponent("soulstream-test-downloads-\(UUID())/queue.json")
             : URL.applicationSupportDirectory.appendingPathComponent("minidisc-downloads/queue.json"))
@@ -285,6 +289,32 @@ actor DownloadService: DownloadServiceProtocol {
     func restorePendingDownloads() async {
         do { try await downloadsQueue().resumePending() }
         catch { await toastService.showError(UserFacingError.from(error).displayMessage) }
+    }
+
+    func prefetchLyricsForExistingDownloads() async {
+        guard let lyricsPrefetcher else { return }
+        lyricsBackfillGeneration &+= 1
+        let generation = lyricsBackfillGeneration
+        guard let serverID = await serverService.activeConnectionVersion()?.serverID,
+              !Task.isCancelled, generation == lyricsBackfillGeneration else { return }
+        let availableIDs = await offlineLibraryReader.downloadedSongIds(serverId: serverID)
+        guard !Task.isCancelled, generation == lyricsBackfillGeneration, !availableIDs.isEmpty else { return }
+        let songs = await MainActor.run {
+            let context = ModelContext(modelContainer)
+            let descriptor = FetchDescriptor<DownloadedTrack>(predicate: #Predicate { $0.serverId == serverID })
+            return ((try? context.fetch(descriptor)) ?? [])
+                .filter { availableIDs.contains($0.songId) }
+                .map { DisplayableSong(from: $0).asSong() }
+        }
+        for song in songs {
+            guard !Task.isCancelled, generation == lyricsBackfillGeneration else { return }
+            await lyricsPrefetcher.enqueue(song, serverID: serverID, requiresUnmetered: true)
+        }
+    }
+
+    func cancelLyricsBackfill() async {
+        lyricsBackfillGeneration &+= 1
+        await lyricsPrefetcher?.cancelBackfill()
     }
 
     func retryDownload(songId: String, serverId: UUID) async throws {
@@ -503,6 +533,7 @@ actor DownloadService: DownloadServiceProtocol {
         let intent = try intents.capture(.init(serverID: serverId, owner: .track, songID: song.id))
         guard await !isDownloaded(songId: song.id, serverId: serverId) else {
             Logger.download.debug("Song '\(song.id, privacy: .public)' already downloaded — skipping.")
+            await lyricsPrefetcher?.enqueue(song, serverID: serverId)
             return
         }
         try checkDownloadCancellation()
@@ -629,6 +660,7 @@ actor DownloadService: DownloadServiceProtocol {
         if let coverArtId {
             Task { [weak self] in try? await self?._downloadCoverArt(id: coverArtId, serverID: serverId) }
         }
+        await lyricsPrefetcher?.enqueue(song, serverID: serverId)
         Logger.download.info("Downloaded '\(song.id, privacy: .public)' (\(fileSize) bytes)")
     }
 

@@ -5,6 +5,21 @@ import Testing
 
 @Suite("LyricsWordHighlight")
 struct LyricsWordHighlightTests {
+    @Test func explicitVocalMarkersKeepTimingAndAreHiddenFromDisplay() {
+        let lyrics = StructuredLyrics(synced: true, line: [
+            Line(value: "<00:01.00>[background] Echo <00:01.50>again", start: 1000),
+            Line(value: "[duet] Response", start: 2000),
+            Line(value: "[verse] Literal text", start: 3000)
+        ])
+        let lines = LyricsWordHighlight.displayLines(for: lyrics)
+        #expect(lines[0].voice == .background)
+        #expect(lines[0].text == "Echo again")
+        #expect(lines[0].words.map(\.startMilliseconds) == [1000, 1500])
+        #expect(lines[1].voice == .duet)
+        #expect(lines[1].text == "Response")
+        #expect(lines[2].voice == nil)
+        #expect(lines[2].text == "[verse] Literal text")
+    }
     @Test func parsesEnhancedWordTagsAndStripsThemFromDisplayText() throws {
         let parsed = try #require(
             LyricsWordHighlight.enhancedLine(

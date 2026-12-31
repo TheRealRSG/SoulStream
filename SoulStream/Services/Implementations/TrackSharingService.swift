@@ -12,13 +12,14 @@ nonisolated enum PreparedTrackShare: Hashable, Identifiable, Sendable {
 /// Prepares the best content available when the user explicitly shares a track.
 /// Navidrome links are public; local metadata is the safe fallback for unsupported or offline servers.
 actor TrackSharingService {
-    typealias PublicLinkProvider = @Sendable (DisplayableSong) async throws -> URL?
+    typealias PublicLinkProvider = @Sendable (DisplayableSong, UUID?) async throws -> URL?
 
     private let publicLinkProvider: PublicLinkProvider
 
     init(serverService: any ServerServiceProtocol) {
-        publicLinkProvider = { song in
+        publicLinkProvider = { song, expectedServerID in
             let connection = try await serverService.activeConnection()
+            guard expectedServerID == nil || connection.version.serverID == expectedServerID else { return nil }
             let client = connection.makeSwiftSonicClient()
             let user = try await client.getUser(username: connection.server.username)
             guard user.shareRole else { return nil }
@@ -33,19 +34,20 @@ actor TrackSharingService {
         }
     }
 
-    init(publicLinkProvider: @escaping PublicLinkProvider) {
-        self.publicLinkProvider = publicLinkProvider
+    init(publicLinkProvider: @escaping @Sendable (DisplayableSong) async throws -> URL?) {
+        self.publicLinkProvider = { song, _ in try await publicLinkProvider(song) }
     }
 
     func prepareShare(
         for song: DisplayableSong,
-        serverIsReachable: Bool
+        serverIsReachable: Bool,
+        expectedServerID: UUID? = nil
     ) async -> PreparedTrackShare? {
         let metadata = PreparedTrackShare.metadata(Self.metadataText(for: song))
         guard serverIsReachable else { return metadata }
 
         do {
-            guard let url = try await publicLinkProvider(song) else { return metadata }
+            guard let url = try await publicLinkProvider(song, expectedServerID) else { return metadata }
             return .publicLink(url)
         } catch is CancellationError {
             return nil

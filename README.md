@@ -41,6 +41,7 @@ SoulStream supports the Subsonic and OpenSubsonic APIs and works with [Navidrome
 - Background playback with Lock Screen and Control Center controls.
 - AirPlay and CarPlay support.
 - Siri and Shortcuts integration.
+- Small and medium Recently Played and Now Playing widgets plus Lock Screen widgets, with shortcuts back to the player. Medium widgets can open SoulStream to play or pause.
 
 **Playback**
 
@@ -48,6 +49,8 @@ SoulStream supports the Subsonic and OpenSubsonic APIs and works with [Navidrome
 - ReplayGain support.
 - Lossless streaming and Ogg Opus support.
 - Lyrics, shuffle, repeat and queue management.
+- Downloads prefetch lyrics when available, including a best-effort backfill for existing downloads on an unmetered connection. Alternate lyric languages and romanization can be shown alongside the original; explicitly marked background and duet lines receive distinct styling.
+- Share selected lyric lines as an image, optionally including a public server link when sharing is supported.
 
 **Requests**
 
@@ -65,7 +68,7 @@ SoulStream supports the Subsonic and OpenSubsonic APIs and works with [Navidrome
 **Privacy**
 
 - No advertising, analytics or tracking.
-- Direct communication between your device and your music server.
+- Direct communication with your music server and any enabled third-party providers. Automatic lyrics may send track metadata to LRCLIB; download prefetch can be disabled in Playback settings.
 - Credentials stored in the iOS Keychain.
 
 ## Installation
@@ -84,7 +87,7 @@ open SoulStream.xcodeproj
 ```
 
 1. Select your development team under **Signing & Capabilities**.
-2. Enable **Group Activities** (SharePlay), **CarPlay**, and Siri for your App ID. CarPlay requires a [specific entitlement from Apple](https://developer.apple.com/carplay/).
+2. Enable **Group Activities** (SharePlay), **CarPlay**, Siri, and the `group.com.limitless.soulstream` App Group for the app and widget extension. CarPlay requires a [specific entitlement from Apple](https://developer.apple.com/carplay/). Register the App Group and widget bundle identifier with your signing team for physical-device builds.
 3. Select an iPhone or simulator running iOS 26.1 or later.
 4. Press **⌘R** to build and run.
 

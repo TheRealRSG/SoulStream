@@ -104,7 +104,8 @@ struct FullPlayerView: View {
                         source: lyricsSource,
                         lyricsService: lyricsService,
                         playerService: playerService,
-                        playerState: playerState
+                        playerState: playerState,
+                        networkAllowed: { container?.serverState.isOnline == true }
                     )
                     lyricsViewModel = newVM
                     await newVM.load()
@@ -441,7 +442,8 @@ struct FullPlayerView: View {
         let lyrics: StructuredLyrics?
         do {
             let list = try await container.lyricsService.fetchLyrics(
-                for: request.track, serverId: request.serverID, source: request.source
+                for: request.track, serverId: request.serverID, source: request.source,
+                allowNetwork: container.serverState.isOnline
             )
             lyrics = container.lyricsService.selectBestLanguage(from: list)
         } catch {
@@ -465,7 +467,8 @@ struct FullPlayerView: View {
             return
         }
         lyricsSharePresentation = LyricsSharePresentation(
-            track: track, lines: lines, initialIndex: initialIndex, colors: vm.backgroundColors
+            track: track, lines: lines, initialIndex: initialIndex, colors: vm.backgroundColors,
+            serverID: container?.serverState.activeServer?.id
         )
     }
 

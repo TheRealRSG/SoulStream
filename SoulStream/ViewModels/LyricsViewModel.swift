@@ -10,6 +10,7 @@ final class LyricsViewModel {
     private let track: DisplayableSong
     private let serverId: UUID
     private let source: LyricsSource
+    private let networkAllowed: @MainActor () -> Bool
 
     private(set) var state: State = .loading
     private(set) var currentLineIndex: Int?
@@ -17,6 +18,14 @@ final class LyricsViewModel {
     private(set) var displayLines: [LyricsDisplayLine] = []
     private(set) var availableLanguages: [String] = []
     var selectedLanguage: String?
+    var companionLanguage: String? {
+        didSet { updateCompanionLines() }
+    }
+    var showRomanization = false {
+        didSet { updateRomanization() }
+    }
+    private(set) var companionLines: [String?] = []
+    private(set) var romanizedLines: [String?] = []
     var autoScrollEnabled: Bool = true
     private(set) var isUserScrolling: Bool = false
 
@@ -41,6 +50,7 @@ final class LyricsViewModel {
         lyricsService: LyricsService,
         playerService: any PlayerServiceProtocol,
         playerState: PlayerState,
+        networkAllowed: @escaping @MainActor () -> Bool = { true },
         resumeDelay: Duration = .seconds(3)
     ) {
         self.track = track
@@ -49,6 +59,7 @@ final class LyricsViewModel {
         self.lyricsService = lyricsService
         self.playerService = playerService
         self.playerState = playerState
+        self.networkAllowed = networkAllowed
         self.resumeDelay = resumeDelay
     }
 
@@ -60,13 +71,16 @@ final class LyricsViewModel {
     func load() async {
         state = .loading
         displayLines = []
+        romanizedLines = []
+        companionLines = []
         currentLineIndex = nil
         currentWordIndex = nil
         do {
             let list = try await lyricsService.fetchLyrics(
                 for: track,
                 serverId: serverId,
-                source: source
+                source: source,
+                allowNetwork: networkAllowed()
             )
             lyricsList = list
             applyCurrentLanguage()
@@ -150,6 +164,15 @@ final class LyricsViewModel {
 
     var trackID: String { track.id }
 
+    var activeLanguage: String? {
+        guard case .loaded(let lyrics) = state else { return nil }
+        return lyrics.lang == "xxx" ? "und" : lyrics.lang
+    }
+
+    var companionLanguages: [String] {
+        availableLanguages.filter { $0 != activeLanguage && $0 != "und" && $0 != "xxx" }
+    }
+
     var shareText: String? {
         guard case .loaded(let lyrics) = state else { return nil }
         return LyricsService.shareText(for: lyrics)
@@ -202,14 +225,31 @@ final class LyricsViewModel {
         guard let list = lyricsList else { return }
         var seen = Set<String>()
         availableLanguages = list.structuredLyrics
-            .compactMap { $0.lang }
+            .compactMap { $0.lang == "xxx" ? "und" : $0.lang }
             .filter { seen.insert($0).inserted }
         let best = lyricsService.selectBestLanguage(from: list, preferred: selectedLanguage)
         currentLineIndex = nil
         currentWordIndex = nil
         displayLines = best.map(LyricsWordHighlight.displayLines(for:)) ?? []
         state = best.map { .loaded($0) } ?? .empty
+        updateCompanionLines()
+        updateRomanization()
         reconcileTracking()
+    }
+
+    private func updateRomanization() {
+        romanizedLines = showRomanization ? displayLines.map { LyricsCompanion.romanization($0.text) } : []
+    }
+
+    private func updateCompanionLines() {
+        guard case .loaded(let primary) = state, let companionLanguage,
+              companionLanguage != activeLanguage,
+              let list = lyricsList,
+              let companion = list.structuredLyrics.first(where: { $0.lang == companionLanguage }) else {
+            companionLines = []
+            return
+        }
+        companionLines = LyricsCompanion.aligned(primary: primary, companion: companion)
     }
 
     private func networkErrorMessage(from error: LyricsError) -> String {

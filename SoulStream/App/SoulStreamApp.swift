@@ -4,6 +4,7 @@ import OSLog
 import Foundation
 import BackgroundTasks
 import AppIntents
+import SwiftSonic
 
 @main
 struct SoulStreamApp: App {
@@ -76,6 +77,9 @@ struct SoulStreamApp: App {
                     guard snapshot.isOnline else { return }
                     await container.downloadService.restorePendingDownloads()
                     await container.listenBrainzService.flushOfflineQueue()
+                    if snapshot.automaticRefreshAllowed && container.lyricsSettings.cacheDownloads {
+                        await container.downloadService.prefetchLyricsForExistingDownloads()
+                    }
                     do {
                         try await container.libraryCatalog.prepare(
                             automaticRefreshAllowed: snapshot.automaticRefreshAllowed
@@ -120,6 +124,28 @@ struct SoulStreamApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .soulStreamMoodPlaylistsChanged)) { _ in
                     SoulStreamShortcuts.updateAppShortcutParameters()
                 }
+                .onChange(of: activeContainer?.playerState.currentTrack?.id, initial: true) { _, _ in publishWidgetPlayer() }
+                .onChange(of: activeContainer?.playerState.currentRadio?.id) { _, _ in publishWidgetPlayer() }
+                .onChange(of: activeContainer?.playerState.playbackState) { _, _ in publishWidgetPlayer() }
+                .onChange(of: activeContainer?.serverState.activeServer?.id) { _, _ in publishWidgetPlayer() }
+                .onChange(of: activeContainer?.lyricsSettings.cacheDownloads) { oldValue, enabled in
+                    guard oldValue != nil, let container = activeContainer else { return }
+                    if enabled == false {
+                        Task { await container.downloadService.cancelLyricsBackfill() }
+                    } else if enabled == true && container.serverState.libraryIndexPreparationSnapshot.automaticRefreshAllowed {
+                        Task { await container.downloadService.prefetchLyricsForExistingDownloads() }
+                    }
+                }
+                .onChange(of: activeContainer?.lyricsSettings.source) { oldValue, _ in
+                    guard oldValue != nil, let container = activeContainer,
+                          container.serverState.libraryIndexPreparationSnapshot.automaticRefreshAllowed,
+                          container.lyricsSettings.cacheDownloads else { return }
+                    Task { await container.downloadService.prefetchLyricsForExistingDownloads() }
+                }
+                .onChange(of: activeContainer?.serverState.libraryIndexPreparationSnapshot.automaticRefreshAllowed) { oldValue, allowed in
+                    guard oldValue != nil, allowed == false, let container = activeContainer else { return }
+                    Task { await container.downloadService.cancelLyricsBackfill() }
+                }
         }
         .onChange(of: scenePhase) { _, newPhase in
             let diagnosticPhase: PlaybackDiagnostics.ApplicationEvent.Phase = switch newPhase {
@@ -163,6 +189,12 @@ struct SoulStreamApp: App {
     private var activeContainer: AppContainer? {
         guard case .ready(let container) = launchState else { return nil }
         return container
+    }
+
+    private func publishWidgetPlayer() {
+        guard let container = activeContainer else { return }
+        WidgetPublisher.updatePlayer(serverID: container.serverState.activeServer?.id, state: container.playerState,
+                                     cache: container.artworkImageCache)
     }
 
     private func retryLaunch() {
@@ -303,32 +335,39 @@ private enum AppLaunchState {
 private struct AppLaunchContent: View {
     let state: AppLaunchState
     let retryAction: () -> Void
+    @State private var widgetURL: URL?
 
     var body: some View {
-        switch state {
-        case .launching:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Group {
+            switch state {
+            case .launching:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-        case .ready(let container):
-            RootView()
-                // Toast content renders cover art, so these environments must wrap the overlay too.
-                .toastOverlay()
-                .onOpenURL { url in
-                    if container.soulSyncSettings.handleOpenURL(url) { return }
-                    container.collaborativeSession.handleOpenURL(url)
-                }
-                .environment(\.appContainer, container)
-                .environment(container.dominantColorExtractor)
-                .environment(container.artworkImageCache)
-                .modelContainer(container.modelContainer)
-                .environment(container.toastService)
+            case .ready(let container):
+                RootView(widgetURL: $widgetURL)
+                    // Toast content renders cover art, so these environments must wrap the overlay too.
+                    .toastOverlay()
+                    .environment(\.appContainer, container)
+                    .environment(container.dominantColorExtractor)
+                    .environment(container.artworkImageCache)
+                    .modelContainer(container.modelContainer)
+                    .environment(container.toastService)
 
-        case .failed(let diagnosticReport):
-            AppLaunchFailureView(
-                diagnosticReport: diagnosticReport,
-                retryAction: retryAction
-            )
+            case .failed(let diagnosticReport):
+                AppLaunchFailureView(
+                    diagnosticReport: diagnosticReport,
+                    retryAction: retryAction
+                )
+            }
+        }
+        .onOpenURL { url in
+            if url.scheme == "soulstream", url.host == "widget" {
+                widgetURL = url
+            } else if case .ready(let container) = state {
+                if container.soulSyncSettings.handleOpenURL(url) { return }
+                container.collaborativeSession.handleOpenURL(url)
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ struct LyricsLineView: View {
     let currentIndex: Int?
     let currentWordIndex: Int?
     let isSynced: Bool
+    let voice: LyricsVoiceRole?
     let isTappable: Bool
     let onTap: () -> Void
     let onShare: () -> Void
@@ -42,7 +43,8 @@ struct LyricsLineView: View {
     }
 
     private var lineFont: Font {
-        .system(.title, design: .rounded, weight: .bold)
+        .system(voice == .background ? .title2 : .title, design: .rounded,
+                weight: voice == .background ? .semibold : .bold)
     }
 
     private var isCurrentSyncedLine: Bool {
@@ -73,10 +75,10 @@ struct LyricsLineView: View {
             }
         }
         .font(lineFont)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(voice == .duet ? .trailing : .leading)
+        .frame(maxWidth: .infinity, alignment: voice == .duet ? .trailing : .leading)
         .blur(radius: blurRadius)
-        .scaleEffect(scale, anchor: .leading)
+        .scaleEffect(scale, anchor: voice == .duet ? .trailing : .leading)
         .animation(.easeInOut(duration: 0.25), value: currentIndex)
         .animation(.easeInOut(duration: 0.12), value: currentWordIndex)
         .contentShape(Rectangle())

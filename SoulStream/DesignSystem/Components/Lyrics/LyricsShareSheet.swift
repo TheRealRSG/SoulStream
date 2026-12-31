@@ -7,6 +7,7 @@ struct LyricsSharePresentation: Identifiable {
     let lines: [LyricsDisplayLine]
     let initialIndex: Int?
     let colors: [Color]
+    let serverID: UUID?
 }
 
 struct LyricsShareSheet: View {
@@ -19,11 +20,21 @@ struct LyricsShareSheet: View {
     @State private var artwork: PlatformImage?
     @State private var shareContent: ShareContent?
     @State private var showLimitMessage = false
+    @State private var includeLink = true
+    @State private var shareRequest: ShareRequest?
+
+    private struct ShareRequest: Identifiable {
+        let id = UUID()
+        let image: UIImage?
+        let text: String
+        let includeLink: Bool
+    }
 
     private struct ShareContent: Identifiable {
         let id = UUID()
         let image: UIImage?
         let text: String
+        let url: URL?
     }
 
     init(presentation: LyricsSharePresentation) {
@@ -41,6 +52,13 @@ struct LyricsShareSheet: View {
                         Text("Select the lyrics you want to share")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+
+                        if presentation.track.usesSubsonicID, container?.serverState.isOnline == true,
+                           presentation.serverID == container?.serverState.activeServer?.id {
+                            Toggle("Include public song link when available", isOn: $includeLink)
+                                .font(.subheadline)
+                                .accessibilityIdentifier("lyrics.share.includeLink")
+                        }
 
                         ForEach(selection.lines) { line in
                             lineButton(line)
@@ -88,7 +106,7 @@ struct LyricsShareSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Share") { renderAndShare() }
-                        .disabled(selection.selectedText.isEmpty)
+                        .disabled(selection.selectedText.isEmpty || shareRequest != nil)
                         .accessibilityIdentifier("lyrics.share.confirm")
                 }
             }
@@ -100,11 +118,12 @@ struct LyricsShareSheet: View {
         }
         .sheet(item: $shareContent) { share in
             if let image = share.image {
-                SystemShareSheet(item: image)
+                SystemShareSheet(item: image, additionalItems: share.url.map { [$0] } ?? [])
             } else {
-                SystemShareSheet(item: share.text)
+                SystemShareSheet(item: share.text, additionalItems: share.url.map { [$0] } ?? [])
             }
         }
+        .task(id: shareRequest?.id) { await prepareShare() }
         .presentationDragIndicator(.visible)
     }
 
@@ -140,7 +159,25 @@ struct LyricsShareSheet: View {
         let image = LyricsShareCardRenderer.render(
             text: selection.selectedText, track: presentation.track, artwork: artwork, colors: presentation.colors
         )
-        shareContent = ShareContent(image: image, text: selection.selectedText)
+        shareRequest = ShareRequest(image: image, text: selection.selectedText, includeLink: includeLink)
+    }
+
+    private func prepareShare() async {
+        guard let request = shareRequest else { return }
+        var link: URL?
+        if request.includeLink, let container, let serverID = presentation.serverID,
+           presentation.track.usesSubsonicID, container.serverState.isOnline,
+           container.serverState.activeServer?.id == serverID {
+            let result = await container.trackSharingService.prepareShare(
+                for: presentation.track, serverIsReachable: true, expectedServerID: serverID
+            )
+            if case .publicLink(let url) = result, container.serverState.activeServer?.id == serverID {
+                link = url
+            }
+        }
+        guard !Task.isCancelled, shareRequest?.id == request.id else { return }
+        shareRequest = nil
+        shareContent = ShareContent(image: request.image, text: request.text, url: link)
     }
 }
 

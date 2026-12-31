@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Binding var widgetURL: URL?
     @Environment(\.appContainer) private var container
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @SceneStorage("minidisc.searchText") private var searchText = ""
@@ -217,6 +218,10 @@ struct MainTabView: View {
             playerPresentation.reset()
             openHome(HomeDestination.playlistById(id: id, name: name, coverArtId: coverArtId))
         }
+        .onChange(of: widgetURL, initial: true) { _, _ in handleWidgetURL() }
+        .onChange(of: playerPresentation.minimisedPlayerRect) { _, _ in handleWidgetURL() }
+        .onChange(of: container?.serverState.activeServer?.id) { _, _ in handleWidgetURL() }
+        .onChange(of: container?.playerState.currentTrack?.id) { _, _ in handleWidgetURL() }
     }
 
     @ToolbarContentBuilder
@@ -235,6 +240,37 @@ struct MainTabView: View {
         } else {
             linkedPage = LinkedPage(tab: .home, path: NavigationPath([value]))
         }
+    }
+
+    private func handleWidgetURL() {
+        guard let url = widgetURL, url.scheme == "soulstream", url.host == "widget" else { return }
+        if url.path == "/player" || url.path == "/toggle" {
+            guard playerPresentation.minimisedPlayerRect.width > 0 else { return }
+            let expected = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+                .first(where: { $0.name == "server" })?.value.flatMap(UUID.init(uuidString:))
+            if let expected {
+                guard let activeID = container?.serverState.activeServer?.id else { return }
+                guard activeID == expected else { widgetURL = nil; return }
+            }
+            widgetURL = nil
+            guard container?.playerState.currentTrack != nil || container?.playerState.currentRadio != nil else { return }
+            playerPresentation.present(artwork: nil)
+            if url.path == "/toggle" { Task { await container?.playerService.togglePlayPause() } }
+            return
+        }
+        guard url.path == "/album", let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let id = components.queryItems?.first(where: { $0.name == "id" })?.value,
+              let server = components.queryItems?.first(where: { $0.name == "server" })?.value,
+              let expectedID = UUID(uuidString: server) else { widgetURL = nil; return }
+        guard let activeID = container?.serverState.activeServer?.id else { return }
+        widgetURL = nil
+        guard activeID == expectedID else { return }
+        let snapshot = SoulStreamWidgetStorage.read()
+        guard snapshot.serverID == activeID,
+              let album = (snapshot.recentlyPlayed + snapshot.favorites).first(where: { $0.id == id }) else { return }
+        playerPresentation.reset()
+        openHome(HomeDestination.albumById(id: album.id, name: album.title,
+                                           subtitle: album.artist ?? "", coverArtId: album.coverID))
     }
 
     private func openLibrary(path: NavigationPath) {

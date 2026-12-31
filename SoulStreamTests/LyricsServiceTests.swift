@@ -168,6 +168,28 @@ struct LyricsSelectBestLanguageTests {
 @MainActor
 struct LyricsCacheTests {
 
+    @Test func offlineUsesCachedProviderWithoutContactingNetwork() async throws {
+        let fetcher = RecordingLRCLIBFetcher(record: lrclibRecord())
+        let (service, container) = try makeService(lrclibFetcher: fetcher)
+        let serverId = UUID()
+        let track = sampleTrack()
+        let cached = sampleList()
+        let context = ModelContext(container)
+        context.insert(CachedLyrics(songId: track.id, serverId: serverId,
+                                    jsonPayload: try JSONEncoder().encode(cached), provider: .lrclib))
+        try context.save()
+        let result = try await service.fetchLyrics(for: track, serverId: serverId, source: .automatic, allowNetwork: false)
+        #expect(result == cached)
+        #expect(await fetcher.requests.isEmpty)
+        await #expect(throws: LyricsError.self) {
+            try await service.fetchLyrics(for: track, serverId: serverId, source: .navidrome, allowNetwork: false)
+        }
+        await #expect(throws: LyricsError.self) {
+            try await service.fetchLyrics(for: track, serverId: UUID(), source: .automatic, allowNetwork: false)
+        }
+        #expect(await fetcher.requests.isEmpty)
+    }
+
     @Test func cacheHit_returnsWithoutNetwork() async throws {
         let (service, container) = try makeService()
         let serverId = UUID()

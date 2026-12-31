@@ -22614,6 +22614,21 @@
         }
       }
     },
+    "Additional language" : {
+      "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langue supplémentaire" } } }
+    },
+    "Include public song link when available" : {
+      "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Inclure un lien public si disponible" } } }
+    },
+    "Lyrics language" : {
+      "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langue des paroles" } } }
+    },
+    "Lyrics language options" : {
+      "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Options de langue des paroles" } } }
+    },
+    "Show Romanization" : {
+      "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher la romanisation" } } }
+    },
     "Lyrics" : {
       "localizations" : {
         "de" : {

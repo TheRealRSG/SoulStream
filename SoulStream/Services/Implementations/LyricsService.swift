@@ -23,8 +23,22 @@ actor LyricsService {
     func fetchLyrics(
         for track: DisplayableSong,
         serverId: UUID,
-        source: LyricsSource
+        source: LyricsSource,
+        allowNetwork: Bool = true
     ) async throws -> LyricsList {
+        if !allowNetwork {
+            let providers: [LyricsProvider] = switch source {
+            case .automatic: [.navidrome, .lrclib]
+            case .navidrome: [.navidrome]
+            case .lrclib: [.lrclib]
+            }
+            for provider in providers {
+                if let cached = await cachedLyrics(songId: track.id, serverId: serverId, provider: provider) {
+                    return cached
+                }
+            }
+            throw LyricsError.notFound
+        }
         switch source {
         case .automatic:
             do {
@@ -106,7 +120,7 @@ actor LyricsService {
         let list: LyricsList
         switch provider {
         case .navidrome:
-            list = try await fetchNavidromeLyrics(songId: track.id)
+            list = try await fetchNavidromeLyrics(songId: track.id, serverId: serverId)
         case .lrclib:
             list = try await fetchLRCLIBLyrics(for: track)
         }
@@ -115,9 +129,11 @@ actor LyricsService {
         return list
     }
 
-    private func fetchNavidromeLyrics(songId: String) async throws -> LyricsList {
+    private func fetchNavidromeLyrics(songId: String, serverId: UUID) async throws -> LyricsList {
         do {
-            let client = try await serverService.activeConnection().makeSwiftSonicClient()
+            let connection = try await serverService.activeConnection()
+            guard connection.version.serverID == serverId else { throw SoulStreamError.serverNotConfigured }
+            let client = connection.makeSwiftSonicClient()
             let capabilities = try await client.loadCapabilities()
             guard capabilities.supports(.songLyrics) else {
                 throw LyricsError.notSupportedByServer

@@ -6,13 +6,10 @@ struct RootView: View {
 
     @AppStorage("minidisc.localMusicEnabled") private var localMusicEnabled = false
     @Environment(\.scenePhase) private var scenePhase
+    @Binding var widgetURL: URL?
 
     var body: some View {
         content
-            .onOpenURL { url in
-                if container?.soulSyncSettings.handleOpenURL(url) == true { return }
-                container?.collaborativeSession.handleOpenURL(url)
-            }
             .sheet(isPresented: Binding(
                 get: { container?.soulSyncSettings.presentSignInSheet == true },
                 set: { presented in
@@ -54,7 +51,7 @@ struct RootView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if (serverState.activeServer != nil && onboardingComplete) || localMusicEnabled {
-                MainTabView()
+                MainTabView(widgetURL: $widgetURL)
             } else {
                 OnboardingView()
             }

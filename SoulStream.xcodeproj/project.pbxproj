@@ -9,10 +9,20 @@
 /* Begin PBXBuildFile section */
 		8785D13D3012A3A500208269 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8785D13C3012A3A500208269 /* AppIcon.icon */; };
 		A57100013000000000000001 /* AudioStreaming in Frameworks */ = {isa = PBXBuildFile; productRef = A57100013000000000000002 /* AudioStreaming */; };
+		B11000000000000000000001 /* SoulStreamWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11000000000000000000002 /* SoulStreamWidget.swift */; };
+		B11000000000000000000003 /* SoulStream/Widgets/WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11000000000000000000004 /* SoulStream/Widgets/WidgetSnapshot.swift */; };
+		B11000000000000000000005 /* SoulStreamWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B11000000000000000000006 /* SoulStreamWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DBA4A77D2F9BE3C8008BC5A9 /* SwiftSonic in Frameworks */ = {isa = PBXBuildFile; productRef = DBA4A77C2F9BE3C8008BC5A9 /* SwiftSonic */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		B11000000000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DBA4A7492F9BBFCB008BC5A9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B11000000000000000000008;
+			remoteInfo = SoulStreamWidget;
+		};
 		DBA4A75F2F9BBFCC008BC5A9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = DBA4A7492F9BBFCB008BC5A9 /* Project object */;
@@ -29,8 +39,27 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		B11000000000000000000009 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B11000000000000000000005 /* SoulStreamWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		8785D13C3012A3A500208269 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		B11000000000000000000002 /* SoulStreamWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoulStreamWidget.swift; sourceTree = "<group>"; };
+		B11000000000000000000004 /* SoulStream/Widgets/WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoulStream/Widgets/WidgetSnapshot.swift; sourceTree = SOURCE_ROOT; };
+		B11000000000000000000006 /* SoulStreamWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SoulStreamWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1100000000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B1100000000000000000000B /* SoulStreamWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SoulStreamWidget.entitlements; sourceTree = "<group>"; };
 		DBA4A7512F9BBFCB008BC5A9 /* SoulStream.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoulStream.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBA4A75E2F9BBFCC008BC5A9 /* SoulStreamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoulStreamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBA4A7682F9BBFCC008BC5A9 /* SoulStreamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoulStreamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,6 +97,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B1100000000000000000000C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DBA4A74E2F9BBFCB008BC5A9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -94,10 +130,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B1100000000000000000000D /* SoulStreamWidget */ = {
+			isa = PBXGroup;
+			children = (
+				B11000000000000000000002 /* SoulStreamWidget.swift */,
+				B11000000000000000000004 /* SoulStream/Widgets/WidgetSnapshot.swift */,
+				B1100000000000000000000A /* Info.plist */,
+				B1100000000000000000000B /* SoulStreamWidget.entitlements */,
+			);
+			path = SoulStreamWidget;
+			sourceTree = "<group>";
+		};
 		DBA4A7482F9BBFCB008BC5A9 = {
 			isa = PBXGroup;
 			children = (
 				DBA4A7532F9BBFCB008BC5A9 /* SoulStream */,
+				B1100000000000000000000D /* SoulStreamWidget */,
 				DBA4A7612F9BBFCC008BC5A9 /* SoulStreamTests */,
 				DBA4A76B2F9BBFCC008BC5A9 /* SoulStreamUITests */,
 				DBA4A7522F9BBFCB008BC5A9 /* Products */,
@@ -109,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				DBA4A7512F9BBFCB008BC5A9 /* SoulStream.app */,
+				B11000000000000000000006 /* SoulStreamWidget.appex */,
 				DBA4A75E2F9BBFCC008BC5A9 /* SoulStreamTests.xctest */,
 				DBA4A7682F9BBFCC008BC5A9 /* SoulStreamUITests.xctest */,
 			);
@@ -118,6 +167,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		B11000000000000000000008 /* SoulStreamWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1100000000000000000000F /* Build configuration list for PBXNativeTarget "SoulStreamWidget" */;
+			buildPhases = (
+				B11000000000000000000010 /* Sources */,
+				B1100000000000000000000C /* Frameworks */,
+				B11000000000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SoulStreamWidget;
+			productName = SoulStreamWidget;
+			productReference = B11000000000000000000006 /* SoulStreamWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		DBA4A7502F9BBFCB008BC5A9 /* SoulStream */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DBA4A7722F9BBFCC008BC5A9 /* Build configuration list for PBXNativeTarget "SoulStream" */;
@@ -125,10 +191,12 @@
 				DBA4A74D2F9BBFCB008BC5A9 /* Sources */,
 				DBA4A74E2F9BBFCB008BC5A9 /* Frameworks */,
 				DBA4A74F2F9BBFCB008BC5A9 /* Resources */,
+				B11000000000000000000009 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B1100000000000000000000E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				DBA4A7532F9BBFCB008BC5A9 /* SoulStream */,
@@ -238,6 +306,7 @@
 			projectRoot = "";
 			targets = (
 				DBA4A7502F9BBFCB008BC5A9 /* SoulStream */,
+				B11000000000000000000008 /* SoulStreamWidget */,
 				DBA4A75D2F9BBFCC008BC5A9 /* SoulStreamTests */,
 				DBA4A7672F9BBFCC008BC5A9 /* SoulStreamUITests */,
 			);
@@ -245,6 +314,13 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		B11000000000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DBA4A74F2F9BBFCB008BC5A9 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -270,6 +346,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B11000000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B11000000000000000000001 /* SoulStreamWidget.swift in Sources */,
+				B11000000000000000000003 /* SoulStream/Widgets/WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DBA4A74D2F9BBFCB008BC5A9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -294,6 +379,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		B1100000000000000000000E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B11000000000000000000008 /* SoulStreamWidget */;
+			targetProxy = B11000000000000000000007 /* PBXContainerItemProxy */;
+		};
 		DBA4A7602F9BBFCC008BC5A9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = DBA4A7502F9BBFCB008BC5A9 /* SoulStream */;
@@ -307,6 +397,60 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		B11000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SoulStreamWidget/SoulStreamWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 41;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SoulStreamWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B11000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SoulStreamWidget/SoulStreamWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 41;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SoulStreamWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.limitless.soulstream.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		DBA4A7702F9BBFCC008BC5A9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -654,6 +798,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		B1100000000000000000000F /* Build configuration list for PBXNativeTarget "SoulStreamWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B11000000000000000000012 /* Debug */,
+				B11000000000000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		DBA4A74C2F9BBFCB008BC5A9 /* Build configuration list for PBXProject "SoulStream" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

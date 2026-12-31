@@ -129,13 +129,24 @@ final class AppContainer {
             synchronizer: librarySynchronizer
         )
         libraryCatalog = catalog
-        lyricsService = LyricsService(serverService: server, modelContainer: modelContainer)
+        let lyrics = LyricsService(serverService: server, modelContainer: modelContainer)
+        lyricsService = lyrics
         wrappedPlaylistService = WrappedPlaylistService(serverService: server, statsService: stats)
         radioService = RadioService(serverService: server)
 
+        let lyricPrefetcher = OfflineLyricsPrefetcher { [serverState, lyricsSettings, lyrics] song, serverID, requiresUnmetered in
+            let source = await MainActor.run { () -> LyricsSource? in
+                guard lyricsSettings.cacheDownloads, serverState.isOnline, serverState.activeServer?.id == serverID else { return nil }
+                guard !requiresUnmetered || serverState.libraryIndexPreparationSnapshot.automaticRefreshAllowed else { return nil }
+                return lyricsSettings.source
+            }
+            guard let source else { return }
+            _ = try? await lyrics.fetchLyrics(for: DisplayableSong(from: song), serverId: serverID, source: source)
+        }
         let download = DownloadService(serverService: server, modelContainer: modelContainer, toastService: toastService,
                                        transferTransport: inMemory ? nil : BackgroundDownloadTransport.shared, diagnostics: playbackDiagnostics,
-                                       artworkQuality: { [cacheSettings] in await cacheSettings.artworkQuality })
+                                       artworkQuality: { [cacheSettings] in await cacheSettings.artworkQuality },
+                                       lyricsPrefetcher: inMemory ? nil : lyricPrefetcher)
         downloadService = download
         let offlineReader = OfflineBrowsingReader(models: modelContainer, downloads: download, cache: cache,
                                                   favorites: favoritesStore, index: indexStore)
@@ -388,7 +399,9 @@ extension ModelContainer {
             SearchHistoryEntry.self,
             PlaylistCoverChoice.self
         ])
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        // The widget App Group is only for its snapshot. Keep existing databases in the
+        // app container; SwiftData's automatic group selection would silently relocate them.
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, groupContainer: .none)
         let container = try ModelContainer(for: schema, configurations: config)
         try ServerItemIdentity.migrate(in: container)
         return container
@@ -399,7 +412,7 @@ extension ModelContainer {
     /// - Parameter inMemory: Pass `true` in tests.
     static func session(inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema([PlaybackSession.self])
-        let config = ModelConfiguration("minidisc-session", schema: schema, isStoredInMemoryOnly: inMemory)
+        let config = ModelConfiguration("minidisc-session", schema: schema, isStoredInMemoryOnly: inMemory, groupContainer: .none)
         return try ModelContainer(for: schema, configurations: config)
     }
 
@@ -410,7 +423,7 @@ extension ModelContainer {
         let config = if let storeURL {
             ModelConfiguration("minidisc-library-index", schema: schema, url: storeURL, cloudKitDatabase: .none)
         } else {
-            ModelConfiguration("minidisc-library-index", schema: schema, isStoredInMemoryOnly: inMemory)
+            ModelConfiguration("minidisc-library-index", schema: schema, isStoredInMemoryOnly: inMemory, groupContainer: .none)
         }
         return try ModelContainer(
             for: schema,

@@ -14,6 +14,32 @@ nonisolated struct TimedLyricWord: Equatable, Sendable {
 nonisolated struct LyricsDisplayLine: Equatable, Sendable {
     let text: String
     let words: [TimedLyricWord]
+    var voice: LyricsVoiceRole? = nil
+}
+
+nonisolated enum LyricsVoiceRole: Equatable, Sendable { case background, duet }
+
+nonisolated enum LyricsVoiceMarkup {
+    private static let expression = try! NSRegularExpression(
+        pattern: #"^\s*(?:<\d{1,3}:\d{2}(?:[\.:]\d{1,3})?>\s*)*\[(background|backing|duet)\]\s*"#,
+        options: [.caseInsensitive]
+    )
+
+    static func parse(_ raw: String) -> (String, LyricsVoiceRole?) {
+        guard let match = expression.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
+              let valueRange = Range(match.range(at: 1), in: raw),
+              let labelRange = Range(match.range, in: raw) else { return (raw, nil) }
+        let role: LyricsVoiceRole = raw[valueRange].lowercased() == "duet" ? .duet : .background
+        let prefix = String(raw[labelRange])
+        guard let marker = prefix.range(of: #"\[(?:background|backing|duet)\]\s*"#, options: [.regularExpression, .caseInsensitive]) else {
+            return (raw, nil)
+        }
+        var result = raw
+        let lower = raw.index(labelRange.lowerBound, offsetBy: prefix.distance(from: prefix.startIndex, to: marker.lowerBound))
+        let upper = raw.index(labelRange.lowerBound, offsetBy: prefix.distance(from: prefix.startIndex, to: marker.upperBound))
+        result.removeSubrange(lower..<upper)
+        return (result, role)
+    }
 }
 
 nonisolated enum LyricsWordHighlight {
@@ -54,7 +80,8 @@ nonisolated enum LyricsWordHighlight {
     /// Expands a full set of lyrics into display lines with per-word timings.
     static func displayLines(for structured: StructuredLyrics) -> [LyricsDisplayLine] {
         structured.line.enumerated().map { index, line in
-            if let enhanced = enhancedLine(from: line.value) {
+            let (value, voice) = LyricsVoiceMarkup.parse(line.value)
+            if let enhanced = enhancedLine(from: value) {
                 let fallback = line.start
                     ?? enhanced.words.compactMap(\.startMilliseconds).first
                     ?? 0
@@ -64,22 +91,24 @@ nonisolated enum LyricsWordHighlight {
                         startMilliseconds: $0.startMilliseconds ?? fallback
                     )
                 }
-                return LyricsDisplayLine(text: enhanced.text, words: words)
+                return LyricsDisplayLine(text: enhanced.text, words: words, voice: voice)
             }
 
-            let tokens = tokenize(line.value)
+            let tokens = tokenize(value)
             if structured.synced, let start = line.start {
                 let nextStart = index + 1 < structured.line.count
                     ? structured.line[index + 1].start
                     : nil
                 return LyricsDisplayLine(
-                    text: line.value,
-                    words: interpolatedWords(tokens, lineStart: start, nextLineStart: nextStart)
+                    text: value,
+                    words: interpolatedWords(tokens, lineStart: start, nextLineStart: nextStart),
+                    voice: voice
                 )
             }
             return LyricsDisplayLine(
-                text: line.value,
-                words: tokens.map { TimedLyricWord(text: $0, startMilliseconds: nil) }
+                text: value,
+                words: tokens.map { TimedLyricWord(text: $0, startMilliseconds: nil) },
+                voice: voice
             )
         }
     }

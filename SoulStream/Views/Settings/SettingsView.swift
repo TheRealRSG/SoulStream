@@ -848,10 +848,12 @@ private struct LyricsSettingsSection: View {
             }
             .pickerStyle(.menu)
             .tint(.secondary)
+            Toggle("Cache lyrics for downloads", isOn: $settings.cacheDownloads)
+                .accessibilityIdentifier("settings.lyrics.cacheDownloads")
         } header: {
             Text("Lyrics")
         } footer: {
-            Text("Auto checks Navidrome first and falls back to LRCLIB. LRCLIB requests include the track title, artist, album, and duration.")
+            Text("Auto checks Navidrome first and falls back to LRCLIB. Lyrics for downloaded tracks are fetched in the background when enabled. LRCLIB requests include the track title, artist, album, and duration.")
         }
     }
 }

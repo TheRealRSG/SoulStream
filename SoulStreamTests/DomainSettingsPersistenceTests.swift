@@ -39,7 +39,9 @@ struct DomainSettingsPersistenceTests {
         crossfade.disableForGapless = false
 
         let lyrics = LyricsSettings(defaults: defaults)
+        #expect(lyrics.cacheDownloads)
         lyrics.source = .lrclib
+        lyrics.cacheDownloads = false
 
         let restoredReplayGain = ReplayGainSettings(defaults: defaults)
         #expect(restoredReplayGain.enabled)
@@ -53,6 +55,7 @@ struct DomainSettingsPersistenceTests {
 
         let restoredLyrics = LyricsSettings(defaults: defaults)
         #expect(restoredLyrics.source == .lrclib)
+        #expect(!restoredLyrics.cacheDownloads)
     }
 
     @Test("Player preferences use the injected defaults suite")

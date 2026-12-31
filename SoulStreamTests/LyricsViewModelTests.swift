@@ -248,6 +248,34 @@ struct LyricsViewModelScrollTests {
 @MainActor
 struct LyricsViewModelLanguageTests {
 
+    @Test func companionFollowsTheChosenPrimaryLanguage() async throws {
+        let (vm, _) = try makeViewModel(lyrics: multiLanguageList())
+        await vm.load()
+        vm.selectLanguage("en")
+        vm.companionLanguage = "fr"
+        #expect(vm.companionLines == ["Bonjour"])
+        vm.selectLanguage("fr")
+        #expect(vm.companionLines.isEmpty)
+        vm.companionLanguage = "en"
+        #expect(vm.companionLines == ["Hello"])
+    }
+
+    @Test func romanizationIsComputedForTheActiveLyrics() async throws {
+        let lyrics = LyricsList(structuredLyrics: [
+            StructuredLyrics(lang: "ja", synced: false, line: [Line(value: "東京")]),
+            StructuredLyrics(lang: "en", synced: false, line: [Line(value: "hello")])
+        ])
+        let (vm, _) = try makeViewModel(lyrics: lyrics)
+        await vm.load()
+        vm.selectLanguage("ja")
+        vm.showRomanization = true
+        #expect(vm.romanizedLines.first.flatMap { $0 } != nil)
+        vm.selectLanguage("en")
+        #expect(vm.romanizedLines == [nil])
+        vm.showRomanization = false
+        #expect(vm.romanizedLines.isEmpty)
+    }
+
     @Test func sharingUsesSelectedLanguage() async throws {
         let (vm, _) = try makeViewModel(lyrics: multiLanguageList())
         await vm.load()

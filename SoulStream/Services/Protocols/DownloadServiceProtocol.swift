@@ -96,6 +96,8 @@ protocol DownloadServiceProtocol: AnyObject, Sendable {
     func remove(playlistId: String, serverId: UUID) async throws
     func removeAll() async throws
     func restorePendingDownloads() async
+    func prefetchLyricsForExistingDownloads() async
+    func cancelLyricsBackfill() async
     func retryDownload(songId: String, serverId: UUID) async throws
 }
 
@@ -104,5 +106,7 @@ extension DownloadServiceProtocol {
     func cancelDownloads(albumId: String, serverId: UUID) async throws {}
     func cancelDownloads(playlistId: String, serverId: UUID) async throws {}
     func restorePendingDownloads() async {}
+    func prefetchLyricsForExistingDownloads() async {}
+    func cancelLyricsBackfill() async {}
     func retryDownload(songId: String, serverId: UUID) async throws {}
 }

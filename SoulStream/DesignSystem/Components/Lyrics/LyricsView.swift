@@ -39,17 +39,26 @@ struct LyricsView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 32) {
                     ForEach(Array(displayLines.enumerated()), id: \.offset) { index, line in
-                        LyricsLineView(
-                            value: line.text,
-                            words: line.words,
-                            index: index,
-                            currentIndex: viewModel.currentLineIndex,
-                            currentWordIndex: viewModel.currentWordIndex,
-                            isSynced: structured.synced,
-                            isTappable: structured.synced && structured.line[index].start != nil,
-                            onTap: { viewModel.userTapped(lineIndex: index) },
-                            onShare: { onShareLine(index) }
-                        )
+                        VStack(alignment: .leading, spacing: SoulStreamSpacing.xs) {
+                            LyricsLineView(
+                                value: line.text,
+                                words: line.words,
+                                index: index,
+                                currentIndex: viewModel.currentLineIndex,
+                                currentWordIndex: viewModel.currentWordIndex,
+                                isSynced: structured.synced,
+                                voice: line.voice,
+                                isTappable: structured.synced && structured.line[index].start != nil,
+                                onTap: { viewModel.userTapped(lineIndex: index) },
+                                onShare: { onShareLine(index) }
+                            )
+                            if viewModel.romanizedLines.indices.contains(index), let pronunciation = viewModel.romanizedLines[index] {
+                                Text(pronunciation).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.7))
+                            }
+                            if viewModel.companionLines.indices.contains(index), let translation = viewModel.companionLines[index] {
+                                Text(translation).font(.headline).foregroundStyle(.white.opacity(0.7))
+                            }
+                        }
                         .id(index)
                     }
                 }
@@ -85,22 +94,36 @@ struct LyricsView: View {
     @ViewBuilder
     private var header: some View {
         HStack(spacing: 16) {
-            if viewModel.availableLanguages.count > 1 {
-                Menu {
-                    ForEach(viewModel.availableLanguages, id: \.self) { lang in
-                        Button(displayName(for: lang)) {
-                            viewModel.selectLanguage(lang)
+            Menu {
+                if viewModel.availableLanguages.count > 1 {
+                    Section("Lyrics language") {
+                        ForEach(viewModel.availableLanguages, id: \.self) { lang in
+                            Button(displayName(for: lang)) {
+                                viewModel.selectLanguage(lang)
+                            }
                         }
                     }
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "globe")
-                        Text(displayName(for: viewModel.selectedLanguage ?? "und"))
-                    }
-                    .font(.callout)
-                    .foregroundStyle(.white.opacity(0.8))
                 }
+                if !viewModel.companionLanguages.isEmpty {
+                    Section("Additional language") {
+                        Button("None") { viewModel.companionLanguage = nil }
+                        ForEach(viewModel.companionLanguages, id: \.self) { lang in
+                            Button(displayName(for: lang)) { viewModel.companionLanguage = lang }
+                        }
+                    }
+                }
+                Toggle("Show Romanization", isOn: $viewModel.showRomanization)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "globe")
+                    if viewModel.availableLanguages.count > 1 {
+                        Text(displayName(for: viewModel.activeLanguage ?? "und"))
+                    }
+                }
+                .font(.callout)
+                .foregroundStyle(.white.opacity(0.8))
             }
+            .accessibilityLabel("Lyrics language options")
 
             Spacer()
 

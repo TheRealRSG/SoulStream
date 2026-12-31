@@ -48,10 +48,20 @@ struct HomeView: View {
                                               diagnostics: c.playbackDiagnostics)
             }
             await viewModel?.load(isOnline: isOnline)
+            publishWidgetLibrary()
         }
         .onReceive(NotificationCenter.default.publisher(for: .soulStreamPlaylistsChanged)) { _ in
-            Task { await viewModel?.load(isOnline: isOnline, preserveLayout: true) }
+            Task {
+                await viewModel?.load(isOnline: isOnline, preserveLayout: true)
+                publishWidgetLibrary()
+            }
         }
+    }
+
+    private func publishWidgetLibrary() {
+        guard let container, let serverID = container.serverState.activeServer?.id, let viewModel else { return }
+        WidgetPublisher.updateLibrary(serverID: serverID, recent: container.visibleAlbums(viewModel.recentlyPlayed),
+                                      favorites: container.visibleAlbums(viewModel.favorites.albums), cache: artworkImageCache)
     }
 
     @ViewBuilder
@@ -167,6 +177,7 @@ struct HomeView: View {
             .refreshable {
                 await vm.load(isOnline: isOnline, preserveLayout: true)
                 await container?.localMusic.refresh()
+                publishWidgetLibrary()
             }
         }
     }
